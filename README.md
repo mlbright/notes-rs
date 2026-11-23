@@ -2,8 +2,9 @@
 
 An agent-driven port of the Rails application pinned in `reference/` (Rails root `reference/web`).
 
-Status: fixture runtime, synthetic seed and local snapshot tier in place; reference runtime,
-schema and routes exported. Application behavior has not been ported. See
+Status: the first vertical slice is ported. The JSON API's notes endpoints and Retrieval
+(`/api/v1/notes…`, `/api/v1/passages`) pass HTTP Parity (168 cases) and mutation parity
+(a 51-step scenario) against the pinned Reference; everything else answers 501. See
 [plans/rust-conversion.md](plans/rust-conversion.md).
 
 ```sh
@@ -17,6 +18,10 @@ Read [AGENTS.md](AGENTS.md) and use `$rails-to-rust`. The Reference runs through
 
 ```sh
 parity/build-seed               # synthetic seed -> parity/.seed/base
+reference-tools/vendor-onnxruntime  # the Reference's libonnxruntime -> vendor/
+reference-tools/serve &         # the Reference on :7071 (reference-tools/stop)
+parity/port start               # the Port on :7070
+parity/check                    # HTTP and mutation parity from the seed
 parity/snapshot-local           # local-only copy of production -> parity/.snapshot
 parity/reset reference          # restore a side (PARITY_TIER=seed|local)
 bin/rails-to-rust oracle schema # capture a contract from the Reference
@@ -25,4 +30,11 @@ Track implementation and evidence in [plans/contracts.json](plans/contracts.json
 
 ## Known differences
 
-None approved yet. The incomplete scaffold is not a deployable replacement.
+- Rack::Attack counters live in memory (decision 6), not in Solid Cache, so they restart with
+  the process and at a Switch.
+- `X-Request-Id`, `X-Runtime` and `Date` differ per request on both sides, as in production.
+- The Port does not compress responses yet; Thruster gzips them with random padding, so
+  compressed bytes will never match and only decompressed bodies are comparable.
+
+Not a deployable replacement yet: the HTML application, sessions, the remaining API
+controllers, downloads, jobs and the rollback rehearsal are still to come.

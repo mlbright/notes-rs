@@ -11,26 +11,37 @@
     {
       "id": "routing",
       "description": "Ordered recognition, URL generation, verbs, formats and nested params",
-      "status": "pending",
+      "status": "implemented",
       "evidence": [
         "vectors/routes.json",
-        "vectors/api-params.json"
-      ]
+        "vectors/routing.json",
+        "vectors/api-params.json",
+        "vectors/params.json",
+        "parity/cases.json"
+      ],
+      "notes": "Recognition over all 99 routes matches 246 probe cases; API routes dispatched, HTML and Active Storage routes answer 501 until ported."
     },
     {
       "id": "data",
       "description": "Schema, encodings, nullability, typecasting and bidirectional writes",
-      "status": "pending",
+      "status": "implemented",
       "evidence": [
         "vectors/schema.json",
-        "vectors/json-encoding.json"
-      ]
+        "vectors/json-encoding.json",
+        "parity/cases.json",
+        "parity/mutations.py"
+      ],
+      "notes": "Reads and writes of notes, passages, note_tags, note_versions and blob purge match the Reference (HTTP and mutation parity); users, tags and shares are read only so far."
     },
     {
       "id": "mutations",
       "description": "Callbacks, transactions, cancellation, outbox and post-commit effects",
-      "status": "pending",
-      "evidence": []
+      "status": "implemented",
+      "evidence": [
+        "parity/mutations.py",
+        "parity/snapshot.py"
+      ],
+      "notes": "API note mutations pass mutation-diff (51 steps, rows, files, responses); HTML forms, tags, shares, versions and attachment uploads pending."
     },
     {
       "id": "views",
@@ -51,13 +62,15 @@
       "evidence": [
         "vectors/passages.json",
         "vectors/embeddings.json"
-      ]
+      ],
+      "notes": "Embedding runs in-process and matches byte for byte; the 10-minute sweep and the daily trash purge are not ported yet."
     },
     {
       "id": "realtime",
       "description": "Cable or polling, authorization, revocation and unique-user fanout",
-      "status": "pending",
-      "evidence": []
+      "status": "not-applicable",
+      "evidence": [],
+      "reason": "No Action Cable: the cable database is empty and no channels exist; Turbo Streams are plain HTTP responses, covered under views."
     },
     {
       "id": "operations",

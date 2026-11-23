@@ -146,16 +146,70 @@ Candidates for the next batched re-pin (decision 13). None affects the running p
   rounded) to milliseconds: `14:00:00.999999` is `"2026-01-05T14:00:00.999Z"`. Probed
   2026-11-22 in the fixture runtime; golden vectors will pin it.
 
+## Contracts found while porting the first slice
+
+Each is pinned by vectors or parity cases; none is guessable from the code alone.
+
+- **Thruster is part of the contract.** Go's reverse proxy drops a query string's malformed
+  pairs and re-sorts the rest when it holds `;` or a bad `%` escape (so `?q=%zz` reaches Rails
+  as nothing, while Puma alone would answer 400). Thruster also adds `x-cache` and adds
+  `vary: Accept-Encoding` only when Rails sent no Vary. The Port reproduces these at :3002.
+- **Two JSON encodings.** Rails 8.1 renders `render json:` with `escape: false`
+  (`escape_json_responses` off), while `to_json` (serialized columns such as Heading Trails)
+  escapes `<`, `>` and `&`.
+- **`Vary: Accept`** only when there is no `format` parameter and the Accept header is
+  negotiable (present and not browser-like, or any Accept/Content-Type on an XHR).
+- **Error pages** take their format from the route's `format`, else a negotiable Accept, else
+  the path extension, else HTML; query errors are raised before authentication, body parse
+  errors only when an action reads `params`.
+- **Ruby parsing** of request values: `split(" ")` (NUL and Unicode spaces are not
+  separators), `Integer(s, 10)` (`0d9`, `1_0`), `String#to_i`, `Time.zone.iso8601` (day
+  overflow rolls into the next month, `T24:00`, ordinal dates, invalid colon offsets read as
+  UTC), per-character `downcase` (no final sigma).
+- **SQL text decides unordered results.** Preloads and joins have no ORDER BY, so the Port
+  issues Rails' own statements (`= ?` for one id, `IN (...)` for several) on the same SQLite
+  version (3.53.2 via rusqlite 0.40.2) and assembles associations in Rails' order.
+- **Attribute order after a save.** `as_json` lists a saved record's assigned attributes first
+  (in `permit` order, or the model method's hash order), then `user_id`, `max_size` and `id`,
+  then the rest in schema order; new and unsaved records keep schema order. After tag
+  assignment the association lists kept tags in stored order, then added ones.
+- **Embeddings are byte-identical**, not just within tolerance: same libonnxruntime 1.31.0
+  file, tokenizers 0.23.1, CLS pooling, Ruby's compensated sum for the norm, float32 rounding.
+
+## Parity status (first vertical slice, 2026-11-22)
+
+`parity/check` (both fixture servers running) resets both sides, then:
+
+- **HTTP Parity**: 168 of 168 cases pass, byte for byte with 12 headers compared: notes index
+  (pages, filters, tags, sorting), show, export, search, trash, bulk export, Retrieval with all
+  its parameters, authentication, routing and error pages, host authorization, `/up`.
+- **Mutation Parity**: a 51-step scenario passes `bin/rails-to-rust mutation-diff`: create,
+  update, destroy (soft and hard, with attachment purge), restore, archive, pin, checklist
+  toggles, duplicate, merge, cross-user permissions, validation failures, then reads and
+  Retrieval over the result. Responses, every table (sqlite_sequence included), files and
+  embeddings match; only times written during the run are masked.
+- Crate tests: Ruby/Rails semantics (api-params 118, json-encoding 72, routing id/page,
+  params 48), Passage cuts (381) and FTS queries (33), embeddings (99, byte-identical), route
+  recognition (246), connection settings.
+
+Not ported yet: HTML views and sessions/CSRF/signed IDs, the remaining API controllers
+(tags, shares, versions, attachments, auth), Active Storage downloads, static files and
+assets, the sweep and trash purge, gzip, the rollback rehearsal, the performance benchmark.
+
 ## Work order
 
 1. Reference fixes in notes. Done, deployed 2026-11-22 (`21b47f0`, `d087cb0`).
 2. `--app-dir` in rails-to-rust. Done (local branch `app-dir-support`, `23f2339`).
 3. Port initialised; fixture runtime, synthetic seed, local snapshot tier, runtime/schema/routes
    exports. Done.
-4. Shared contracts: data (records from the live schema, typecasting, timestamps), API token
-   auth, JSON encoding, Passage cutting, embeddings, then sessions/CSRF/signed IDs and Markdown.
-5. First vertical slice: `/api/v1/notes` and `/api/v1/passages`. Review checkpoint.
-6. Remaining areas, browser suite, rollback rehearsal and benchmark. Review before the Switch.
+4. Shared contracts for the slice: request parsing, JSON and time encoding, routing, the
+   database layer, Passage cutting, embeddings. Done.
+5. First vertical slice: `/api/v1/notes` and `/api/v1/passages`, reads and writes. Done.
+   **Review checkpoint.**
+6. Next: sweep and purge; rollback rehearsal on Port-written fixtures; the local snapshot
+   tier through the same gates; then sessions/CSRF/signed IDs, Markdown and the HTML views;
+   the remaining API controllers and Active Storage; browser suite; benchmark. Review before
+   the Switch.
 
 Record observed behavior, source locations, unresolved contracts and validation commands.
 Update this plan as evidence replaces assumptions. Do not report completion from scaffold
