@@ -35,3 +35,12 @@ lint = ["cargo", "clippy", "--workspace", "--all-targets", "--", "-D", "warnings
 test = ["cargo", "test", "--workspace"]
 # Configure a real Rails->Rust->Rails data/session rollback rehearsal on fixture copies.
 rollback = []
+
+[mutations]
+# parity/mutations.py runs the API mutation scenario on one side; the
+# snapshot folds its logged responses in, so both are compared.
+reset_command = ["{project}/parity/reset", "{side}"]
+snapshot_command = ["{project}/parity/snapshot.py", "{side}", "--mutation"]
+reference_command = ["{project}/parity/mutations.py", "reference"]
+candidate_command = ["{project}/parity/mutations.py", "candidate"]
+timeout_seconds = 600

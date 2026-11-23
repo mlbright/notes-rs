@@ -281,6 +281,8 @@ fn getrandom(buf: &mut [u8]) {
 pub enum Failure {
     BadRequest,
     NotFound,
+    /// ActiveRecord::RecordInvalid from a `save!`/`update!`.
+    Unprocessable,
     NotImplemented,
     Internal,
 }

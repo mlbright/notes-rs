@@ -34,6 +34,7 @@ esac
   exit 1
 }
 mkdir -p "${target}"
+rm -f "${project}/parity/.seed/mutations-${1}.json"
 if [[ -f "${target}/production.sqlite3" ]]; then
   # The side may be serving: restore the primary database through SQLite's
   # backup API, which is safe under open connections, and sync the blob

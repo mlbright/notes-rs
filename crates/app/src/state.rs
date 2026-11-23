@@ -46,15 +46,17 @@ impl Config {
 
 pub struct State {
     pub config: Config,
-    pub db: db::Database,
+    pub db: std::sync::Arc<db::Database>,
+    pub embedding: crate::embedding::Worker,
     pub limiter: Limiter,
     query_embedder: Mutex<Option<Result<std::sync::Arc<Embedder>, String>>>,
 }
 
 impl State {
     pub fn new(config: Config) -> Result<State, String> {
-        let db = db::Database::open(&config.storage, 4).map_err(|e| format!("could not open the database: {e}"))?;
-        Ok(State { config, db, limiter: Limiter::default(), query_embedder: Mutex::new(None) })
+        let db = std::sync::Arc::new(db::Database::open(&config.storage, 4).map_err(|e| format!("could not open the database: {e}"))?);
+        let embedding = crate::embedding::Worker::start(db.clone(), config.models.clone(), config.onnxruntime.clone());
+        Ok(State { config, db, embedding, limiter: Limiter::default(), query_embedder: Mutex::new(None) })
     }
 
     /// The query embedder, loaded on first use. Once loading fails it is not

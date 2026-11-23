@@ -65,13 +65,13 @@ fn controller_headers(ctx: &Context<'_>, response: &mut Response) {
 }
 
 /// `render json:` from an API controller.
-fn render_json(ctx: &Context<'_>, status: u16, body: Vec<u8>) -> Response {
+pub(crate) fn render_json(ctx: &Context<'_>, status: u16, body: Vec<u8>) -> Response {
     let mut response = Response::new(status, "application/json; charset=utf-8", body);
     controller_headers(ctx, &mut response);
     response
 }
 
-fn error_json(ctx: &Context<'_>, status: u16, message: &str) -> Response {
+pub(crate) fn error_json(ctx: &Context<'_>, status: u16, message: &str) -> Response {
     #[derive(Serialize)]
     struct Error<'a> {
         error: &'a str,
@@ -102,7 +102,7 @@ fn authenticate(state: &State, ctx: &Context<'_>) -> Result<Option<UsersRow>, Fa
     Ok(user.filter(|u| u.token_expires_at.as_ref().and_then(|t| t.instant()).is_some_and(|expires| expires >= now())))
 }
 
-const ACCESSIBLE: &str = r#"("notes"."id" IN (SELECT "notes"."id" FROM "notes" WHERE "notes"."user_id" = ?) OR "notes"."id" IN (SELECT "notes"."id" FROM "notes" INNER JOIN "shares" ON "notes"."id" = "shares"."note_id" WHERE "shares"."user_id" = ?))"#;
+pub(crate) const ACCESSIBLE: &str = r#"("notes"."id" IN (SELECT "notes"."id" FROM "notes" WHERE "notes"."user_id" = ?) OR "notes"."id" IN (SELECT "notes"."id" FROM "notes" INNER JOIN "shares" ON "notes"."id" = "shares"."note_id" WHERE "shares"."user_id" = ?))"#;
 
 const LIMIT: i64 = 20;
 
@@ -188,7 +188,7 @@ struct UserJson<'a> {
 /// shared_users: { only: [:id, :name, :email] } }, methods: [...])`:
 /// every column in schema order, then the two associations.
 #[derive(Serialize)]
-struct NoteJson<'a> {
+pub(crate) struct NoteJson<'a> {
     id: i64,
     title: Option<&'a str>,
     body: Option<&'a str>,
@@ -210,7 +210,7 @@ fn json_time(t: &db::generated::Timestamp) -> String {
     t.instant().map(|i| i.to_json_string()).unwrap_or_default()
 }
 
-fn note_json<'a>(note: &'a NotesRow, tags: &'a [TagsRow], users: &'a [UsersRow]) -> NoteJson<'a> {
+pub(crate) fn note_json<'a>(note: &'a NotesRow, tags: &'a [TagsRow], users: &'a [UsersRow]) -> NoteJson<'a> {
     NoteJson {
         id: note.id,
         title: note.title.as_deref(),
@@ -320,16 +320,25 @@ fn notes(state: &State, ctx: &Context<'_>, action: &str) -> Result<Response, Fai
         "search" => search(state, ctx, &user),
         "trash" => trash(state, ctx, &user),
         "bulk_export" => bulk_export(state, ctx, &user),
-        "show" | "export" => {
+        "create" => crate::api_write::create(state, ctx, &user),
+        _ => {
+            // before_action :set_note
             let Some(note) = find_note(state, ctx, &user)? else { return Ok(error_json(ctx, 404, "Note not found")) };
-            if action == "show" { show(state, ctx, &note) } else { Ok(export(ctx, &note)) }
+            match action {
+                "show" => show(state, ctx, &note),
+                "export" => Ok(export(ctx, &note)),
+                "update" => crate::api_write::update(state, ctx, &user, note),
+                "destroy" => crate::api_write::destroy(state, ctx, &user, note),
+                "duplicate" => crate::api_write::duplicate(state, ctx, &user, note),
+                "merge" => crate::api_write::merge(state, ctx, &user, note),
+                other => crate::api_write::member(state, ctx, &user, note, other),
+            }
         }
-        _ => Err(Failure::NotImplemented),
     }
 }
 
 /// `set_note`: `current_user.accessible_notes.find(params[:id])`.
-fn find_note(state: &State, ctx: &Context<'_>, user: &UsersRow) -> Result<Option<NotesRow>, Failure> {
+pub(crate) fn find_note(state: &State, ctx: &Context<'_>, user: &UsersRow) -> Result<Option<NotesRow>, Failure> {
     let params = ctx.params()?;
     let id = match params.get("id") {
         Some(Param::Str(s)) => ruby::cast_integer(s),
@@ -408,20 +417,29 @@ fn trash(state: &State, ctx: &Context<'_>, user: &UsersRow) -> Result<Response, 
     paginate(state, ctx, &params, "", conditions, r#""notes"."pinned" DESC, "notes"."updated_at" DESC"#, binds)
 }
 
+/// `note.tags` loaded on its own: the JOIN Rails issues.
+pub(crate) fn note_tags(c: &Connection, note_id: i64) -> db::rusqlite::Result<Vec<TagsRow>> {
+    query_rows(
+        c,
+        r#"SELECT "tags".* FROM "tags" INNER JOIN "note_tags" ON "tags"."id" = "note_tags"."tag_id" WHERE "note_tags"."note_id" = ?"#,
+        &[Value::Integer(note_id)],
+        rows::tag,
+    )
+}
+
+/// `note.shared_users` loaded on its own.
+pub(crate) fn shared_users(c: &Connection, note_id: i64) -> db::rusqlite::Result<Vec<UsersRow>> {
+    query_rows(
+        c,
+        r#"SELECT "users".* FROM "users" INNER JOIN "shares" ON "users"."id" = "shares"."user_id" WHERE "shares"."note_id" = ?"#,
+        &[Value::Integer(note_id)],
+        rows::user,
+    )
+}
+
 fn show(state: &State, ctx: &Context<'_>, note: &NotesRow) -> Result<Response, Failure> {
     let body = state.db.read(|c| {
-        let tags = query_rows(
-            c,
-            r#"SELECT "tags".* FROM "tags" INNER JOIN "note_tags" ON "tags"."id" = "note_tags"."tag_id" WHERE "note_tags"."note_id" = ?"#,
-            &[Value::Integer(note.id)],
-            rows::tag,
-        )?;
-        let users = query_rows(
-            c,
-            r#"SELECT "users".* FROM "users" INNER JOIN "shares" ON "users"."id" = "shares"."user_id" WHERE "shares"."note_id" = ?"#,
-            &[Value::Integer(note.id)],
-            rows::user,
-        )?;
+        let (tags, users) = (note_tags(c, note.id)?, shared_users(c, note.id)?);
         Ok(rjson::render_vec(&note_json(note, &tags, &users)))
     })?;
     Ok(render_json(ctx, 200, body))

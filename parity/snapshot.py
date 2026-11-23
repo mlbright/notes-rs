@@ -8,7 +8,7 @@ Blobs and file contents are reported as SHA-256 so the output stays
 readable and never contains attachment bytes.
 
 Usage:
-  parity/snapshot.py reference|candidate|DIR [--summary]
+  parity/snapshot.py reference|candidate|DIR [--summary] [--mutation]
 
   reference   reference/web/storage (the Reference fixture runtime)
   candidate   parity/.seed/candidate (the Port's fixture state)
@@ -16,12 +16,19 @@ Usage:
 
 --summary prints only row counts and a hash per table, which is safe to
 record as evidence for the local snapshot tier.
+
+--mutation is the snapshot for `bin/rails-to-rust mutation-diff`: it waits
+until every Passage is embedded, includes sqlite_sequence (the next ids),
+masks times written during the run as "<now>" (the seed's, all before
+2026-01-08, stay exact) and adds the responses parity/mutations.py logged.
 """
 
 import hashlib
 import json
+import re
 import sqlite3
 import sys
+import time
 from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parent.parent
@@ -40,12 +47,37 @@ def value(v):
     return v
 
 
-def tables(db):
+TIME = re.compile(r"\d{4}-\d\d-\d\d[ T]\d\d:\d\d:\d\d(?:\.\d+)?Z?")
+MODEL_KEY = "Xenova/bge-small-en-v1.5@ea104da/q8"
+
+
+def mask(v):
+    if isinstance(v, str):
+        return TIME.sub(lambda m: "<now>" if m.group(0) >= "2026-01-08" else m.group(0), v)
+    return v
+
+
+def wait_for_embeddings(database, timeout=120):
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        db = sqlite3.connect(f"file:{database}?mode=ro", uri=True)
+        try:
+            pending = db.execute(
+                "SELECT count(*) FROM passages WHERE embedding_model IS NULL OR embedding_model != ?", (MODEL_KEY,)).fetchone()[0]
+        finally:
+            db.close()
+        if pending == 0:
+            return
+        time.sleep(0.2)
+    raise SystemExit("snapshot: Passages were not embedded in time")
+
+
+def tables(db, with_sequence=False):
     fts = {name for (name,) in db.execute(
         "SELECT name FROM sqlite_master WHERE type = 'table' AND sql LIKE 'CREATE VIRTUAL TABLE%'")}
     names = []
     for (name,) in db.execute("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name"):
-        if name.startswith("sqlite_") or name in fts:
+        if (name.startswith("sqlite_") and not (with_sequence and name == "sqlite_sequence")) or name in fts:
             continue
         if any(name == f + suffix for f in fts for suffix in FTS_SHADOW_SUFFIXES):
             continue
@@ -71,15 +103,21 @@ def files(storage):
     return manifest
 
 
-def snapshot(storage):
+def snapshot(storage, mutation=False):
     database = storage / "production.sqlite3"
     if not database.is_file():
         raise SystemExit(f"snapshot: no database at {database}")
+    if mutation:
+        wait_for_embeddings(database)
     db = sqlite3.connect(f"file:{database}?mode=ro", uri=True)
     try:
         data = {}
-        for table in tables(db):
+        for table in tables(db, with_sequence=mutation):
+            if mutation and table == "ar_internal_metadata":
+                continue
             columns, table_rows = rows(db, table)
+            if mutation:
+                table_rows = [[mask(v) for v in row] for row in table_rows]
             data[table] = {"columns": columns, "rows": table_rows}
     finally:
         db.close()
@@ -102,7 +140,11 @@ def main(argv):
     if len(args) != 1:
         raise SystemExit(__doc__)
     storage = SIDES.get(args[0], Path(args[0]))
-    snap = snapshot(storage)
+    mutation = "--mutation" in argv
+    snap = snapshot(storage, mutation)
+    if mutation and args[0] in SIDES:
+        log = PROJECT / "parity" / ".seed" / f"mutations-{args[0]}.json"
+        snap["responses"] = json.loads(log.read_text()) if log.is_file() else []
     out = summary(snap) if "--summary" in argv else snap
     json.dump(out, sys.stdout, indent=1, sort_keys=True, ensure_ascii=False)
     sys.stdout.write("\n")

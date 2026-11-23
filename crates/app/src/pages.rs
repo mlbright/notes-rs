@@ -85,6 +85,7 @@ pub fn error(failure: Failure, format_param: Option<&str>, accept: Option<&str>,
     let status = match failure {
         Failure::BadRequest => 400,
         Failure::NotFound => 404,
+        Failure::Unprocessable => 422,
         Failure::NotImplemented => 501,
         Failure::Internal => 500,
     };

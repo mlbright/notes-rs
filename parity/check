@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Runs the Parity gates against the fixture servers (reference-tools/serve
+# and parity/port must be running): HTTP Parity from the seed, then the
+# mutation comparison, then resets both sides to the seed again.
+#
+# Usage: parity/check
+set -euo pipefail
+
+project="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "${project}"
+
+parity/reset reference
+parity/reset candidate
+bin/rails-to-rust parity --force >/dev/null || true
+python3 - <<'PY'
+import json
+cases = json.load(open("parity/results/http.json"))["cases"]
+failed = [c for c in cases if not c["passed"]]
+print(f"HTTP parity: {len(cases) - len(failed)} of {len(cases)} cases pass")
+for c in failed:
+    print(f"  {c['id']}: {'; '.join(c['problems'])}")
+PY
+bin/rails-to-rust mutation-diff --force >/dev/null || true
+python3 - <<'PY'
+import json
+d = json.load(open("parity/results/mutation.json"))
+print(f"Mutation parity: {'passes' if d['passed'] else 'fails'} {d.get('problems', [])}")
+PY
+parity/reset reference
+parity/reset candidate
