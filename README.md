@@ -26,6 +26,7 @@ parity/port task sweep          # run one recurring job (sweep|purge) on the Por
 parity/check                    # HTTP and mutation parity from the seed
 parity/rollback                 # Rails reads the Port's writes (checks.rollback)
 parity/snapshot-local           # local-only copy of production -> parity/.snapshot
+parity/local-check              # all gates on that copy (Reference via serve --direct)
 parity/reset reference          # restore a side (PARITY_TIER=seed|local)
 bin/rails-to-rust oracle schema # capture a contract from the Reference
 ```

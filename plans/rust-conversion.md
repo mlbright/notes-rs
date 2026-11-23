@@ -113,7 +113,37 @@ embedded, 3 blobs.
 
 Taken 2026-11-22 22:09 EST, after the first trash purge: 1 user, 2,423 notes, 487 versions,
 7 tags, 0 shares, 6,124 Passages (all cut by cutter version 1 and embedded with the current
-model), 46 blobs. The Reference boots on it.
+model), 46 blobs. The Reference boots on it. Retaken 2026-11-23 15:35 UTC: 2,424 notes,
+6,125 Passages, 46 blobs, 848 archived, 34 pinned, none trashed.
+
+`parity/snapshot-local` now replaces the copy's API credentials (every user gets the fixture
+token `local-tier-token-<id>`, no refresh token) and records `TAKEN`. Real notes are served
+only on loopback: `RAILS_LOG_LEVEL=warn reference-tools/serve --direct` (Puma alone, so the
+Reference log holds no parameters), and `parity/reset` refuses the local tier under a
+Reference that listens beyond loopback, keeping each side's state owner-only.
+
+`parity/local-check` (2026-11-23, Port at `2f856ae`), all on the copy, cases generated at
+run time and never written down:
+
+- **HTTP Parity**: 1,570 of 1,570 cases, all 200: 80 index pages, 21 filter/sort pages, 7
+  tags, 1,278 notes, 97 exports, 40 searches, 45 Retrieval queries, trash, bulk export.
+  Puma alone lacks Thruster's `X-Cache` and its `Vary: Accept-Encoding`, so those two are set
+  aside; all else is byte for byte.
+- **Mutation parity**: 30 steps on notes picked from the copy (edits, pin, archive,
+  checklist, duplicate and merge, a note with 3 attachments deleted for good, both jobs over
+  20 notes recut and 5 re-embedded, a 31-day-old trashed note purged); passes.
+- **Rollback**: Rails reads the Port-written state exactly as its own (2,424 notes, 6,110
+  Passages, 490 versions, 61 tag links, 43 blobs with files and checksums); read-side Parity
+  785 of 785 on it.
+
+It waits for a fresh Rack::Attack window (about 2,400 requests per run) and fails on any 429.
+
+**Incident, 2026-11-23 ~15:32–15:33 UTC.** While adding the interlock, a test reset ran
+before the edit that guarded it had been applied, and the local copy sat under the
+Thruster-served Reference (all interfaces) for about a minute. The fixture's request log
+shows no request in that window and no non-loopback client ever; access needed the fixture
+host name and the live token, which the copy then still held. The seed was restored at
+once, the interlock committed (`fdba49a`), and the copy no longer holds live credentials.
 
 ## Findings in the Reference
 
@@ -218,6 +248,15 @@ Not ported yet: HTML views and sessions/CSRF/signed IDs, the remaining API contr
 (tags, shares, versions, attachments, auth), Active Storage downloads, static files and
 assets, gzip, the rollback rehearsal, the performance benchmark.
 
+## Rate limiting (2026-11-23)
+
+Rack::Attack sits below ETag and ConditionalGet and above the router, and its throttles read
+only the path, IP and `Authorization`. The Port counted after routing and query parsing, so
+unknown routes and malformed queries under `/api/` went uncounted and were never throttled;
+near the limit the two sides drifted apart (found by the local tier's run). Fixed in
+`b03c254`, with `crates/app/tests/throttle.rs` filling the limiter in process. A 429 passes
+through ETag (`Cache-Control: no-cache`) as in Rails.
+
 ## Recurring jobs (step 6, 2026-11-23)
 
 `crates/app/src/jobs.rs` runs `RetrievalSweepJob` and `PermanentTrashDeletionJob` on a
@@ -281,8 +320,8 @@ Parity 168 of 168. A damaged file and an out-of-sync FTS index are both reported
 5. First vertical slice: `/api/v1/notes` and `/api/v1/passages`, reads and writes. Done.
    **Review checkpoint**, passed 2026-11-23: the operator approved the slice as the pattern,
    re-pin 1 (findings 1 and 2), pushing notes `main`, and step 6.
-6. In progress: sweep and purge (done, see Recurring jobs); rollback rehearsal (done); the local snapshot
-   tier through the same gates; then sessions/CSRF/signed IDs, Markdown and the HTML views;
+6. In progress: sweep and purge (done, see Recurring jobs); rollback rehearsal (done); the local
+   snapshot tier through the same gates (done, `parity/local-check`); then sessions/CSRF/signed IDs, Markdown and the HTML views;
    the remaining API controllers and Active Storage; browser suite; benchmark. Review before
    the Switch.
 

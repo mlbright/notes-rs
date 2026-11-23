@@ -29,9 +29,10 @@
         "vectors/schema.json",
         "vectors/json-encoding.json",
         "parity/cases.json",
-        "parity/mutations.py"
+        "parity/mutations.py",
+        "parity/local-check"
       ],
-      "notes": "Reads and writes of notes, passages, note_tags, note_versions and blob purge match the Reference (HTTP and mutation parity); users, tags and shares are read only so far."
+      "notes": "Reads and writes of notes, passages, note_tags, note_versions and blob purge match the Reference (HTTP and mutation parity); users, tags and shares are read only so far. The local snapshot tier (2,424 real notes) passes HTTP Parity (1,570 cases), mutation parity and the rollback load (parity/local-check; counts only recorded)."
     },
     {
       "id": "mutations",
