@@ -21,6 +21,7 @@ serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
 db = { path = "../db" }
+markdown = { path = "../markdown" }
 rails_compat = { path = "../rails_compat" }
 retrieval = { path = "../retrieval" }
 routes = { path = "../routes" }
