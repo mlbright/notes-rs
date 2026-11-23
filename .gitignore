@@ -7,3 +7,4 @@ parity/results/
 .env.*
 !.env.example
 parity/.snapshot/
+vendor/

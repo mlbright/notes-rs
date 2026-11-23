@@ -1,0 +1,16 @@
+[package]
+name = "retrieval"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "Passages and Retrieval: cutting, the keyword query, embeddings and ranking"
+
+[dependencies]
+rails_compat = { path = "../rails_compat" }
+regex.workspace = true
+sha2.workspace = true
+ort.workspace = true
+tokenizers.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
