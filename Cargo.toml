@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/app"]
+members = ["crates/app", "crates/rails_compat"]
 
 [workspace.package]
 edition = "2024"
@@ -9,6 +9,8 @@ publish = false
 [workspace.dependencies]
 axum = { version = "0.8", default-features = false, features = ["tokio", "http1"] }
 tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 
 [profile.release]
 lto = "fat"
