@@ -133,9 +133,9 @@ kubernetes = note(ada, 3, tags: [ work ], title: "Deploying with Kubernetes", bo
 
   Watch the error rate for fifteen minutes before closing the change.
 
-  ## Q&A <draft> / “notes”   'quoted' \\ back
+  ## Q&A <draft> / “notes” \u{2028} 'quoted' \\ back
 
-  Characters that JSON encoders escape differently: < > & /     and "quotes".
+  Characters that JSON encoders escape differently: < > & / \u{2028} \u{2029} and "quotes".
 MD
 
 kitchen_sink = note(ada, 4, 123_456, tags: [ work, ecriture ], title: "Markdown kitchen sink", body: <<~MD)
@@ -187,8 +187,8 @@ MD
 unicode = note(ada, 5, 999_999, tags: [ ecriture ], title: "Ünïcödé — 日本語 🎌", body: <<~MD)
   # Café crème
 
-  Combining: é versus é. Non-breaking space and zero​width space.
-  Emoji: 👩‍💻 🏳️‍🌈 👍🏽 and a flag 🇯🇵.
+  Combining: e\u{0301} versus é. Non-breaking\u{00A0}space and zero\u{200B}width space.
+  Emoji: 👩\u{200D}💻 🏳\u{FE0F}\u{200D}🌈 👍🏽 and a flag 🇯🇵.
 
   ## 日本語の段落
 

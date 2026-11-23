@@ -13,7 +13,8 @@
       "description": "Ordered recognition, URL generation, verbs, formats and nested params",
       "status": "pending",
       "evidence": [
-        "vectors/routes.json"
+        "vectors/routes.json",
+        "vectors/api-params.json"
       ]
     },
     {
@@ -21,7 +22,8 @@
       "description": "Schema, encodings, nullability, typecasting and bidirectional writes",
       "status": "pending",
       "evidence": [
-        "vectors/schema.json"
+        "vectors/schema.json",
+        "vectors/json-encoding.json"
       ]
     },
     {
@@ -46,7 +48,10 @@
       "id": "jobs",
       "description": "Claims, retry, schedules, shutdown, mail and external integrations",
       "status": "pending",
-      "evidence": []
+      "evidence": [
+        "vectors/passages.json",
+        "vectors/embeddings.json"
+      ]
     },
     {
       "id": "realtime",
