@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Builds the synthetic fixture (reference-tools/seed.rb) in the Reference's
+# fixture runtime from empty databases, then keeps a copy of the result in
+# parity/.seed/base for parity/reset. Touches only reference/web/storage and
+# parity/.seed, never the production checkout.
+#
+# Usage: parity/build-seed
+set -euo pipefail
+
+project="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+reference="${project}/reference-tools/reference"
+base="${project}/parity/.seed/base"
+
+cd "${project}/reference/web"
+# Fixture state only: storage/ here is the Reference's ignored runtime directory.
+find storage -mindepth 1 -not -name .keep -delete
+
+"${reference}" bin/rails retrieval:install_model
+# What db:prepare does on new databases, minus db/seeds.rb (which would add
+# the operator's admin account): structure.sql into the primary database, and
+# the Solid Cache and Queue schemas, which db:prepare misses.
+"${reference}" bin/rails db:create
+"${reference}" bin/rails db:schema:load:primary 2> >(grep -v 'reserved for internal use' >&2)
+"${reference}" env SCHEMA_FORMAT=ruby DISABLE_DATABASE_ENVIRONMENT_CHECK=1 bin/rails db:schema:load:cache db:schema:load:queue
+"${reference}" bin/rails runner "${project}/reference-tools/seed.rb"
+
+for db in storage/*.sqlite3; do
+  sqlite3 "${db}" 'PRAGMA wal_checkpoint(TRUNCATE);' >/dev/null
+done
+
+mkdir -p "${base}"
+rsync -a --delete --exclude .keep storage/ "${base}/"
+echo "Seed copied to ${base}"

@@ -6,3 +6,4 @@ parity/results/
 .env
 .env.*
 !.env.example
+parity/.snapshot/

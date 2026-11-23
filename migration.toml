@@ -13,7 +13,9 @@ app_dir = "web"
 # Modern example: ["bundle", "exec", "rails", "runner", "{script}"]
 # Legacy example: ["bundle", "exec", "ruby", "script/runner", "{script}"]
 # For Docker, mount {project} at /work and pass /work/reference-tools/export.rb.
-command = []
+# reference-tools/reference sets the fixture runtime: production environment, test-only
+# secret, fixture state in reference/web/storage (parity/reset restores it).
+command = ["{project}/reference-tools/reference", "bundle", "exec", "rails", "runner", "{script}"]
 working_directory = "reference/web"
 timeout_seconds = 180
 
@@ -23,7 +25,8 @@ candidate_url = "http://127.0.0.1:7070"
 cases = "parity/cases.json"
 # Required for mutating requests: restore independently to the same seed on each side.
 # The command receives {side} = reference or candidate. It must affect fixture data only.
-reset_command = []
+# parity/reset restores the side from PARITY_TIER (seed by default, or local).
+reset_command = ["{project}/parity/reset", "{side}"]
 timeout_seconds = 15
 
 [checks]

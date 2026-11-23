@@ -12,13 +12,17 @@
       "id": "routing",
       "description": "Ordered recognition, URL generation, verbs, formats and nested params",
       "status": "pending",
-      "evidence": []
+      "evidence": [
+        "vectors/routes.json"
+      ]
     },
     {
       "id": "data",
       "description": "Schema, encodings, nullability, typecasting and bidirectional writes",
       "status": "pending",
-      "evidence": []
+      "evidence": [
+        "vectors/schema.json"
+      ]
     },
     {
       "id": "mutations",
@@ -54,7 +58,9 @@
       "id": "operations",
       "description": "Environment, readiness, deployment, metrics and rollback rehearsal",
       "status": "pending",
-      "evidence": []
+      "evidence": [
+        "vectors/runtime.json"
+      ]
     }
   ]
 }

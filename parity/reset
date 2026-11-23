@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Restores one side's fixture state from a tier, so each side starts from the
+# same Production State:
+#
+#   reference  reference/web/storage (stop the Reference server first)
+#   candidate  parity/.seed/candidate
+#
+# PARITY_TIER=seed (default) uses the synthetic seed in parity/.seed/base;
+# PARITY_TIER=local uses the local snapshot in parity/.snapshot.
+#
+# Usage: parity/reset reference|candidate
+set -euo pipefail
+
+project="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+case "${PARITY_TIER:-seed}" in
+  seed) source_dir="${project}/parity/.seed/base" ;;
+  local) source_dir="${project}/parity/.snapshot" ;;
+  *)
+    echo "error: PARITY_TIER must be seed or local" >&2
+    exit 2
+    ;;
+esac
+case "${1:-}" in
+  reference) target="${project}/reference/web/storage" ;;
+  candidate) target="${project}/parity/.seed/candidate" ;;
+  *)
+    echo "usage: parity/reset reference|candidate" >&2
+    exit 2
+    ;;
+esac
+
+[[ -f "${source_dir}/production.sqlite3" ]] || {
+  echo "error: no fixture in ${source_dir}" >&2
+  exit 1
+}
+mkdir -p "${target}"
+rsync -a --delete --exclude .keep "${source_dir}/" "${target}/"

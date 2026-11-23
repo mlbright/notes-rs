@@ -1,0 +1,1245 @@
+{
+  "version": 1,
+  "kind": "runtime",
+  "reference_sha": "d087cb09c8750597dadc32fb77a2bae174fcfc58",
+  "runtime": {
+    "ruby_version": "4.0.7",
+    "ruby_patchlevel": 0,
+    "rails_version": "8.1.3.1",
+    "adapter": "SQLite",
+    "gems": {
+      "action_text-trix": {
+        "version": "2.1.18",
+        "source": "action_text-trix-2.1.18"
+      },
+      "actioncable": {
+        "version": "8.1.3.1",
+        "source": "actioncable-8.1.3.1"
+      },
+      "actionmailbox": {
+        "version": "8.1.3.1",
+        "source": "actionmailbox-8.1.3.1"
+      },
+      "actionmailer": {
+        "version": "8.1.3.1",
+        "source": "actionmailer-8.1.3.1"
+      },
+      "actionpack": {
+        "version": "8.1.3.1",
+        "source": "actionpack-8.1.3.1"
+      },
+      "actiontext": {
+        "version": "8.1.3.1",
+        "source": "actiontext-8.1.3.1"
+      },
+      "actionview": {
+        "version": "8.1.3.1",
+        "source": "actionview-8.1.3.1"
+      },
+      "activejob": {
+        "version": "8.1.3.1",
+        "source": "activejob-8.1.3.1"
+      },
+      "activemodel": {
+        "version": "8.1.3.1",
+        "source": "activemodel-8.1.3.1"
+      },
+      "activerecord": {
+        "version": "8.1.3.1",
+        "source": "activerecord-8.1.3.1"
+      },
+      "activestorage": {
+        "version": "8.1.3.1",
+        "source": "activestorage-8.1.3.1"
+      },
+      "activesupport": {
+        "version": "8.1.3.1",
+        "source": "activesupport-8.1.3.1"
+      },
+      "addressable": {
+        "version": "2.9.0",
+        "source": "addressable-2.9.0"
+      },
+      "ast": {
+        "version": "2.4.3",
+        "source": "ast-2.4.3"
+      },
+      "base64": {
+        "version": "0.3.0",
+        "source": "base64-0.3.0"
+      },
+      "bcrypt": {
+        "version": "3.1.22",
+        "source": "bcrypt-3.1.22"
+      },
+      "bcrypt_pbkdf": {
+        "version": "1.1.2",
+        "source": "bcrypt_pbkdf-1.1.2"
+      },
+      "bigdecimal": {
+        "version": "4.1.2",
+        "source": "bigdecimal-4.1.2"
+      },
+      "bindex": {
+        "version": "0.8.1",
+        "source": "bindex-0.8.1"
+      },
+      "bootsnap": {
+        "version": "1.23.0",
+        "source": "bootsnap-1.23.0"
+      },
+      "brakeman": {
+        "version": "8.0.4",
+        "source": "brakeman-8.0.4"
+      },
+      "builder": {
+        "version": "3.3.0",
+        "source": "builder-3.3.0"
+      },
+      "bundler": {
+        "version": "4.0.3",
+        "source": "bundler-4.0.3"
+      },
+      "bundler-audit": {
+        "version": "0.9.3",
+        "source": "bundler-audit-0.9.3"
+      },
+      "capybara": {
+        "version": "3.40.0",
+        "source": "capybara-3.40.0"
+      },
+      "concurrent-ruby": {
+        "version": "1.3.8",
+        "source": "concurrent-ruby-1.3.8"
+      },
+      "connection_pool": {
+        "version": "3.0.2",
+        "source": "connection_pool-3.0.2"
+      },
+      "crass": {
+        "version": "1.0.7",
+        "source": "crass-1.0.7"
+      },
+      "date": {
+        "version": "3.5.1",
+        "source": "date-3.5.1"
+      },
+      "debug": {
+        "version": "1.11.1",
+        "source": "debug-1.11.1"
+      },
+      "diff-lcs": {
+        "version": "1.6.2",
+        "source": "diff-lcs-1.6.2"
+      },
+      "docile": {
+        "version": "1.4.1",
+        "source": "docile-1.4.1"
+      },
+      "dotenv": {
+        "version": "3.2.0",
+        "source": "dotenv-3.2.0"
+      },
+      "drb": {
+        "version": "2.2.3",
+        "source": "drb-2.2.3"
+      },
+      "ed25519": {
+        "version": "1.4.0",
+        "source": "ed25519-1.4.0"
+      },
+      "erb": {
+        "version": "6.0.4",
+        "source": "erb-6.0.4"
+      },
+      "erubi": {
+        "version": "1.13.1",
+        "source": "erubi-1.13.1"
+      },
+      "et-orbi": {
+        "version": "1.4.0",
+        "source": "et-orbi-1.4.0"
+      },
+      "factory_bot": {
+        "version": "6.5.6",
+        "source": "factory_bot-6.5.6"
+      },
+      "factory_bot_rails": {
+        "version": "6.5.1",
+        "source": "factory_bot_rails-6.5.1"
+      },
+      "faker": {
+        "version": "3.8.0",
+        "source": "faker-3.8.0"
+      },
+      "ffi": {
+        "version": "1.17.4",
+        "source": "ffi-1.17.4-x86_64-linux-gnu"
+      },
+      "fugit": {
+        "version": "1.12.1",
+        "source": "fugit-1.12.1"
+      },
+      "globalid": {
+        "version": "1.4.0",
+        "source": "globalid-1.4.0"
+      },
+      "i18n": {
+        "version": "1.15.2",
+        "source": "i18n-1.15.2"
+      },
+      "image_processing": {
+        "version": "1.14.0",
+        "source": "image_processing-1.14.0"
+      },
+      "importmap-rails": {
+        "version": "2.2.3",
+        "source": "importmap-rails-2.2.3"
+      },
+      "informers": {
+        "version": "1.3.0",
+        "source": "informers-1.3.0"
+      },
+      "io-console": {
+        "version": "0.8.2",
+        "source": "io-console-0.8.2"
+      },
+      "irb": {
+        "version": "1.18.0",
+        "source": "irb-1.18.0"
+      },
+      "json": {
+        "version": "2.21.2",
+        "source": "json-2.21.2"
+      },
+      "json-schema": {
+        "version": "6.2.0",
+        "source": "json-schema-6.2.0"
+      },
+      "kamal": {
+        "version": "2.11.0",
+        "source": "kamal-2.11.0"
+      },
+      "language_server-protocol": {
+        "version": "3.17.0.5",
+        "source": "language_server-protocol-3.17.0.5"
+      },
+      "lint_roller": {
+        "version": "1.1.0",
+        "source": "lint_roller-1.1.0"
+      },
+      "logger": {
+        "version": "1.7.0",
+        "source": "logger-1.7.0"
+      },
+      "loofah": {
+        "version": "2.25.2",
+        "source": "loofah-2.25.2"
+      },
+      "mail": {
+        "version": "2.9.1",
+        "source": "mail-2.9.1"
+      },
+      "marcel": {
+        "version": "1.2.1",
+        "source": "marcel-1.2.1"
+      },
+      "matrix": {
+        "version": "0.4.3",
+        "source": "matrix-0.4.3"
+      },
+      "mini_magick": {
+        "version": "5.3.1",
+        "source": "mini_magick-5.3.1"
+      },
+      "mini_mime": {
+        "version": "1.1.5",
+        "source": "mini_mime-1.1.5"
+      },
+      "minitest": {
+        "version": "6.0.6",
+        "source": "minitest-6.0.6"
+      },
+      "msgpack": {
+        "version": "1.8.2",
+        "source": "msgpack-1.8.2"
+      },
+      "net-imap": {
+        "version": "0.6.6",
+        "source": "net-imap-0.6.6"
+      },
+      "net-pop": {
+        "version": "0.1.2",
+        "source": "net-pop-0.1.2"
+      },
+      "net-protocol": {
+        "version": "0.3.0",
+        "source": "net-protocol-0.3.0"
+      },
+      "net-scp": {
+        "version": "4.1.0",
+        "source": "net-scp-4.1.0"
+      },
+      "net-sftp": {
+        "version": "4.0.0",
+        "source": "net-sftp-4.0.0"
+      },
+      "net-smtp": {
+        "version": "0.5.1",
+        "source": "net-smtp-0.5.1"
+      },
+      "net-ssh": {
+        "version": "7.3.2",
+        "source": "net-ssh-7.3.2"
+      },
+      "nio4r": {
+        "version": "2.7.5",
+        "source": "nio4r-2.7.5"
+      },
+      "nokogiri": {
+        "version": "1.19.4",
+        "source": "nokogiri-1.19.4-x86_64-linux-gnu"
+      },
+      "onnxruntime": {
+        "version": "0.11.8",
+        "source": "onnxruntime-0.11.8-x86_64-linux"
+      },
+      "ostruct": {
+        "version": "0.6.3",
+        "source": "ostruct-0.6.3"
+      },
+      "pagy": {
+        "version": "43.5.6",
+        "source": "pagy-43.5.6"
+      },
+      "parallel": {
+        "version": "2.0.1",
+        "source": "parallel-2.0.1"
+      },
+      "parser": {
+        "version": "3.3.11.1",
+        "source": "parser-3.3.11.1"
+      },
+      "pp": {
+        "version": "0.6.3",
+        "source": "pp-0.6.3"
+      },
+      "prettyprint": {
+        "version": "0.2.0",
+        "source": "prettyprint-0.2.0"
+      },
+      "prism": {
+        "version": "1.9.0",
+        "source": "prism-1.9.0"
+      },
+      "propshaft": {
+        "version": "1.3.2",
+        "source": "propshaft-1.3.2"
+      },
+      "psych": {
+        "version": "5.3.1",
+        "source": "psych-5.3.1"
+      },
+      "public_suffix": {
+        "version": "7.0.5",
+        "source": "public_suffix-7.0.5"
+      },
+      "puma": {
+        "version": "8.0.2",
+        "source": "puma-8.0.2"
+      },
+      "raabro": {
+        "version": "1.4.0",
+        "source": "raabro-1.4.0"
+      },
+      "racc": {
+        "version": "1.8.1",
+        "source": "racc-1.8.1"
+      },
+      "rack": {
+        "version": "3.2.7",
+        "source": "rack-3.2.7"
+      },
+      "rack-attack": {
+        "version": "6.8.0",
+        "source": "rack-attack-6.8.0"
+      },
+      "rack-session": {
+        "version": "2.1.2",
+        "source": "rack-session-2.1.2"
+      },
+      "rack-test": {
+        "version": "2.2.0",
+        "source": "rack-test-2.2.0"
+      },
+      "rackup": {
+        "version": "2.3.1",
+        "source": "rackup-2.3.1"
+      },
+      "rails": {
+        "version": "8.1.3.1",
+        "source": "rails-8.1.3.1"
+      },
+      "rails-dom-testing": {
+        "version": "2.3.0",
+        "source": "rails-dom-testing-2.3.0"
+      },
+      "rails-html-sanitizer": {
+        "version": "1.7.1",
+        "source": "rails-html-sanitizer-1.7.1"
+      },
+      "railties": {
+        "version": "8.1.3.1",
+        "source": "railties-8.1.3.1"
+      },
+      "rainbow": {
+        "version": "3.1.1",
+        "source": "rainbow-3.1.1"
+      },
+      "rake": {
+        "version": "13.4.2",
+        "source": "rake-13.4.2"
+      },
+      "rdoc": {
+        "version": "7.2.0",
+        "source": "rdoc-7.2.0"
+      },
+      "redcarpet": {
+        "version": "3.6.1",
+        "source": "redcarpet-3.6.1"
+      },
+      "regexp_parser": {
+        "version": "2.12.0",
+        "source": "regexp_parser-2.12.0"
+      },
+      "reline": {
+        "version": "0.6.3",
+        "source": "reline-0.6.3"
+      },
+      "rexml": {
+        "version": "3.4.4",
+        "source": "rexml-3.4.4"
+      },
+      "rspec-core": {
+        "version": "3.13.6",
+        "source": "rspec-core-3.13.6"
+      },
+      "rspec-expectations": {
+        "version": "3.13.5",
+        "source": "rspec-expectations-3.13.5"
+      },
+      "rspec-mocks": {
+        "version": "3.13.8",
+        "source": "rspec-mocks-3.13.8"
+      },
+      "rspec-rails": {
+        "version": "8.0.4",
+        "source": "rspec-rails-8.0.4"
+      },
+      "rspec-support": {
+        "version": "3.13.7",
+        "source": "rspec-support-3.13.7"
+      },
+      "rswag-api": {
+        "version": "2.17.0",
+        "source": "rswag-api-2.17.0"
+      },
+      "rswag-specs": {
+        "version": "2.17.0",
+        "source": "rswag-specs-2.17.0"
+      },
+      "rswag-ui": {
+        "version": "2.17.0",
+        "source": "rswag-ui-2.17.0"
+      },
+      "rubocop": {
+        "version": "1.86.1",
+        "source": "rubocop-1.86.1"
+      },
+      "rubocop-ast": {
+        "version": "1.49.1",
+        "source": "rubocop-ast-1.49.1"
+      },
+      "rubocop-performance": {
+        "version": "1.26.1",
+        "source": "rubocop-performance-1.26.1"
+      },
+      "rubocop-rails": {
+        "version": "2.34.3",
+        "source": "rubocop-rails-2.34.3"
+      },
+      "rubocop-rails-omakase": {
+        "version": "1.1.0",
+        "source": "rubocop-rails-omakase-1.1.0"
+      },
+      "ruby-progressbar": {
+        "version": "1.13.0",
+        "source": "ruby-progressbar-1.13.0"
+      },
+      "ruby-vips": {
+        "version": "2.3.0",
+        "source": "ruby-vips-2.3.0"
+      },
+      "rubyzip": {
+        "version": "3.4.0",
+        "source": "rubyzip-3.4.0"
+      },
+      "securerandom": {
+        "version": "0.4.1",
+        "source": "securerandom-0.4.1"
+      },
+      "selenium-webdriver": {
+        "version": "4.43.0",
+        "source": "selenium-webdriver-4.43.0"
+      },
+      "shoulda-matchers": {
+        "version": "7.0.1",
+        "source": "shoulda-matchers-7.0.1"
+      },
+      "simplecov": {
+        "version": "0.22.0",
+        "source": "simplecov-0.22.0"
+      },
+      "simplecov-html": {
+        "version": "0.13.2",
+        "source": "simplecov-html-0.13.2"
+      },
+      "simplecov_json_formatter": {
+        "version": "0.1.4",
+        "source": "simplecov_json_formatter-0.1.4"
+      },
+      "solid_cable": {
+        "version": "3.0.12",
+        "source": "solid_cable-3.0.12"
+      },
+      "solid_cache": {
+        "version": "1.0.10",
+        "source": "solid_cache-1.0.10"
+      },
+      "solid_queue": {
+        "version": "1.4.0",
+        "source": "solid_queue-1.4.0"
+      },
+      "sqlite-vec": {
+        "version": "0.1.9",
+        "source": "sqlite-vec-0.1.9-x86_64-linux"
+      },
+      "sqlite3": {
+        "version": "2.9.6",
+        "source": "sqlite3-2.9.6-x86_64-linux-gnu"
+      },
+      "sshkit": {
+        "version": "1.25.0",
+        "source": "sshkit-1.25.0"
+      },
+      "stimulus-rails": {
+        "version": "1.3.4",
+        "source": "stimulus-rails-1.3.4"
+      },
+      "stringio": {
+        "version": "3.2.0",
+        "source": "stringio-3.2.0"
+      },
+      "tailwindcss-rails": {
+        "version": "4.4.0",
+        "source": "tailwindcss-rails-4.4.0"
+      },
+      "tailwindcss-ruby": {
+        "version": "4.2.2",
+        "source": "tailwindcss-ruby-4.2.2-x86_64-linux-gnu"
+      },
+      "thor": {
+        "version": "1.5.0",
+        "source": "thor-1.5.0"
+      },
+      "thruster": {
+        "version": "0.1.20",
+        "source": "thruster-0.1.20-x86_64-linux"
+      },
+      "timeout": {
+        "version": "0.6.1",
+        "source": "timeout-0.6.1"
+      },
+      "tokenizers": {
+        "version": "0.7.0",
+        "source": "tokenizers-0.7.0-x86_64-linux"
+      },
+      "tsort": {
+        "version": "0.2.0",
+        "source": "tsort-0.2.0"
+      },
+      "turbo-rails": {
+        "version": "2.0.23",
+        "source": "turbo-rails-2.0.23"
+      },
+      "tzinfo": {
+        "version": "2.0.6",
+        "source": "tzinfo-2.0.6"
+      },
+      "unicode-display_width": {
+        "version": "3.2.0",
+        "source": "unicode-display_width-3.2.0"
+      },
+      "unicode-emoji": {
+        "version": "4.2.0",
+        "source": "unicode-emoji-4.2.0"
+      },
+      "uri": {
+        "version": "1.1.1",
+        "source": "uri-1.1.1"
+      },
+      "useragent": {
+        "version": "0.16.11",
+        "source": "useragent-0.16.11"
+      },
+      "web-console": {
+        "version": "4.3.0",
+        "source": "web-console-4.3.0"
+      },
+      "websocket": {
+        "version": "1.2.11",
+        "source": "websocket-1.2.11"
+      },
+      "websocket-driver": {
+        "version": "0.8.2",
+        "source": "websocket-driver-0.8.2"
+      },
+      "websocket-extensions": {
+        "version": "0.1.5",
+        "source": "websocket-extensions-0.1.5"
+      },
+      "xpath": {
+        "version": "3.2.0",
+        "source": "xpath-3.2.0"
+      },
+      "yaml": {
+        "version": "0.4.0",
+        "source": "yaml-0.4.0"
+      },
+      "zeitwerk": {
+        "version": "2.7.5",
+        "source": "zeitwerk-2.7.5"
+      }
+    }
+  },
+  "data": {
+    "ruby_version": "4.0.7",
+    "ruby_patchlevel": 0,
+    "rails_version": "8.1.3.1",
+    "adapter": "SQLite",
+    "gems": {
+      "action_text-trix": {
+        "version": "2.1.18",
+        "source": "action_text-trix-2.1.18"
+      },
+      "actioncable": {
+        "version": "8.1.3.1",
+        "source": "actioncable-8.1.3.1"
+      },
+      "actionmailbox": {
+        "version": "8.1.3.1",
+        "source": "actionmailbox-8.1.3.1"
+      },
+      "actionmailer": {
+        "version": "8.1.3.1",
+        "source": "actionmailer-8.1.3.1"
+      },
+      "actionpack": {
+        "version": "8.1.3.1",
+        "source": "actionpack-8.1.3.1"
+      },
+      "actiontext": {
+        "version": "8.1.3.1",
+        "source": "actiontext-8.1.3.1"
+      },
+      "actionview": {
+        "version": "8.1.3.1",
+        "source": "actionview-8.1.3.1"
+      },
+      "activejob": {
+        "version": "8.1.3.1",
+        "source": "activejob-8.1.3.1"
+      },
+      "activemodel": {
+        "version": "8.1.3.1",
+        "source": "activemodel-8.1.3.1"
+      },
+      "activerecord": {
+        "version": "8.1.3.1",
+        "source": "activerecord-8.1.3.1"
+      },
+      "activestorage": {
+        "version": "8.1.3.1",
+        "source": "activestorage-8.1.3.1"
+      },
+      "activesupport": {
+        "version": "8.1.3.1",
+        "source": "activesupport-8.1.3.1"
+      },
+      "addressable": {
+        "version": "2.9.0",
+        "source": "addressable-2.9.0"
+      },
+      "ast": {
+        "version": "2.4.3",
+        "source": "ast-2.4.3"
+      },
+      "base64": {
+        "version": "0.3.0",
+        "source": "base64-0.3.0"
+      },
+      "bcrypt": {
+        "version": "3.1.22",
+        "source": "bcrypt-3.1.22"
+      },
+      "bcrypt_pbkdf": {
+        "version": "1.1.2",
+        "source": "bcrypt_pbkdf-1.1.2"
+      },
+      "bigdecimal": {
+        "version": "4.1.2",
+        "source": "bigdecimal-4.1.2"
+      },
+      "bindex": {
+        "version": "0.8.1",
+        "source": "bindex-0.8.1"
+      },
+      "bootsnap": {
+        "version": "1.23.0",
+        "source": "bootsnap-1.23.0"
+      },
+      "brakeman": {
+        "version": "8.0.4",
+        "source": "brakeman-8.0.4"
+      },
+      "builder": {
+        "version": "3.3.0",
+        "source": "builder-3.3.0"
+      },
+      "bundler": {
+        "version": "4.0.3",
+        "source": "bundler-4.0.3"
+      },
+      "bundler-audit": {
+        "version": "0.9.3",
+        "source": "bundler-audit-0.9.3"
+      },
+      "capybara": {
+        "version": "3.40.0",
+        "source": "capybara-3.40.0"
+      },
+      "concurrent-ruby": {
+        "version": "1.3.8",
+        "source": "concurrent-ruby-1.3.8"
+      },
+      "connection_pool": {
+        "version": "3.0.2",
+        "source": "connection_pool-3.0.2"
+      },
+      "crass": {
+        "version": "1.0.7",
+        "source": "crass-1.0.7"
+      },
+      "date": {
+        "version": "3.5.1",
+        "source": "date-3.5.1"
+      },
+      "debug": {
+        "version": "1.11.1",
+        "source": "debug-1.11.1"
+      },
+      "diff-lcs": {
+        "version": "1.6.2",
+        "source": "diff-lcs-1.6.2"
+      },
+      "docile": {
+        "version": "1.4.1",
+        "source": "docile-1.4.1"
+      },
+      "dotenv": {
+        "version": "3.2.0",
+        "source": "dotenv-3.2.0"
+      },
+      "drb": {
+        "version": "2.2.3",
+        "source": "drb-2.2.3"
+      },
+      "ed25519": {
+        "version": "1.4.0",
+        "source": "ed25519-1.4.0"
+      },
+      "erb": {
+        "version": "6.0.4",
+        "source": "erb-6.0.4"
+      },
+      "erubi": {
+        "version": "1.13.1",
+        "source": "erubi-1.13.1"
+      },
+      "et-orbi": {
+        "version": "1.4.0",
+        "source": "et-orbi-1.4.0"
+      },
+      "factory_bot": {
+        "version": "6.5.6",
+        "source": "factory_bot-6.5.6"
+      },
+      "factory_bot_rails": {
+        "version": "6.5.1",
+        "source": "factory_bot_rails-6.5.1"
+      },
+      "faker": {
+        "version": "3.8.0",
+        "source": "faker-3.8.0"
+      },
+      "ffi": {
+        "version": "1.17.4",
+        "source": "ffi-1.17.4-x86_64-linux-gnu"
+      },
+      "fugit": {
+        "version": "1.12.1",
+        "source": "fugit-1.12.1"
+      },
+      "globalid": {
+        "version": "1.4.0",
+        "source": "globalid-1.4.0"
+      },
+      "i18n": {
+        "version": "1.15.2",
+        "source": "i18n-1.15.2"
+      },
+      "image_processing": {
+        "version": "1.14.0",
+        "source": "image_processing-1.14.0"
+      },
+      "importmap-rails": {
+        "version": "2.2.3",
+        "source": "importmap-rails-2.2.3"
+      },
+      "informers": {
+        "version": "1.3.0",
+        "source": "informers-1.3.0"
+      },
+      "io-console": {
+        "version": "0.8.2",
+        "source": "io-console-0.8.2"
+      },
+      "irb": {
+        "version": "1.18.0",
+        "source": "irb-1.18.0"
+      },
+      "json": {
+        "version": "2.21.2",
+        "source": "json-2.21.2"
+      },
+      "json-schema": {
+        "version": "6.2.0",
+        "source": "json-schema-6.2.0"
+      },
+      "kamal": {
+        "version": "2.11.0",
+        "source": "kamal-2.11.0"
+      },
+      "language_server-protocol": {
+        "version": "3.17.0.5",
+        "source": "language_server-protocol-3.17.0.5"
+      },
+      "lint_roller": {
+        "version": "1.1.0",
+        "source": "lint_roller-1.1.0"
+      },
+      "logger": {
+        "version": "1.7.0",
+        "source": "logger-1.7.0"
+      },
+      "loofah": {
+        "version": "2.25.2",
+        "source": "loofah-2.25.2"
+      },
+      "mail": {
+        "version": "2.9.1",
+        "source": "mail-2.9.1"
+      },
+      "marcel": {
+        "version": "1.2.1",
+        "source": "marcel-1.2.1"
+      },
+      "matrix": {
+        "version": "0.4.3",
+        "source": "matrix-0.4.3"
+      },
+      "mini_magick": {
+        "version": "5.3.1",
+        "source": "mini_magick-5.3.1"
+      },
+      "mini_mime": {
+        "version": "1.1.5",
+        "source": "mini_mime-1.1.5"
+      },
+      "minitest": {
+        "version": "6.0.6",
+        "source": "minitest-6.0.6"
+      },
+      "msgpack": {
+        "version": "1.8.2",
+        "source": "msgpack-1.8.2"
+      },
+      "net-imap": {
+        "version": "0.6.6",
+        "source": "net-imap-0.6.6"
+      },
+      "net-pop": {
+        "version": "0.1.2",
+        "source": "net-pop-0.1.2"
+      },
+      "net-protocol": {
+        "version": "0.3.0",
+        "source": "net-protocol-0.3.0"
+      },
+      "net-scp": {
+        "version": "4.1.0",
+        "source": "net-scp-4.1.0"
+      },
+      "net-sftp": {
+        "version": "4.0.0",
+        "source": "net-sftp-4.0.0"
+      },
+      "net-smtp": {
+        "version": "0.5.1",
+        "source": "net-smtp-0.5.1"
+      },
+      "net-ssh": {
+        "version": "7.3.2",
+        "source": "net-ssh-7.3.2"
+      },
+      "nio4r": {
+        "version": "2.7.5",
+        "source": "nio4r-2.7.5"
+      },
+      "nokogiri": {
+        "version": "1.19.4",
+        "source": "nokogiri-1.19.4-x86_64-linux-gnu"
+      },
+      "onnxruntime": {
+        "version": "0.11.8",
+        "source": "onnxruntime-0.11.8-x86_64-linux"
+      },
+      "ostruct": {
+        "version": "0.6.3",
+        "source": "ostruct-0.6.3"
+      },
+      "pagy": {
+        "version": "43.5.6",
+        "source": "pagy-43.5.6"
+      },
+      "parallel": {
+        "version": "2.0.1",
+        "source": "parallel-2.0.1"
+      },
+      "parser": {
+        "version": "3.3.11.1",
+        "source": "parser-3.3.11.1"
+      },
+      "pp": {
+        "version": "0.6.3",
+        "source": "pp-0.6.3"
+      },
+      "prettyprint": {
+        "version": "0.2.0",
+        "source": "prettyprint-0.2.0"
+      },
+      "prism": {
+        "version": "1.9.0",
+        "source": "prism-1.9.0"
+      },
+      "propshaft": {
+        "version": "1.3.2",
+        "source": "propshaft-1.3.2"
+      },
+      "psych": {
+        "version": "5.3.1",
+        "source": "psych-5.3.1"
+      },
+      "public_suffix": {
+        "version": "7.0.5",
+        "source": "public_suffix-7.0.5"
+      },
+      "puma": {
+        "version": "8.0.2",
+        "source": "puma-8.0.2"
+      },
+      "raabro": {
+        "version": "1.4.0",
+        "source": "raabro-1.4.0"
+      },
+      "racc": {
+        "version": "1.8.1",
+        "source": "racc-1.8.1"
+      },
+      "rack": {
+        "version": "3.2.7",
+        "source": "rack-3.2.7"
+      },
+      "rack-attack": {
+        "version": "6.8.0",
+        "source": "rack-attack-6.8.0"
+      },
+      "rack-session": {
+        "version": "2.1.2",
+        "source": "rack-session-2.1.2"
+      },
+      "rack-test": {
+        "version": "2.2.0",
+        "source": "rack-test-2.2.0"
+      },
+      "rackup": {
+        "version": "2.3.1",
+        "source": "rackup-2.3.1"
+      },
+      "rails": {
+        "version": "8.1.3.1",
+        "source": "rails-8.1.3.1"
+      },
+      "rails-dom-testing": {
+        "version": "2.3.0",
+        "source": "rails-dom-testing-2.3.0"
+      },
+      "rails-html-sanitizer": {
+        "version": "1.7.1",
+        "source": "rails-html-sanitizer-1.7.1"
+      },
+      "railties": {
+        "version": "8.1.3.1",
+        "source": "railties-8.1.3.1"
+      },
+      "rainbow": {
+        "version": "3.1.1",
+        "source": "rainbow-3.1.1"
+      },
+      "rake": {
+        "version": "13.4.2",
+        "source": "rake-13.4.2"
+      },
+      "rdoc": {
+        "version": "7.2.0",
+        "source": "rdoc-7.2.0"
+      },
+      "redcarpet": {
+        "version": "3.6.1",
+        "source": "redcarpet-3.6.1"
+      },
+      "regexp_parser": {
+        "version": "2.12.0",
+        "source": "regexp_parser-2.12.0"
+      },
+      "reline": {
+        "version": "0.6.3",
+        "source": "reline-0.6.3"
+      },
+      "rexml": {
+        "version": "3.4.4",
+        "source": "rexml-3.4.4"
+      },
+      "rspec-core": {
+        "version": "3.13.6",
+        "source": "rspec-core-3.13.6"
+      },
+      "rspec-expectations": {
+        "version": "3.13.5",
+        "source": "rspec-expectations-3.13.5"
+      },
+      "rspec-mocks": {
+        "version": "3.13.8",
+        "source": "rspec-mocks-3.13.8"
+      },
+      "rspec-rails": {
+        "version": "8.0.4",
+        "source": "rspec-rails-8.0.4"
+      },
+      "rspec-support": {
+        "version": "3.13.7",
+        "source": "rspec-support-3.13.7"
+      },
+      "rswag-api": {
+        "version": "2.17.0",
+        "source": "rswag-api-2.17.0"
+      },
+      "rswag-specs": {
+        "version": "2.17.0",
+        "source": "rswag-specs-2.17.0"
+      },
+      "rswag-ui": {
+        "version": "2.17.0",
+        "source": "rswag-ui-2.17.0"
+      },
+      "rubocop": {
+        "version": "1.86.1",
+        "source": "rubocop-1.86.1"
+      },
+      "rubocop-ast": {
+        "version": "1.49.1",
+        "source": "rubocop-ast-1.49.1"
+      },
+      "rubocop-performance": {
+        "version": "1.26.1",
+        "source": "rubocop-performance-1.26.1"
+      },
+      "rubocop-rails": {
+        "version": "2.34.3",
+        "source": "rubocop-rails-2.34.3"
+      },
+      "rubocop-rails-omakase": {
+        "version": "1.1.0",
+        "source": "rubocop-rails-omakase-1.1.0"
+      },
+      "ruby-progressbar": {
+        "version": "1.13.0",
+        "source": "ruby-progressbar-1.13.0"
+      },
+      "ruby-vips": {
+        "version": "2.3.0",
+        "source": "ruby-vips-2.3.0"
+      },
+      "rubyzip": {
+        "version": "3.4.0",
+        "source": "rubyzip-3.4.0"
+      },
+      "securerandom": {
+        "version": "0.4.1",
+        "source": "securerandom-0.4.1"
+      },
+      "selenium-webdriver": {
+        "version": "4.43.0",
+        "source": "selenium-webdriver-4.43.0"
+      },
+      "shoulda-matchers": {
+        "version": "7.0.1",
+        "source": "shoulda-matchers-7.0.1"
+      },
+      "simplecov": {
+        "version": "0.22.0",
+        "source": "simplecov-0.22.0"
+      },
+      "simplecov-html": {
+        "version": "0.13.2",
+        "source": "simplecov-html-0.13.2"
+      },
+      "simplecov_json_formatter": {
+        "version": "0.1.4",
+        "source": "simplecov_json_formatter-0.1.4"
+      },
+      "solid_cable": {
+        "version": "3.0.12",
+        "source": "solid_cable-3.0.12"
+      },
+      "solid_cache": {
+        "version": "1.0.10",
+        "source": "solid_cache-1.0.10"
+      },
+      "solid_queue": {
+        "version": "1.4.0",
+        "source": "solid_queue-1.4.0"
+      },
+      "sqlite-vec": {
+        "version": "0.1.9",
+        "source": "sqlite-vec-0.1.9-x86_64-linux"
+      },
+      "sqlite3": {
+        "version": "2.9.6",
+        "source": "sqlite3-2.9.6-x86_64-linux-gnu"
+      },
+      "sshkit": {
+        "version": "1.25.0",
+        "source": "sshkit-1.25.0"
+      },
+      "stimulus-rails": {
+        "version": "1.3.4",
+        "source": "stimulus-rails-1.3.4"
+      },
+      "stringio": {
+        "version": "3.2.0",
+        "source": "stringio-3.2.0"
+      },
+      "tailwindcss-rails": {
+        "version": "4.4.0",
+        "source": "tailwindcss-rails-4.4.0"
+      },
+      "tailwindcss-ruby": {
+        "version": "4.2.2",
+        "source": "tailwindcss-ruby-4.2.2-x86_64-linux-gnu"
+      },
+      "thor": {
+        "version": "1.5.0",
+        "source": "thor-1.5.0"
+      },
+      "thruster": {
+        "version": "0.1.20",
+        "source": "thruster-0.1.20-x86_64-linux"
+      },
+      "timeout": {
+        "version": "0.6.1",
+        "source": "timeout-0.6.1"
+      },
+      "tokenizers": {
+        "version": "0.7.0",
+        "source": "tokenizers-0.7.0-x86_64-linux"
+      },
+      "tsort": {
+        "version": "0.2.0",
+        "source": "tsort-0.2.0"
+      },
+      "turbo-rails": {
+        "version": "2.0.23",
+        "source": "turbo-rails-2.0.23"
+      },
+      "tzinfo": {
+        "version": "2.0.6",
+        "source": "tzinfo-2.0.6"
+      },
+      "unicode-display_width": {
+        "version": "3.2.0",
+        "source": "unicode-display_width-3.2.0"
+      },
+      "unicode-emoji": {
+        "version": "4.2.0",
+        "source": "unicode-emoji-4.2.0"
+      },
+      "uri": {
+        "version": "1.1.1",
+        "source": "uri-1.1.1"
+      },
+      "useragent": {
+        "version": "0.16.11",
+        "source": "useragent-0.16.11"
+      },
+      "web-console": {
+        "version": "4.3.0",
+        "source": "web-console-4.3.0"
+      },
+      "websocket": {
+        "version": "1.2.11",
+        "source": "websocket-1.2.11"
+      },
+      "websocket-driver": {
+        "version": "0.8.2",
+        "source": "websocket-driver-0.8.2"
+      },
+      "websocket-extensions": {
+        "version": "0.1.5",
+        "source": "websocket-extensions-0.1.5"
+      },
+      "xpath": {
+        "version": "3.2.0",
+        "source": "xpath-3.2.0"
+      },
+      "yaml": {
+        "version": "0.4.0",
+        "source": "yaml-0.4.0"
+      },
+      "zeitwerk": {
+        "version": "2.7.5",
+        "source": "zeitwerk-2.7.5"
+      }
+    }
+  }
+}

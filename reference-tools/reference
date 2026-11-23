@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Runs a command in the pinned Reference (reference/web) as a fixture runtime:
+#
+# - the production environment, so cookie, SSL, host and caching behaviour is
+#   the deployed one;
+# - the committed test-only secret in reference-tools/test-secret-key-base,
+#   never the production SECRET_KEY_BASE or master key;
+# - fixture databases and blobs in reference/web/storage, which the notes
+#   repository ignores. The production checkout is never read or written.
+#
+# Usage: reference-tools/reference bin/rails runner script.rb
+#        reference-tools/reference bundle exec rails runner {script}
+set -euo pipefail
+
+project="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+app="${project}/reference/web"
+ruby_dir="$(cd "${app}" && mise where ruby)"
+
+if [[ -e "${app}/config/master.key" ]]; then
+  echo "error: ${app}/config/master.key exists; fixtures must not hold production keys" >&2
+  exit 1
+fi
+
+export PATH="${ruby_dir}/bin:${PATH}"
+export RAILS_ENV=production
+SECRET_KEY_BASE="$(cat "${project}/reference-tools/test-secret-key-base")"
+export SECRET_KEY_BASE
+export APP_HOST="${APP_HOST:-notes.test}"
+export RAILS_LOG_LEVEL="${RAILS_LOG_LEVEL:-warn}"
+unset RAILS_MASTER_KEY DATABASE_URL
+
+cd "${app}"
+exec "$@"

@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Takes the local snapshot tier: a Database Snapshot of production's primary
+# database (SQLite online backup, which only reads the source) and a copy of
+# its Active Storage files, into parity/.snapshot, which git ignores.
+#
+# The copy holds real notes. It never leaves this machine and nothing derived
+# from it is committed except row counts and hashes (parity/snapshot.py
+# --summary). Fixture cache and queue databases come from the synthetic seed,
+# since the Port uses neither and the Reference only needs their schemas.
+#
+# Usage: parity/snapshot-local [PRODUCTION_STORAGE_DIR]
+#        (default: /home/ubuntu/notes/web/storage)
+set -euo pipefail
+
+project="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+source_dir="${1:-/home/ubuntu/notes/web/storage}"
+snapshot="${project}/parity/.snapshot"
+base="${project}/parity/.seed/base"
+
+[[ -f "${source_dir}/production.sqlite3" ]] || {
+  echo "error: no production.sqlite3 in ${source_dir}" >&2
+  exit 1
+}
+[[ -f "${base}/production_queue.sqlite3" ]] || {
+  echo "error: build the synthetic seed first (parity/build-seed)" >&2
+  exit 1
+}
+
+mkdir -p "${snapshot}"
+rsync -a --delete --exclude '*.sqlite3*' --exclude .keep "${source_dir}/" "${snapshot}/"
+chmod 700 "${snapshot}"
+sqlite3 "file:${source_dir}/production.sqlite3?mode=ro" ".backup '${snapshot}/production.sqlite3'"
+for db in production_cache production_queue production_cable; do
+  cp "${base}/${db}.sqlite3" "${snapshot}/${db}.sqlite3"
+done
+echo "Local snapshot taken in ${snapshot}"
