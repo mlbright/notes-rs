@@ -114,6 +114,8 @@ pub struct Context<'a> {
     /// without the port.
     pub host: String,
     pub host_with_port: String,
+    /// The Rails session, loaded on first use.
+    pub session: std::cell::RefCell<crate::session::Session<'a>>,
     body: std::cell::OnceCell<Result<Params, BadRequest>>,
 }
 
@@ -261,19 +263,11 @@ fn request_id(request: &Request) -> String {
 
 fn uuid_v4() -> String {
     let mut bytes = [0_u8; 16];
-    getrandom(&mut bytes);
+    crate::session::random_bytes(&mut bytes);
     bytes[6] = (bytes[6] & 0x0f) | 0x40;
     bytes[8] = (bytes[8] & 0x3f) | 0x80;
     let hex: String = bytes.iter().map(|b| format!("{b:02x}")).collect();
     format!("{}-{}-{}-{}-{}", &hex[0..8], &hex[8..12], &hex[12..16], &hex[16..20], &hex[20..32])
-}
-
-/// Fills `buf` from the OS random source.
-fn getrandom(buf: &mut [u8]) {
-    use std::io::Read;
-    if let Ok(mut f) = std::fs::File::open("/dev/urandom") {
-        let _ = f.read_exact(buf);
-    }
 }
 
 /// An error Rails turns into a public error page (ShowExceptions).
@@ -306,10 +300,21 @@ fn show_exceptions(state: &State, request: &mut Request, host: String, host_with
     let path_params = Params(route.params.iter().map(|(k, v)| (k.clone(), params::Param::Str(v.clone()))).collect());
     query.merge(path_params);
     let request: &Request = request;
-    let context = Context { request, route, query, host, host_with_port, body: std::cell::OnceCell::new() };
-    match conditional_get(request, etag(crate::controllers::dispatch(state, &context))) {
+    let session = std::cell::RefCell::new(crate::session::Session::new(&state.cookies, request.header("cookie")));
+    let context = Context { request, route, query, host, host_with_port, session, body: std::cell::OnceCell::new() };
+    let format = context.route.param("format").map(str::to_string);
+    // The session middleware sits outside ConditionalGet and ETag, and
+    // commits only when the request completes: an error page has no cookie.
+    let response = conditional_get(request, etag(crate::controllers::dispatch(state, &context)));
+    let Context { session, .. } = context;
+    match response.and_then(|mut response| {
+        if let Some(cookie) = session.into_inner().commit()? {
+            response.headers.push(("set-cookie".into(), cookie));
+        }
+        Ok(response)
+    }) {
         Ok(response) => response,
-        Err(failure) => crate::pages::error(failure, context.route.param("format"), request.header("accept"), &request.path),
+        Err(failure) => crate::pages::error(failure, format.as_deref(), request.header("accept"), &request.path),
     }
 }
 

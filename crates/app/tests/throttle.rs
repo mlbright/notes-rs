@@ -27,6 +27,7 @@ fn state() -> State {
         models: PathBuf::from("/nonexistent"),
         onnxruntime: PathBuf::from("/nonexistent"),
         app_host: Some("notes.test".into()),
+        secret_key_base: include_str!("../../../reference-tools/test-secret-key-base").trim().into(),
         bind: "127.0.0.1".into(),
         port: 0,
     })

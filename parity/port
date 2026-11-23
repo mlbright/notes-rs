@@ -28,12 +28,13 @@ stop() {
 }
 
 # The candidate's environment: its fixture state, the Reference's model
-# files and the vendored ONNX Runtime.
+# files, the vendored ONNX Runtime and the fixture's test-only secret.
 candidate() {
   NOTES_STORAGE="${project}/parity/.seed/candidate" \
     NOTES_MODELS="${project}/reference/web/vendor/models" \
     ORT_DYLIB_PATH="${project}/vendor/onnxruntime/libonnxruntime.so" \
     APP_HOST=notes.test PORT=7070 \
+    SECRET_KEY_BASE="$(cat "${project}/reference-tools/test-secret-key-base")" \
     "$@"
 }
 

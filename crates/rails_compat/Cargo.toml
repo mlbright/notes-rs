@@ -6,6 +6,10 @@ publish.workspace = true
 description = "Ruby and Rails behaviour the Port must reproduce, checked against Reference vectors"
 
 [dependencies]
+aes-gcm.workspace = true
+base64.workspace = true
+hmac.workspace = true
+sha2.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 

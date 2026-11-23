@@ -8,5 +8,6 @@ pub mod jobs;
 pub mod note_write;
 pub mod pages;
 pub mod params;
+pub mod session;
 pub mod state;
 pub mod web;

@@ -58,6 +58,12 @@ pub fn is_leap_year(year: i64) -> bool {
 }
 
 impl Timestamp {
+    /// The system clock.
+    pub fn now() -> Timestamp {
+        let elapsed = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default();
+        Timestamp { seconds: elapsed.as_secs() as i64, nanos: elapsed.subsec_nanos() }
+    }
+
     pub fn from_civil(c: Civil) -> Timestamp {
         let days = days_from_civil(c.year, c.month, c.day);
         Timestamp { seconds: days * 86_400 + i64::from(c.hour) * 3_600 + i64::from(c.minute) * 60 + i64::from(c.second), nanos: c.nanos }
