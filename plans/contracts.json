@@ -79,8 +79,11 @@
       "description": "Environment, readiness, deployment, metrics and rollback rehearsal",
       "status": "pending",
       "evidence": [
-        "vectors/runtime.json"
-      ]
+        "vectors/runtime.json",
+        "parity/rollback",
+        "reference-tools/load-all.rb"
+      ],
+      "notes": "Rollback rehearsal configured and passing: Rails reads the Port-written scenario state through Active Record exactly as its own (rows, files, checksums, migrations, FTS integrity) and read-side Parity passes on it. Readiness, drain, deployment units and metrics are pending."
     }
   ]
 }

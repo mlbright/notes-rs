@@ -7,4 +7,5 @@ parity/results/
 .env.*
 !.env.example
 parity/.snapshot/
+parity/.rollback/
 vendor/

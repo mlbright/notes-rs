@@ -6,7 +6,8 @@
 #   candidate  parity/.seed/candidate
 #
 # PARITY_TIER=seed (default) uses the synthetic seed in parity/.seed/base;
-# PARITY_TIER=local uses the local snapshot in parity/.snapshot.
+# PARITY_TIER=local uses the local snapshot in parity/.snapshot;
+# PARITY_TIER=rollback uses the Port-written state parity/rollback keeps.
 #
 # Usage: parity/reset reference|candidate
 set -euo pipefail
@@ -15,8 +16,9 @@ project="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 case "${PARITY_TIER:-seed}" in
   seed) source_dir="${project}/parity/.seed/base" ;;
   local) source_dir="${project}/parity/.snapshot" ;;
+  rollback) source_dir="${project}/parity/.rollback/state" ;;
   *)
-    echo "error: PARITY_TIER must be seed or local" >&2
+    echo "error: PARITY_TIER must be seed, local or rollback" >&2
     exit 2
     ;;
 esac

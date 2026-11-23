@@ -19,7 +19,7 @@ record as evidence for the local snapshot tier.
 
 --mutation is the snapshot for `bin/rails-to-rust mutation-diff`: it waits
 until every Passage is embedded, includes sqlite_sequence (the next ids),
-masks times written during the run as "<now>" (the seed's, all before
+masks the digits of times written during the run, keeping their shape (the seed's, all before
 2026-01-08, stay exact) and adds the responses parity/mutations.py logged.
 """
 
@@ -52,8 +52,12 @@ MODEL_KEY = "Xenova/bge-small-en-v1.5@ea104da/q8"
 
 
 def mask(v):
+    """A time written during the run keeps its shape, digits masked: Rails
+    writes `nnnn-nn-nn nn:nn:nn[.nnnnnn]`, and text comparisons in SQL rely
+    on it, so another format must not compare equal. (A time whose
+    microseconds are exactly zero has no fraction: one in a million.)"""
     if isinstance(v, str):
-        return TIME.sub(lambda m: "<now>" if m.group(0) >= "2026-01-08" else m.group(0), v)
+        return TIME.sub(lambda m: re.sub(r"\d", "n", m.group(0)) if m.group(0) >= "2026-01-08" else m.group(0), v)
     return v
 
 

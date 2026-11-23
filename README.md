@@ -24,6 +24,7 @@ reference-tools/serve &         # the Reference on :7071 (reference-tools/stop)
 parity/port start               # the Port on :7070
 parity/port task sweep          # run one recurring job (sweep|purge) on the Port's fixture
 parity/check                    # HTTP and mutation parity from the seed
+parity/rollback                 # Rails reads the Port's writes (checks.rollback)
 parity/snapshot-local           # local-only copy of production -> parity/.snapshot
 parity/reset reference          # restore a side (PARITY_TIER=seed|local)
 bin/rails-to-rust oracle schema # capture a contract from the Reference
@@ -39,4 +40,4 @@ Track implementation and evidence in [plans/contracts.json](plans/contracts.json
   compressed bytes will never match and only decompressed bodies are comparable.
 
 Not a deployable replacement yet: the HTML application, sessions, the remaining API
-controllers, downloads and the rollback rehearsal are still to come.
+controllers and downloads are still to come.

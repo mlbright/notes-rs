@@ -204,7 +204,9 @@ Each is pinned by vectors or parity cases; none is guessable from the code alone
   (pages, filters, tags, sorting), show, export, search, trash, bulk export, Retrieval with all
   its parameters, authentication, routing and error pages, host authorization, `/up`.
 - **Mutation Parity**: a 51-step scenario passes `bin/rails-to-rust mutation-diff`: create,
-  update, destroy (soft and hard, with attachment purge), restore, archive, pin, checklist
+  update, destroy (soft and hard; correction 2026-11-23: the hard delete hit a note without
+  files, so attachment purge was first exercised by the purge job in step 6), restore,
+  archive, pin, checklist
   toggles, duplicate, merge, cross-user permissions, validation failures, then reads and
   Retrieval over the result. Responses, every table (sqlite_sequence included), files and
   embeddings match; only times written during the run are masked.
@@ -241,6 +243,32 @@ scheduler thread, and `notes task sweep|purge` (`parity/port task …`) runs one
   A planted 29-day threshold fails `mutation-diff`. `parity/check` now deletes old results
   first and exits non-zero on a failing or missing gate (it once read a stale pass).
 
+## Rollback rehearsal (step 6, 2026-11-23)
+
+`parity/rollback` is `checks.rollback` (decision 15), so `bin/rails-to-rust verify` runs it.
+With both fixture servers up it runs the mutation scenario on the Port from the seed and
+keeps that state in `parity/.rollback/state`; runs it on the Reference too; then reads both
+states through Rails with `reference-tools/load-all.rb` (every row of every table through its
+model with type-casting and `valid?`, every blob's file and MD5 checksum, pending
+migrations, FTS5 `integrity-check` against the content tables) and requires equal readings;
+then runs the HTTP cases with both sides serving the Port's state (`PARITY_TIER=rollback`).
+Cases whose seed-based expected status no longer holds pass only if both sides agree on
+status, headers and body (3 notes the scenario deletes).
+
+Result: Rails reads the Port's state exactly as its own (51 notes, 64 Passages, 12 versions,
+1 blob kept through the purge because another note uses it), with no problem; read-side
+Parity 168 of 168. A damaged file and an out-of-sync FTS index are both reported.
+
+- **Masks keep the shape of times.** The snapshot, the response log and the loader used to
+  turn any time written during the run into `<now>`, so a Port writing `…T15:00:00Z` where
+  Rails writes `… 15:00:00.123456` would have passed, although Rails' SQL compares that
+  text (`trashed_at <=`, `ORDER BY updated_at`). Now only the digits are masked; a planted
+  ISO `trashed_at` fails `mutation-diff`. A time whose microseconds are exactly zero has
+  no fraction, so about one run in ten thousand may differ spuriously.
+- **Not covered yet**: sessions and CSRF (not ported), uploads and variants (not ported).
+  Every Port change touching persisted data so far is rollback-safe: it writes only what
+  Rails writes (labelled per decision 15).
+
 ## Work order
 
 1. Reference fixes in notes. Done, deployed 2026-11-22 (`21b47f0`, `d087cb0`).
@@ -253,7 +281,7 @@ scheduler thread, and `notes task sweep|purge` (`parity/port task …`) runs one
 5. First vertical slice: `/api/v1/notes` and `/api/v1/passages`, reads and writes. Done.
    **Review checkpoint**, passed 2026-11-23: the operator approved the slice as the pattern,
    re-pin 1 (findings 1 and 2), pushing notes `main`, and step 6.
-6. In progress: sweep and purge (done, see Recurring jobs); rollback rehearsal on Port-written fixtures; the local snapshot
+6. In progress: sweep and purge (done, see Recurring jobs); rollback rehearsal (done); the local snapshot
    tier through the same gates; then sessions/CSRF/signed IDs, Markdown and the HTML views;
    the remaining API controllers and Active Storage; browser suite; benchmark. Review before
    the Switch.

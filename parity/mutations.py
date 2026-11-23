@@ -7,7 +7,7 @@ Usage: parity/mutations.py reference|candidate
 Every step's status and body are written to parity/.seed/mutations-SIDE.json,
 which parity/snapshot.py --mutation folds into the side's snapshot, so the
 comparison covers responses as well as stored rows and files. Timestamps
-written during the run are masked as "<now>" (the seed's own times, all
+written during the run have their digits masked, keeping their shape (the seed's own times, all
 before 2026-01-08, are compared exactly). Steps that read Passages or
 Retrieval wait until the side has embedded every Passage, so both sides
 answer from the same state.
@@ -37,8 +37,10 @@ TIME = re.compile(r"\d{4}-\d\d-\d\d[ T]\d\d:\d\d:\d\d(?:\.\d+)?Z?")
 
 
 def mask(text):
-    """Times from this run become <now>; the seed's (before 2026-01-08) stay."""
-    return TIME.sub(lambda m: "<now>" if m.group(0) >= "2026-01-08" else m.group(0), text)
+    """Times from this run lose their digits but keep their shape (separator,
+    fraction length, zone), so a time written in another format still shows;
+    the seed's (before 2026-01-08) stay exact."""
+    return TIME.sub(lambda m: re.sub(r"\d", "n", m.group(0)) if m.group(0) >= "2026-01-08" else m.group(0), text)
 
 
 def wait_for_embeddings(storage, timeout=120):
@@ -169,12 +171,13 @@ def main(side):
     step("merge-missing", "POST", "/api/v1/notes/48/merge", {"merge_with_id": 999})
     step("merge-into-shared", "POST", "/api/v1/notes/46/merge", {"merge_with_id": "9"})
 
-    # Trash: soft delete, restore, then delete for good (a note with attachments).
+    # Trash: soft delete, restore, then delete for good (no files; the purge
+    # below deletes a note with attachments).
     step("soft-delete", "DELETE", "/api/v1/notes/47", auth=BO)
     step("soft-delete-own", "DELETE", "/api/v1/notes/24")
     step("restore", "PATCH", "/api/v1/notes/24/restore")
-    step("soft-delete-files", "DELETE", "/api/v1/notes/25")
-    step("hard-delete-files", "DELETE", "/api/v1/notes/25")
+    step("soft-delete-plain", "DELETE", "/api/v1/notes/25")
+    step("hard-delete-plain", "DELETE", "/api/v1/notes/25")
     step("hard-delete-old-trash", "DELETE", "/api/v1/notes/13")
     step("show-deleted", "GET", "/api/v1/notes/25")
 
@@ -187,7 +190,8 @@ def main(side):
 
     # The recurring jobs. Passages cut by an older cutter version (3, 5) or
     # never cut (10), embeddings from a retired model (11), trash old enough
-    # to purge with attachments (17), and trash just short of it (30).
+    # to purge with its three attachments (17), one of whose blobs note 5 also
+    # uses, so it must survive, and trash just short of it (30).
     step("trash-attachments", "DELETE", "/api/v1/notes/17", settle=True)
     step("trash-recent", "DELETE", "/api/v1/notes/30")
     now = datetime.datetime.now(datetime.timezone.utc)
@@ -197,6 +201,9 @@ def main(side):
         ("DELETE FROM passages WHERE note_id = 10", ()),
         ("UPDATE passages SET embedding_model = 'retired/model@0' WHERE note_id = 11", ()),
         ("UPDATE notes SET trashed_at = ? WHERE id = 17", (db_time(now - datetime.timedelta(days=31)),)),
+        ("INSERT INTO active_storage_attachments (name, record_type, record_id, blob_id, created_at) "
+         "SELECT 'attachments', 'Note', 5, id, '2026-01-05 12:00:00' FROM active_storage_blobs "
+         "WHERE key = 'fixture0blob0image0000001'", ()),
         ("UPDATE notes SET trashed_at = ? WHERE id = 30", (db_time(now - datetime.timedelta(days=29, hours=23)),)),
     ])
     task("purge")
