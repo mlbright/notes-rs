@@ -1,6 +1,6 @@
 # Conversion plan
 
-Reference: `d087cb09c8750597dadc32fb77a2bae174fcfc58` (notes `main`), Rails root
+Reference: `8516e656a56b3b06d224c7420ac44b409d87d50d` (notes `main`), Rails root
 `reference/web`. Runtime (vectors/runtime.json): Ruby 4.0.7, Rails 8.1.3.1, SQLite.
 Source inventory: inventory.json. Contracts: contracts.json.
 
@@ -117,22 +117,42 @@ model), 46 blobs. The Reference boots on it.
 
 ## Findings in the Reference
 
-Candidates for the next batched re-pin (decision 13). None affects the running production.
+Batched into Reference fixes and re-pins (decision 13). None affected the running production.
 
 1. **Fresh installs get empty queue and cache databases.** `schema_format = :sql` applies to
    every database, so `db:prepare` looks for `db/queue_structure.sql` and
    `db/cache_structure.sql`, finds neither and loads nothing; Solid Queue would fail on a new
    machine that is not restored from backup. Production has the tables because its databases
-   predate the setting. Fix: `schema_format: ruby` on the `cache` and `queue` entries of
-   `database.yml` (Rails 8.1 reads it per database).
+   predate the setting. Fixed in `a7ec583` (re-pin 1): `schema_format: ruby` on the `cache`,
+   `queue` and `cable` entries of `database.yml` (Rails 8.1 reads it per database).
 2. **A fresh production database is seeded with a known admin password.** `db:prepare` runs
    `db/seeds.rb` on new databases, which creates the operator's account with password
-   `admin`. Fix: take the password from the environment, or skip seeding in production.
+   `admin`. Fixed in `a7ec583` (re-pin 1): the password comes from `ADMIN_PASSWORD`;
+   production creates no account without it, development and test fall back to `admin`.
 3. **`structure.sql` carries query-log comments.** Four index definitions and the
    `passages_version` column end in `/*application='Web'*/`, which production's schema does
-   not have. Harmless; schema comparisons ignore SQL comments.
+   not have. Harmless; schema comparisons ignore SQL comments. Open.
 4. **Recurring schedules are UTC.** "every day at 3am" runs at 22:00 Eastern. The first purge
    ran at 22:00 on 2026-11-22, right after the deploy, and deleted the 6 exported notes.
+   Open; the Port's scheduler must keep UTC (decision 6).
+5. **`structure.sql` re-creates the FTS5 shadow tables.** Loading it, the sqlite3 shell
+   rejects `CREATE TABLE IF NOT EXISTS 'passages_search_index_data'` and three siblings
+   ("object name reserved for internal use"); the virtual table already made them, so the
+   schema is complete. Noise only. Open.
+
+### Re-pins
+
+1. **2026-11-23, `d087cb0` → `8516e65`.** Findings 1 and 2 fixed (`a7ec583`), and GitHub's
+   Dependabot merges taken (`8516e65`): rack 3.2.7 → 3.2.8 (security: multipart scan
+   buffer and boundary checks, `Rack::Static` header rules, `host_with_port` returning nil
+   for an invalid authority) and npm updates to `mcp/`; omniauth stays removed. Deployed
+   with `make update`. Every vector regenerated: only `reference_sha` and the rack version
+   changed. Host authorization admits only authorities that `split_authority` parses, so
+   the new nil path is unreachable once a request is in the app; `Rack::Static` is not in
+   the stack (Rails uses `ActionDispatch::Static`); multipart is not ported yet and must
+   follow 3.2.8's parser. The rebuilt seed differs only in bcrypt salts and
+   `ar_internal_metadata` times; `parity/build-seed` now runs a plain `db:prepare`.
+   `parity/check`: 168 of 168, mutation parity passes.
 
 ## Known constraints for later phases
 
@@ -141,7 +161,7 @@ Candidates for the next batched re-pin (decision 13). None affects the running p
 - Turbo Stream cases must send `Accept: text/vnd.turbo-stream.html`; there is no Action Cable.
 - Active Storage engine routes with signed blob IDs are a real contract (HTML embeds them).
 - JSON is written by ActiveSupport's encoder, in API responses and in stored values such as
-  `passages.heading_trail`: `<`, `>` and `&` become `<`, `>` and `&`, while
+  `passages.heading_trail`: `<`, `>` and `&` become `\u003c`, `\u003e` and `\u0026`, while
   U+2028, U+2029 and other non-ASCII characters are written raw. Times are truncated (not
   rounded) to milliseconds: `14:00:00.999999` is `"2026-01-05T14:00:00.999Z"`. Probed
   2026-11-22 in the fixture runtime; golden vectors will pin it.
@@ -199,14 +219,16 @@ assets, the sweep and trash purge, gzip, the rollback rehearsal, the performance
 ## Work order
 
 1. Reference fixes in notes. Done, deployed 2026-11-22 (`21b47f0`, `d087cb0`).
-2. `--app-dir` in rails-to-rust. Done (local branch `app-dir-support`, `23f2339`).
+2. `--app-dir` in rails-to-rust. Done (`23f2339`, fast-forwarded into the toolkit's local
+   `main` 2026-11-23; not sent upstream).
 3. Port initialised; fixture runtime, synthetic seed, local snapshot tier, runtime/schema/routes
    exports. Done.
 4. Shared contracts for the slice: request parsing, JSON and time encoding, routing, the
    database layer, Passage cutting, embeddings. Done.
 5. First vertical slice: `/api/v1/notes` and `/api/v1/passages`, reads and writes. Done.
-   **Review checkpoint.**
-6. Next: sweep and purge; rollback rehearsal on Port-written fixtures; the local snapshot
+   **Review checkpoint**, passed 2026-11-23: the operator approved the slice as the pattern,
+   re-pin 1 (findings 1 and 2), pushing notes `main`, and step 6.
+6. In progress: sweep and purge; rollback rehearsal on Port-written fixtures; the local snapshot
    tier through the same gates; then sessions/CSRF/signed IDs, Markdown and the HTML views;
    the remaining API controllers and Active Storage; browser suite; benchmark. Review before
    the Switch.

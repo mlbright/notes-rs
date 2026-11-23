@@ -16,12 +16,12 @@ cd "${project}/reference/web"
 find storage -mindepth 1 -not -name .keep -delete
 
 "${reference}" bin/rails retrieval:install_model
-# What db:prepare does on new databases, minus db/seeds.rb (which would add
-# the operator's admin account): structure.sql into the primary database, and
-# the Solid Cache and Queue schemas, which db:prepare misses.
-"${reference}" bin/rails db:create
-"${reference}" bin/rails db:schema:load:primary 2> >(grep -v 'reserved for internal use' >&2)
-"${reference}" env SCHEMA_FORMAT=ruby DISABLE_DATABASE_ENVIRONMENT_CHECK=1 bin/rails db:schema:load:cache db:schema:load:queue
+# A fresh install, as `make update` does it: structure.sql into the primary
+# database, the Solid schemas into the others, and db/seeds.rb, which creates
+# no account without ADMIN_PASSWORD. The sqlite3 shell's complaints about the
+# FTS5 shadow tables in structure.sql are noise (the virtual tables made them).
+"${reference}" env -u ADMIN_PASSWORD bin/rails db:prepare \
+  2> >(grep -v -e 'reserved for internal use' -e 'ADMIN_PASSWORD is not set' >&2)
 "${reference}" bin/rails runner "${project}/reference-tools/seed.rb"
 
 for db in storage/*.sqlite3; do

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "kind": "json-encoding",
-  "reference_sha": "d087cb09c8750597dadc32fb77a2bae174fcfc58",
+  "reference_sha": "8516e656a56b3b06d224c7420ac44b409d87d50d",
   "runtime": {
     "ruby_version": "4.0.7",
     "ruby_patchlevel": 0,

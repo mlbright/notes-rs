@@ -1,7 +1,7 @@
 # notes in Rust
 
 Use the `$rails-to-rust` skill in `.agents/skills/rails-to-rust/SKILL.md`.
-The pinned reference is `reference/` at `d087cb09c8750597dadc32fb77a2bae174fcfc58`, with its Rails app at `reference/web`;
+The pinned reference is `reference/` at `8516e656a56b3b06d224c7420ac44b409d87d50d`, with its Rails app at `reference/web`;
 configuration is `migration.toml`.
 `bin/rails-to-rust` provides this port's self-contained copy of the migration tools.
 
