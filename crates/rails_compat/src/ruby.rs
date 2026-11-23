@@ -74,6 +74,50 @@ pub fn parse_integer(s: &str) -> Option<Integer> {
     })
 }
 
+/// Ruby's `String#to_i`: like [`parse_integer`] but lenient. Leading
+/// whitespace, a sign and an `0d` prefix are skipped, then digits (single
+/// underscores between them allowed) are read up to the first other
+/// character; no digits gives 0.
+pub fn to_i(s: &str) -> Integer {
+    let s = s.trim_start_matches(is_space);
+    let (negative, rest) = match s.as_bytes().first() {
+        Some(b'-') => (true, &s[1..]),
+        Some(b'+') => (false, &s[1..]),
+        _ => (false, s),
+    };
+    let digits = match rest.strip_prefix("0d").or_else(|| rest.strip_prefix("0D")) {
+        Some(after) if after.starts_with(|c: char| c.is_ascii_digit()) => after,
+        _ => rest,
+    };
+    let mut value: i128 = 0;
+    let mut huge = false;
+    let mut previous_underscore = false;
+    for (i, b) in digits.bytes().enumerate() {
+        match b {
+            b'0'..=b'9' => {
+                previous_underscore = false;
+                if !huge {
+                    value = value * 10 + i128::from(b - b'0');
+                    huge = value > i128::from(i64::MAX) + 1;
+                }
+            }
+            b'_' if i > 0 && !previous_underscore => previous_underscore = true,
+            _ => break,
+        }
+    }
+    let value = if negative { -value } else { value };
+    match i64::try_from(value) {
+        Ok(n) if !huge => Integer::Small(n),
+        _ => Integer::Huge { negative },
+    }
+}
+
+/// ActiveModel::Type::Integer#cast for a String, as `find(params[:id])`
+/// applies it: `None` for a blank value, otherwise [`to_i`].
+pub fn cast_integer(s: &str) -> Option<Integer> {
+    if is_blank(s) { None } else { Some(to_i(s)) }
+}
+
 /// Ruby's `String#downcase`: full Unicode case mapping applied one character
 /// at a time. Unlike `str::to_lowercase` there is no final-sigma rule, so
 /// "ΣΑΣ" becomes "σασ".

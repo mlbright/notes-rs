@@ -1,0 +1,3299 @@
+{
+  "version": 1,
+  "kind": "routing",
+  "reference_sha": "d087cb09c8750597dadc32fb77a2bae174fcfc58",
+  "runtime": {
+    "ruby_version": "4.0.7",
+    "ruby_patchlevel": 0,
+    "rails_version": "8.1.3.1"
+  },
+  "data": [
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "GET",
+        "path": "/api/v1/notes"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "index"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "POST",
+        "path": "/api/v1/notes"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "create"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PATCH",
+        "path": "/api/v1/notes"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PUT",
+        "path": "/api/v1/notes"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "DELETE",
+        "path": "/api/v1/notes"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "HEAD",
+        "path": "/api/v1/notes"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "index"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "GET",
+        "path": "/api/v1/notes/"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "index"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "POST",
+        "path": "/api/v1/notes/"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "create"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PATCH",
+        "path": "/api/v1/notes/"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PUT",
+        "path": "/api/v1/notes/"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "DELETE",
+        "path": "/api/v1/notes/"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "HEAD",
+        "path": "/api/v1/notes/"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "index"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "GET",
+        "path": "/api/v1/notes.json"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "index",
+          "format": "json"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "POST",
+        "path": "/api/v1/notes.json"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "create",
+          "format": "json"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PATCH",
+        "path": "/api/v1/notes.json"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PUT",
+        "path": "/api/v1/notes.json"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "DELETE",
+        "path": "/api/v1/notes.json"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "HEAD",
+        "path": "/api/v1/notes.json"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "index",
+          "format": "json"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "GET",
+        "path": "/api/v1/notes.xml"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "index",
+          "format": "xml"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "POST",
+        "path": "/api/v1/notes.xml"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "create",
+          "format": "xml"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PATCH",
+        "path": "/api/v1/notes.xml"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PUT",
+        "path": "/api/v1/notes.xml"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "DELETE",
+        "path": "/api/v1/notes.xml"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "HEAD",
+        "path": "/api/v1/notes.xml"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "index",
+          "format": "xml"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "GET",
+        "path": "/api/v1/notes/3"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "show",
+          "id": "3"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "POST",
+        "path": "/api/v1/notes/3"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PATCH",
+        "path": "/api/v1/notes/3"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "update",
+          "id": "3"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PUT",
+        "path": "/api/v1/notes/3"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "update",
+          "id": "3"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "DELETE",
+        "path": "/api/v1/notes/3"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "destroy",
+          "id": "3"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "HEAD",
+        "path": "/api/v1/notes/3"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "show",
+          "id": "3"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "GET",
+        "path": "/api/v1/notes/3.json"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "show",
+          "id": "3",
+          "format": "json"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "POST",
+        "path": "/api/v1/notes/3.json"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PATCH",
+        "path": "/api/v1/notes/3.json"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "update",
+          "id": "3",
+          "format": "json"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PUT",
+        "path": "/api/v1/notes/3.json"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "update",
+          "id": "3",
+          "format": "json"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "DELETE",
+        "path": "/api/v1/notes/3.json"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "destroy",
+          "id": "3",
+          "format": "json"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "HEAD",
+        "path": "/api/v1/notes/3.json"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "show",
+          "id": "3",
+          "format": "json"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "GET",
+        "path": "/api/v1/notes/3.xml"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "show",
+          "id": "3",
+          "format": "xml"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "POST",
+        "path": "/api/v1/notes/3.xml"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PATCH",
+        "path": "/api/v1/notes/3.xml"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "update",
+          "id": "3",
+          "format": "xml"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PUT",
+        "path": "/api/v1/notes/3.xml"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "update",
+          "id": "3",
+          "format": "xml"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "DELETE",
+        "path": "/api/v1/notes/3.xml"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "destroy",
+          "id": "3",
+          "format": "xml"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "HEAD",
+        "path": "/api/v1/notes/3.xml"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "show",
+          "id": "3",
+          "format": "xml"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "GET",
+        "path": "/api/v1/notes/3."
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "POST",
+        "path": "/api/v1/notes/3."
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PATCH",
+        "path": "/api/v1/notes/3."
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PUT",
+        "path": "/api/v1/notes/3."
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "DELETE",
+        "path": "/api/v1/notes/3."
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "HEAD",
+        "path": "/api/v1/notes/3."
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "GET",
+        "path": "/api/v1/notes/3abc"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "show",
+          "id": "3abc"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "POST",
+        "path": "/api/v1/notes/3abc"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PATCH",
+        "path": "/api/v1/notes/3abc"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "update",
+          "id": "3abc"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PUT",
+        "path": "/api/v1/notes/3abc"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "update",
+          "id": "3abc"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "DELETE",
+        "path": "/api/v1/notes/3abc"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "destroy",
+          "id": "3abc"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "HEAD",
+        "path": "/api/v1/notes/3abc"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "show",
+          "id": "3abc"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "GET",
+        "path": "/api/v1/notes/abc"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "show",
+          "id": "abc"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "POST",
+        "path": "/api/v1/notes/abc"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PATCH",
+        "path": "/api/v1/notes/abc"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "update",
+          "id": "abc"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PUT",
+        "path": "/api/v1/notes/abc"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "update",
+          "id": "abc"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "DELETE",
+        "path": "/api/v1/notes/abc"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "destroy",
+          "id": "abc"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "HEAD",
+        "path": "/api/v1/notes/abc"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "show",
+          "id": "abc"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "GET",
+        "path": "/api/v1/notes/-1"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "show",
+          "id": "-1"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "POST",
+        "path": "/api/v1/notes/-1"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PATCH",
+        "path": "/api/v1/notes/-1"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "update",
+          "id": "-1"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PUT",
+        "path": "/api/v1/notes/-1"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "update",
+          "id": "-1"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "DELETE",
+        "path": "/api/v1/notes/-1"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "destroy",
+          "id": "-1"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "HEAD",
+        "path": "/api/v1/notes/-1"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "show",
+          "id": "-1"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "GET",
+        "path": "/api/v1/notes/1e3"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "show",
+          "id": "1e3"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "POST",
+        "path": "/api/v1/notes/1e3"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PATCH",
+        "path": "/api/v1/notes/1e3"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "update",
+          "id": "1e3"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PUT",
+        "path": "/api/v1/notes/1e3"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "update",
+          "id": "1e3"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "DELETE",
+        "path": "/api/v1/notes/1e3"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "destroy",
+          "id": "1e3"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "HEAD",
+        "path": "/api/v1/notes/1e3"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "show",
+          "id": "1e3"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "GET",
+        "path": "/api/v1/notes/search"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "search"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "POST",
+        "path": "/api/v1/notes/search"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PATCH",
+        "path": "/api/v1/notes/search"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "update",
+          "id": "search"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PUT",
+        "path": "/api/v1/notes/search"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "update",
+          "id": "search"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "DELETE",
+        "path": "/api/v1/notes/search"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "destroy",
+          "id": "search"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "HEAD",
+        "path": "/api/v1/notes/search"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "search"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "GET",
+        "path": "/api/v1/notes/search.json"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "search",
+          "format": "json"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "POST",
+        "path": "/api/v1/notes/search.json"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PATCH",
+        "path": "/api/v1/notes/search.json"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "update",
+          "id": "search",
+          "format": "json"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PUT",
+        "path": "/api/v1/notes/search.json"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "update",
+          "id": "search",
+          "format": "json"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "DELETE",
+        "path": "/api/v1/notes/search.json"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "destroy",
+          "id": "search",
+          "format": "json"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "HEAD",
+        "path": "/api/v1/notes/search.json"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "search",
+          "format": "json"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "GET",
+        "path": "/api/v1/notes/trash"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "trash"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "POST",
+        "path": "/api/v1/notes/trash"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PATCH",
+        "path": "/api/v1/notes/trash"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "update",
+          "id": "trash"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PUT",
+        "path": "/api/v1/notes/trash"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "update",
+          "id": "trash"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "DELETE",
+        "path": "/api/v1/notes/trash"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "destroy",
+          "id": "trash"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "HEAD",
+        "path": "/api/v1/notes/trash"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "trash"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "GET",
+        "path": "/api/v1/notes/bulk_export"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "show",
+          "id": "bulk_export"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "POST",
+        "path": "/api/v1/notes/bulk_export"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "bulk_export"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PATCH",
+        "path": "/api/v1/notes/bulk_export"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "update",
+          "id": "bulk_export"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PUT",
+        "path": "/api/v1/notes/bulk_export"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "update",
+          "id": "bulk_export"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "DELETE",
+        "path": "/api/v1/notes/bulk_export"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "destroy",
+          "id": "bulk_export"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "HEAD",
+        "path": "/api/v1/notes/bulk_export"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "show",
+          "id": "bulk_export"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "GET",
+        "path": "/api/v1/notes/3/export"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "export",
+          "id": "3"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "POST",
+        "path": "/api/v1/notes/3/export"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PATCH",
+        "path": "/api/v1/notes/3/export"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PUT",
+        "path": "/api/v1/notes/3/export"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "DELETE",
+        "path": "/api/v1/notes/3/export"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "HEAD",
+        "path": "/api/v1/notes/3/export"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "export",
+          "id": "3"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "GET",
+        "path": "/api/v1/notes/3/export.json"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "export",
+          "id": "3",
+          "format": "json"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "POST",
+        "path": "/api/v1/notes/3/export.json"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PATCH",
+        "path": "/api/v1/notes/3/export.json"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PUT",
+        "path": "/api/v1/notes/3/export.json"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "DELETE",
+        "path": "/api/v1/notes/3/export.json"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "HEAD",
+        "path": "/api/v1/notes/3/export.json"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "export",
+          "id": "3",
+          "format": "json"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "GET",
+        "path": "/api/v1/notes/3/restore"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "POST",
+        "path": "/api/v1/notes/3/restore"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PATCH",
+        "path": "/api/v1/notes/3/restore"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "restore",
+          "id": "3"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PUT",
+        "path": "/api/v1/notes/3/restore"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "DELETE",
+        "path": "/api/v1/notes/3/restore"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "HEAD",
+        "path": "/api/v1/notes/3/restore"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "GET",
+        "path": "/api/v1/notes/3/archive"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "POST",
+        "path": "/api/v1/notes/3/archive"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PATCH",
+        "path": "/api/v1/notes/3/archive"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "archive",
+          "id": "3"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PUT",
+        "path": "/api/v1/notes/3/archive"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "DELETE",
+        "path": "/api/v1/notes/3/archive"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "HEAD",
+        "path": "/api/v1/notes/3/archive"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "GET",
+        "path": "/api/v1/notes/3/toggle_pin"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "POST",
+        "path": "/api/v1/notes/3/toggle_pin"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PATCH",
+        "path": "/api/v1/notes/3/toggle_pin"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "toggle_pin",
+          "id": "3"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PUT",
+        "path": "/api/v1/notes/3/toggle_pin"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "DELETE",
+        "path": "/api/v1/notes/3/toggle_pin"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "HEAD",
+        "path": "/api/v1/notes/3/toggle_pin"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "GET",
+        "path": "/api/v1/notes/3/duplicate"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "POST",
+        "path": "/api/v1/notes/3/duplicate"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "duplicate",
+          "id": "3"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PATCH",
+        "path": "/api/v1/notes/3/duplicate"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PUT",
+        "path": "/api/v1/notes/3/duplicate"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "DELETE",
+        "path": "/api/v1/notes/3/duplicate"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "HEAD",
+        "path": "/api/v1/notes/3/duplicate"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "GET",
+        "path": "/api/v1/notes/3/merge"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "POST",
+        "path": "/api/v1/notes/3/merge"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "merge",
+          "id": "3"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PATCH",
+        "path": "/api/v1/notes/3/merge"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PUT",
+        "path": "/api/v1/notes/3/merge"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "DELETE",
+        "path": "/api/v1/notes/3/merge"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "HEAD",
+        "path": "/api/v1/notes/3/merge"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "GET",
+        "path": "/api/v1/notes/3/versions"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/note_versions",
+          "action": "index",
+          "note_id": "3"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "POST",
+        "path": "/api/v1/notes/3/versions"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PATCH",
+        "path": "/api/v1/notes/3/versions"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PUT",
+        "path": "/api/v1/notes/3/versions"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "DELETE",
+        "path": "/api/v1/notes/3/versions"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "HEAD",
+        "path": "/api/v1/notes/3/versions"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/note_versions",
+          "action": "index",
+          "note_id": "3"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "GET",
+        "path": "/api/v1/notes/3/shares"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/shares",
+          "action": "index",
+          "note_id": "3"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "POST",
+        "path": "/api/v1/notes/3/shares"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/shares",
+          "action": "create",
+          "note_id": "3"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PATCH",
+        "path": "/api/v1/notes/3/shares"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PUT",
+        "path": "/api/v1/notes/3/shares"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "DELETE",
+        "path": "/api/v1/notes/3/shares"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "HEAD",
+        "path": "/api/v1/notes/3/shares"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/shares",
+          "action": "index",
+          "note_id": "3"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "GET",
+        "path": "/api/v1/notes/3/attachments"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/attachments",
+          "action": "index",
+          "note_id": "3"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "POST",
+        "path": "/api/v1/notes/3/attachments"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/attachments",
+          "action": "create",
+          "note_id": "3"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PATCH",
+        "path": "/api/v1/notes/3/attachments"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PUT",
+        "path": "/api/v1/notes/3/attachments"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "DELETE",
+        "path": "/api/v1/notes/3/attachments"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "HEAD",
+        "path": "/api/v1/notes/3/attachments"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/attachments",
+          "action": "index",
+          "note_id": "3"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "GET",
+        "path": "/api/v1/passages"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/passages",
+          "action": "index"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "POST",
+        "path": "/api/v1/passages"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PATCH",
+        "path": "/api/v1/passages"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PUT",
+        "path": "/api/v1/passages"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "DELETE",
+        "path": "/api/v1/passages"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "HEAD",
+        "path": "/api/v1/passages"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/passages",
+          "action": "index"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "GET",
+        "path": "/api/v1/passages.json"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/passages",
+          "action": "index",
+          "format": "json"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "POST",
+        "path": "/api/v1/passages.json"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PATCH",
+        "path": "/api/v1/passages.json"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PUT",
+        "path": "/api/v1/passages.json"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "DELETE",
+        "path": "/api/v1/passages.json"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "HEAD",
+        "path": "/api/v1/passages.json"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/passages",
+          "action": "index",
+          "format": "json"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "GET",
+        "path": "/api/v1/passages/1"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "POST",
+        "path": "/api/v1/passages/1"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PATCH",
+        "path": "/api/v1/passages/1"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PUT",
+        "path": "/api/v1/passages/1"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "DELETE",
+        "path": "/api/v1/passages/1"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "HEAD",
+        "path": "/api/v1/passages/1"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "GET",
+        "path": "/api/v1/tags"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/tags",
+          "action": "index"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "POST",
+        "path": "/api/v1/tags"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/tags",
+          "action": "create"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PATCH",
+        "path": "/api/v1/tags"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PUT",
+        "path": "/api/v1/tags"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "DELETE",
+        "path": "/api/v1/tags"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "HEAD",
+        "path": "/api/v1/tags"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/tags",
+          "action": "index"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "GET",
+        "path": "/api/v1/auth/token"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "POST",
+        "path": "/api/v1/auth/token"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/auth",
+          "action": "create_token"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PATCH",
+        "path": "/api/v1/auth/token"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PUT",
+        "path": "/api/v1/auth/token"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "DELETE",
+        "path": "/api/v1/auth/token"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "HEAD",
+        "path": "/api/v1/auth/token"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "GET",
+        "path": "/API/v1/notes"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "POST",
+        "path": "/API/v1/notes"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PATCH",
+        "path": "/API/v1/notes"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PUT",
+        "path": "/API/v1/notes"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "DELETE",
+        "path": "/API/v1/notes"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "HEAD",
+        "path": "/API/v1/notes"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "GET",
+        "path": "/api/v1//notes"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "index"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "POST",
+        "path": "/api/v1//notes"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "create"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PATCH",
+        "path": "/api/v1//notes"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PUT",
+        "path": "/api/v1//notes"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "DELETE",
+        "path": "/api/v1//notes"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "HEAD",
+        "path": "/api/v1//notes"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "index"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "GET",
+        "path": "/api/v1/notes/3/"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "show",
+          "id": "3"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "POST",
+        "path": "/api/v1/notes/3/"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PATCH",
+        "path": "/api/v1/notes/3/"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "update",
+          "id": "3"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PUT",
+        "path": "/api/v1/notes/3/"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "update",
+          "id": "3"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "DELETE",
+        "path": "/api/v1/notes/3/"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "destroy",
+          "id": "3"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "HEAD",
+        "path": "/api/v1/notes/3/"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "show",
+          "id": "3"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "GET",
+        "path": "/api/v1/notes/%33"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "show",
+          "id": "3"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "POST",
+        "path": "/api/v1/notes/%33"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PATCH",
+        "path": "/api/v1/notes/%33"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "update",
+          "id": "3"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PUT",
+        "path": "/api/v1/notes/%33"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "update",
+          "id": "3"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "DELETE",
+        "path": "/api/v1/notes/%33"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "destroy",
+          "id": "3"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "HEAD",
+        "path": "/api/v1/notes/%33"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "show",
+          "id": "3"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "GET",
+        "path": "/api/v1/notes/3%2Fexport"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "show",
+          "id": "3/export"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "POST",
+        "path": "/api/v1/notes/3%2Fexport"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PATCH",
+        "path": "/api/v1/notes/3%2Fexport"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "update",
+          "id": "3/export"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PUT",
+        "path": "/api/v1/notes/3%2Fexport"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "update",
+          "id": "3/export"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "DELETE",
+        "path": "/api/v1/notes/3%2Fexport"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "destroy",
+          "id": "3/export"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "HEAD",
+        "path": "/api/v1/notes/3%2Fexport"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "show",
+          "id": "3/export"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "GET",
+        "path": "/api/v1/notes/3.json.xml"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "POST",
+        "path": "/api/v1/notes/3.json.xml"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PATCH",
+        "path": "/api/v1/notes/3.json.xml"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PUT",
+        "path": "/api/v1/notes/3.json.xml"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "DELETE",
+        "path": "/api/v1/notes/3.json.xml"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "HEAD",
+        "path": "/api/v1/notes/3.json.xml"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "GET",
+        "path": "/api/v1/notes/a.b"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "show",
+          "id": "a",
+          "format": "b"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "POST",
+        "path": "/api/v1/notes/a.b"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PATCH",
+        "path": "/api/v1/notes/a.b"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "update",
+          "id": "a",
+          "format": "b"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PUT",
+        "path": "/api/v1/notes/a.b"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "update",
+          "id": "a",
+          "format": "b"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "DELETE",
+        "path": "/api/v1/notes/a.b"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "destroy",
+          "id": "a",
+          "format": "b"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "HEAD",
+        "path": "/api/v1/notes/a.b"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "show",
+          "id": "a",
+          "format": "b"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "GET",
+        "path": "/api/v2/notes"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "POST",
+        "path": "/api/v2/notes"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PATCH",
+        "path": "/api/v2/notes"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PUT",
+        "path": "/api/v2/notes"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "DELETE",
+        "path": "/api/v2/notes"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "HEAD",
+        "path": "/api/v2/notes"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "GET",
+        "path": "/api/v1/notes/new"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "new"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "POST",
+        "path": "/api/v1/notes/new"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PATCH",
+        "path": "/api/v1/notes/new"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "update",
+          "id": "new"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PUT",
+        "path": "/api/v1/notes/new"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "update",
+          "id": "new"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "DELETE",
+        "path": "/api/v1/notes/new"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "destroy",
+          "id": "new"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "HEAD",
+        "path": "/api/v1/notes/new"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "new"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "GET",
+        "path": "/api/v1/notes/3/edit"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "edit",
+          "id": "3"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "POST",
+        "path": "/api/v1/notes/3/edit"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PATCH",
+        "path": "/api/v1/notes/3/edit"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "PUT",
+        "path": "/api/v1/notes/3/edit"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "DELETE",
+        "path": "/api/v1/notes/3/edit"
+      },
+      "expected": {
+        "error": "ActionController::RoutingError"
+      }
+    },
+    {
+      "input": {
+        "kind": "recognize",
+        "verb": "HEAD",
+        "path": "/api/v1/notes/3/edit"
+      },
+      "expected": {
+        "value": {
+          "controller": "api/v1/notes",
+          "action": "edit",
+          "id": "3"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "id_cast",
+        "value": "3"
+      },
+      "expected": {
+        "value": 3
+      }
+    },
+    {
+      "input": {
+        "kind": "id_cast",
+        "value": "03"
+      },
+      "expected": {
+        "value": 3
+      }
+    },
+    {
+      "input": {
+        "kind": "id_cast",
+        "value": "3abc"
+      },
+      "expected": {
+        "value": 3
+      }
+    },
+    {
+      "input": {
+        "kind": "id_cast",
+        "value": "abc"
+      },
+      "expected": {
+        "value": 0
+      }
+    },
+    {
+      "input": {
+        "kind": "id_cast",
+        "value": ""
+      },
+      "expected": {
+        "value": null
+      }
+    },
+    {
+      "input": {
+        "kind": "id_cast",
+        "value": " 3"
+      },
+      "expected": {
+        "value": 3
+      }
+    },
+    {
+      "input": {
+        "kind": "id_cast",
+        "value": "-1"
+      },
+      "expected": {
+        "value": -1
+      }
+    },
+    {
+      "input": {
+        "kind": "id_cast",
+        "value": "1e3"
+      },
+      "expected": {
+        "value": 1
+      }
+    },
+    {
+      "input": {
+        "kind": "id_cast",
+        "value": "3.9"
+      },
+      "expected": {
+        "value": 3
+      }
+    },
+    {
+      "input": {
+        "kind": "id_cast",
+        "value": "0x10"
+      },
+      "expected": {
+        "value": 0
+      }
+    },
+    {
+      "input": {
+        "kind": "id_cast",
+        "value": "1_0"
+      },
+      "expected": {
+        "value": 10
+      }
+    },
+    {
+      "input": {
+        "kind": "id_cast",
+        "value": "+3"
+      },
+      "expected": {
+        "value": 3
+      }
+    },
+    {
+      "input": {
+        "kind": "id_cast",
+        "value": "99999999999999999999"
+      },
+      "expected": {
+        "value": 99999999999999999999
+      }
+    },
+    {
+      "input": {
+        "kind": "id_cast",
+        "value": "3 "
+      },
+      "expected": {
+        "value": 3
+      }
+    },
+    {
+      "input": {
+        "kind": "id_cast",
+        "value": "٣"
+      },
+      "expected": {
+        "value": 0
+      }
+    },
+    {
+      "input": {
+        "kind": "page",
+        "value": null
+      },
+      "expected": {
+        "value": 1
+      }
+    },
+    {
+      "input": {
+        "kind": "page",
+        "value": ""
+      },
+      "expected": {
+        "value": 1
+      }
+    },
+    {
+      "input": {
+        "kind": "page",
+        "value": "1"
+      },
+      "expected": {
+        "value": 1
+      }
+    },
+    {
+      "input": {
+        "kind": "page",
+        "value": "2"
+      },
+      "expected": {
+        "value": 2
+      }
+    },
+    {
+      "input": {
+        "kind": "page",
+        "value": "0"
+      },
+      "expected": {
+        "value": 1
+      }
+    },
+    {
+      "input": {
+        "kind": "page",
+        "value": "-1"
+      },
+      "expected": {
+        "value": 1
+      }
+    },
+    {
+      "input": {
+        "kind": "page",
+        "value": "abc"
+      },
+      "expected": {
+        "value": 1
+      }
+    },
+    {
+      "input": {
+        "kind": "page",
+        "value": "1.5"
+      },
+      "expected": {
+        "value": 1
+      }
+    },
+    {
+      "input": {
+        "kind": "page",
+        "value": " 2"
+      },
+      "expected": {
+        "value": 2
+      }
+    },
+    {
+      "input": {
+        "kind": "page",
+        "value": "2abc"
+      },
+      "expected": {
+        "value": 2
+      }
+    },
+    {
+      "input": {
+        "kind": "page",
+        "value": "1_0"
+      },
+      "expected": {
+        "value": 10
+      }
+    },
+    {
+      "input": {
+        "kind": "page",
+        "value": "1__0"
+      },
+      "expected": {
+        "value": 1
+      }
+    },
+    {
+      "input": {
+        "kind": "page",
+        "value": "0x10"
+      },
+      "expected": {
+        "value": 1
+      }
+    },
+    {
+      "input": {
+        "kind": "page",
+        "value": "0d9"
+      },
+      "expected": {
+        "value": 9
+      }
+    },
+    {
+      "input": {
+        "kind": "page",
+        "value": "+3"
+      },
+      "expected": {
+        "value": 3
+      }
+    },
+    {
+      "input": {
+        "kind": "page",
+        "value": "٣"
+      },
+      "expected": {
+        "value": 1
+      }
+    },
+    {
+      "input": {
+        "kind": "page",
+        "value": "99999999999999999999"
+      },
+      "expected": {
+        "value": 99999999999999999999
+      }
+    },
+    {
+      "input": {
+        "kind": "page",
+        "value": "\t3"
+      },
+      "expected": {
+        "value": 3
+      }
+    },
+    {
+      "input": {
+        "kind": "page",
+        "value": "3 "
+      },
+      "expected": {
+        "value": 3
+      }
+    },
+    {
+      "input": {
+        "kind": "page",
+        "value": " 3"
+      },
+      "expected": {
+        "value": 1
+      }
+    },
+    {
+      "input": {
+        "kind": "page",
+        "value": [
+          "2"
+        ]
+      },
+      "expected": {
+        "value": 1
+      }
+    },
+    {
+      "input": {
+        "kind": "page",
+        "value": {
+          "a": "2"
+        }
+      },
+      "expected": {
+        "value": 1
+      }
+    }
+  ]
+}

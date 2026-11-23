@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/app", "crates/rails_compat", "crates/retrieval"]
+members = ["crates/app", "crates/db", "crates/rails_compat", "crates/retrieval", "crates/routes"]
 
 [workspace.package]
 edition = "2024"
@@ -14,6 +14,10 @@ serde_json = "1"
 regex = "1"
 sha2 = "0.10"
 ort = { version = "=2.0.0-rc.15", default-features = false, features = ["load-dynamic", "api-31"] }
+# rusqlite 0.40 bundles SQLite 3.53.2 (libsqlite3-sys =0.38.2), the version the Reference runs.
+rusqlite = { version = "=0.40.2", features = ["bundled"] }
+libsqlite3-sys = "=0.38.2"
+sqlite-vec = "=0.1.9"
 tokenizers = { version = "=0.23.1", default-features = false, features = ["onig"] }
 
 [profile.release]

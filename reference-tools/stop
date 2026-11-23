@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Stops the Reference fixture server started by reference-tools/serve: the
+# process listening on :7071, and only if it runs from this port's
+# reference/web. Never matches processes by name, since production's
+# notes-web runs the same commands.
+#
+# Usage: reference-tools/stop
+set -euo pipefail
+
+project="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+pid="$(ss -ltnpH 'sport = :7071' | grep -oE 'pid=[0-9]+' | head -n 1 | cut -d= -f2 || true)"
+if [[ -z "${pid}" ]]; then
+  echo "no fixture server on :7071"
+  exit 0
+fi
+if [[ "$(readlink "/proc/${pid}/cwd")" != "${project}/reference/web" ]]; then
+  echo "error: process ${pid} on :7071 is not this port's Reference; not stopping it" >&2
+  exit 1
+fi
+kill -TERM "${pid}"
+for _ in $(seq 1 80); do
+  ss -ltnH 'sport = :7071 or sport = :7081' | grep -q . || exit 0
+  sleep 0.25
+done
+echo "error: the fixture server did not stop" >&2
+exit 1

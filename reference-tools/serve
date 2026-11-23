@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Serves the Reference fixture for HTTP parity, as production runs it:
+# Thruster on :7071 in front of Puma on 127.0.0.1:7081, Solid Queue in Puma.
+#
+# Thruster cannot bind loopback only, so that mode refuses unless every user
+# in the fixture is synthetic (@example.com). For the local snapshot tier,
+# use --direct: Puma alone on 127.0.0.1:7071.
+#
+# Usage: reference-tools/serve [--direct]
+set -euo pipefail
+
+project="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+app="${project}/reference/web"
+reference="${project}/reference-tools/reference"
+
+real_users="$(sqlite3 "file:${app}/storage/production.sqlite3?mode=ro" \
+  "SELECT count(*) FROM users WHERE email NOT LIKE '%@example.com'")"
+
+export SOLID_QUEUE_IN_PUMA=true
+export PIDFILE="${app}/tmp/pids/fixture.pid"
+export RAILS_LOG_LEVEL="${RAILS_LOG_LEVEL:-info}"
+
+case "${1:-}" in
+  "")
+    if [[ "${real_users}" != 0 ]]; then
+      echo "error: the fixture holds real users; serve it with --direct (loopback only)" >&2
+      exit 1
+    fi
+    export HTTP_PORT=7071 TARGET_PORT=7081
+    exec "${reference}" bin/thrust bin/rails server -b 127.0.0.1 -p 7081
+    ;;
+  --direct)
+    exec "${reference}" bin/rails server -b 127.0.0.1 -p 7071
+    ;;
+  *)
+    echo "usage: reference-tools/serve [--direct]" >&2
+    exit 2
+    ;;
+esac

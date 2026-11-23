@@ -7,5 +7,6 @@ pub mod cutter;
 pub mod embedder;
 pub mod passage;
 pub mod query;
+pub mod rank;
 
 pub use cutter::{CUTTER_VERSION, Cut, cuts};
