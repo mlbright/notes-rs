@@ -1,5 +1,6 @@
 //! The Port's server: binds BIND:PORT (127.0.0.1:7070 by default) and serves
-//! the notes app from the Production State named by NOTES_STORAGE.
+//! the notes app from the Production State named by NOTES_STORAGE, with the
+//! recurring jobs in process. `notes task purge|sweep` runs one job instead.
 
 use std::net::SocketAddr;
 use std::sync::Arc;
@@ -8,6 +9,7 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::extract::{ConnectInfo, State as AxumState};
 use axum::http::{HeaderName, HeaderValue, Request, Response, StatusCode};
+use notes::jobs;
 use notes::state::{Config, State};
 use notes::web;
 
@@ -52,11 +54,39 @@ async fn handle(
     out
 }
 
+/// `notes task purge|sweep` runs one recurring job against NOTES_STORAGE
+/// and waits for the embedding it queues, as `bin/rails runner
+/// 'RetrievalSweepJob.perform_now'` would with a job worker running.
+fn task(name: &str) -> Result<(), Box<dyn std::error::Error>> {
+    let task = jobs::Task::from_name(name).ok_or("usage: notes task purge|sweep")?;
+    let state = State::new(Config::from_env()?)?;
+    let line = task.run(&state)?;
+    eprintln!("{line}");
+    if !state.embedding.wait_idle(std::time::Duration::from_secs(600)) {
+        return Err("embedding did not finish in 10 minutes".into());
+    }
+    Ok(())
+}
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    match args.iter().map(String::as_str).collect::<Vec<_>>().as_slice() {
+        [] => serve(),
+        ["task", name] => task(name),
+        _ => Err("usage: notes [task purge|sweep]".into()),
+    }
+}
+
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn serve() -> Result<(), Box<dyn std::error::Error>> {
+    jobs::check_zone()?;
     let config = Config::from_env()?;
     let address = format!("{}:{}", config.bind, config.port);
     let state = Arc::new(State::new(config)?);
+    // EmbedPassagesJob survives a restart in Solid Queue's database; the
+    // Port's requests do not, so it catches up on starting.
+    state.embedding.notify();
+    jobs::start(state.clone());
     let app = Router::new().fallback(handle).with_state(state);
     let listener = tokio::net::TcpListener::bind(&address).await?;
     axum::serve(listener, app.into_make_service_with_connect_info::<SocketAddr>())

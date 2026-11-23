@@ -4,7 +4,8 @@ An agent-driven port of the Rails application pinned in `reference/` (Rails root
 
 Status: the first vertical slice is ported. The JSON API's notes endpoints and Retrieval
 (`/api/v1/notes…`, `/api/v1/passages`) pass HTTP Parity (168 cases) and mutation parity
-(a 51-step scenario) against the pinned Reference; everything else answers 501. See
+(a 60-step scenario, the recurring jobs included) against the pinned Reference; the 10-minute
+Retrieval sweep and the daily trash purge run in process; everything else answers 501. See
 [plans/rust-conversion.md](plans/rust-conversion.md).
 
 ```sh
@@ -21,6 +22,7 @@ parity/build-seed               # synthetic seed -> parity/.seed/base
 reference-tools/vendor-onnxruntime  # the Reference's libonnxruntime -> vendor/
 reference-tools/serve &         # the Reference on :7071 (reference-tools/stop)
 parity/port start               # the Port on :7070
+parity/port task sweep          # run one recurring job (sweep|purge) on the Port's fixture
 parity/check                    # HTTP and mutation parity from the seed
 parity/snapshot-local           # local-only copy of production -> parity/.snapshot
 parity/reset reference          # restore a side (PARITY_TIER=seed|local)
@@ -37,4 +39,4 @@ Track implementation and evidence in [plans/contracts.json](plans/contracts.json
   compressed bytes will never match and only decompressed bodies are comparable.
 
 Not a deployable replacement yet: the HTML application, sessions, the remaining API
-controllers, downloads, jobs and the rollback rehearsal are still to come.
+controllers, downloads and the rollback rehearsal are still to come.

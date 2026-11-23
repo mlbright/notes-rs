@@ -13,9 +13,11 @@ Retrieval wait until the side has embedded every Passage, so both sides
 answer from the same state.
 """
 
+import datetime
 import json
 import re
 import sqlite3
+import subprocess
 import sys
 import time
 import urllib.error
@@ -55,9 +57,59 @@ def wait_for_embeddings(storage, timeout=120):
     raise SystemExit("mutations: Passages were not embedded in time")
 
 
+def wait_for_jobs(storage, timeout=120):
+    """Until Solid Queue has run everything enqueued (the Reference's
+    after-commit attachment purges, embedding); a failed job never finishes."""
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        db = sqlite3.connect(f"file:{storage / 'production_queue.sqlite3'}?mode=ro", uri=True)
+        try:
+            pending = db.execute("SELECT count(*) FROM solid_queue_jobs WHERE finished_at IS NULL").fetchone()[0]
+        finally:
+            db.close()
+        if pending == 0:
+            return
+        time.sleep(0.2)
+    raise SystemExit("mutations: Solid Queue jobs did not finish in time")
+
+
+def db_time(moment):
+    """A time as Active Record writes it (UTC, microseconds when non-zero)."""
+    text = moment.strftime("%Y-%m-%d %H:%M:%S")
+    return text + (f".{moment.microsecond:06d}" if moment.microsecond else "")
+
+
+JOBS = {"purge": "PermanentTrashDeletionJob", "sweep": "RetrievalSweepJob"}
+
+
 def main(side):
     base, storage = SIDES[side]
     log = []
+
+    def sql(name, statements):
+        """Changes the stored state directly, as time passing or a cutter or
+        model change would; the same statements run on both sides."""
+        db = sqlite3.connect(storage / "production.sqlite3", timeout=10)
+        try:
+            with db:
+                for statement, args in statements:
+                    db.execute(statement, args)
+        finally:
+            db.close()
+        log.append({"step": name, "status": "sql"})
+
+    def task(name):
+        """Runs one recurring job to completion, embedding included."""
+        if side == "reference":
+            subprocess.run([str(PROJECT / "reference-tools/reference"), "bin/rails", "runner", f"{JOBS[name]}.perform_now"],
+                           check=True, stdout=subprocess.DEVNULL)
+            wait_for_jobs(storage)
+        else:
+            subprocess.run([str(PROJECT / "parity/port"), "task", name], check=True, stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL)
+        if name == "sweep":
+            wait_for_embeddings(storage)
+        log.append({"step": f"task-{name}", "status": "ran"})
 
     def step(name, method, path, body=None, auth=ADA, form=False, settle=False):
         if settle:
@@ -132,6 +184,27 @@ def main(side):
     step("bo-checklist-shared", "PATCH", "/api/v1/notes/16/toggle_checklist", auth=BO)
     step("bo-update-unshared", "PATCH", "/api/v1/notes/3", {"title": "nope"}, auth=BO)
     step("bo-create", "POST", "/api/v1/notes", {"title": "Bo's new", "body": "Shared thoughts", "tag_ids": [5, 1]}, auth=BO)
+
+    # The recurring jobs. Passages cut by an older cutter version (3, 5) or
+    # never cut (10), embeddings from a retired model (11), trash old enough
+    # to purge with attachments (17), and trash just short of it (30).
+    step("trash-attachments", "DELETE", "/api/v1/notes/17", settle=True)
+    step("trash-recent", "DELETE", "/api/v1/notes/30")
+    now = datetime.datetime.now(datetime.timezone.utc)
+    sql("age-state", [
+        ("UPDATE notes SET passages_version = 0 WHERE id IN (3, 5)", ()),
+        ("UPDATE notes SET passages_version = NULL WHERE id = 10", ()),
+        ("DELETE FROM passages WHERE note_id = 10", ()),
+        ("UPDATE passages SET embedding_model = 'retired/model@0' WHERE note_id = 11", ()),
+        ("UPDATE notes SET trashed_at = ? WHERE id = 17", (db_time(now - datetime.timedelta(days=31)),)),
+        ("UPDATE notes SET trashed_at = ? WHERE id = 30", (db_time(now - datetime.timedelta(days=29, hours=23)),)),
+    ])
+    task("purge")
+    task("sweep")
+    step("show-purged", "GET", "/api/v1/notes/17")
+    step("show-kept-trash", "GET", "/api/v1/notes/30")
+    step("passages-recut", "GET", "/api/v1/passages?q=windows+line+two")
+    step("passages-reembedded", "GET", "/api/v1/passages?q=fushimi+inari+crowds")
 
     # Reading back, once every new Passage is embedded.
     step("index", "GET", "/api/v1/notes", settle=True)

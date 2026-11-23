@@ -11,20 +11,32 @@ cd "${project}"
 
 parity/reset reference
 parity/reset candidate
+status=0
+# A gate that does not finish leaves no result, so an old one is never read.
+rm -f parity/results/http.json parity/results/mutation.json
 bin/rails-to-rust parity --force >/dev/null || true
-python3 - <<'PY'
-import json
-cases = json.load(open("parity/results/http.json"))["cases"]
+python3 - <<'PY' || status=1
+import json, sys
+try:
+    cases = json.load(open("parity/results/http.json"))["cases"]
+except FileNotFoundError:
+    sys.exit("HTTP parity: did not run")
 failed = [c for c in cases if not c["passed"]]
 print(f"HTTP parity: {len(cases) - len(failed)} of {len(cases)} cases pass")
 for c in failed:
     print(f"  {c['id']}: {'; '.join(c['problems'])}")
+sys.exit(1 if failed else 0)
 PY
 bin/rails-to-rust mutation-diff --force >/dev/null || true
-python3 - <<'PY'
-import json
-d = json.load(open("parity/results/mutation.json"))
+python3 - <<'PY' || status=1
+import json, sys
+try:
+    d = json.load(open("parity/results/mutation.json"))
+except FileNotFoundError:
+    sys.exit("Mutation parity: did not run")
 print(f"Mutation parity: {'passes' if d['passed'] else 'fails'} {d.get('problems', [])}")
+sys.exit(0 if d["passed"] else 1)
 PY
 parity/reset reference
 parity/reset candidate
+exit "${status}"

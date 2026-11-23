@@ -214,7 +214,32 @@ Each is pinned by vectors or parity cases; none is guessable from the code alone
 
 Not ported yet: HTML views and sessions/CSRF/signed IDs, the remaining API controllers
 (tags, shares, versions, attachments, auth), Active Storage downloads, static files and
-assets, the sweep and trash purge, gzip, the rollback rehearsal, the performance benchmark.
+assets, gzip, the rollback rehearsal, the performance benchmark.
+
+## Recurring jobs (step 6, 2026-11-23)
+
+`crates/app/src/jobs.rs` runs `RetrievalSweepJob` and `PermanentTrashDeletionJob` on a
+scheduler thread, and `notes task sweep|purge` (`parity/port task …`) runs one to completion.
+
+- **Schedule.** Solid Queue enqueues at Fugit's `next_time`, strictly after the moment asked,
+  in the zone et-orbi resolves: `TZ`, then Rails' `Time.zone` (UTC, `config.time_zone` is
+  unset), then the OS (America/Toronto here, so the OS zone is never reached). The unit sets
+  no `TZ`, hence 03:00 UTC for the purge (Reference finding 4). `vectors/schedule.json` pins
+  the cron lines and 48 next times per task; the Port refuses to start under a non-UTC `TZ`.
+  When both are due (03:00) the purge runs first.
+- **Sweep.** `Note.needing_passages.find_each(&:cut_passages!)`: batches of 1000 in id order,
+  one transaction per note, `updated_at` untouched; then `last_sweep_at` (in memory) and
+  embedding if any Passage lacks a current one.
+- **Purge.** `Note.stale_trash.destroy_all`: `trashed_at <=` 30 days ago, bound as Rails quotes
+  a time, each note destroyed as the API's hard delete does, blob files after commit.
+- **Embedding catch-up** moved from the worker to the server's start: Solid Queue keeps an
+  enqueued `EmbedPassagesJob` across restarts, the Port's notifications are not, and
+  `notes task purge` must not embed as a side effect.
+- **Evidence.** The mutation scenario ages state with SQL (older cutter version, never cut,
+  retired model, trash 31 days and 29 days 23 hours old), then runs both jobs on both sides
+  (`rails runner 'Job.perform_now'` with Solid Queue drained, against `parity/port task`).
+  A planted 29-day threshold fails `mutation-diff`. `parity/check` now deletes old results
+  first and exits non-zero on a failing or missing gate (it once read a stale pass).
 
 ## Work order
 
@@ -228,7 +253,7 @@ assets, the sweep and trash purge, gzip, the rollback rehearsal, the performance
 5. First vertical slice: `/api/v1/notes` and `/api/v1/passages`, reads and writes. Done.
    **Review checkpoint**, passed 2026-11-23: the operator approved the slice as the pattern,
    re-pin 1 (findings 1 and 2), pushing notes `main`, and step 6.
-6. In progress: sweep and purge; rollback rehearsal on Port-written fixtures; the local snapshot
+6. In progress: sweep and purge (done, see Recurring jobs); rollback rehearsal on Port-written fixtures; the local snapshot
    tier through the same gates; then sessions/CSRF/signed IDs, Markdown and the HTML views;
    the remaining API controllers and Active Storage; browser suite; benchmark. Review before
    the Switch.

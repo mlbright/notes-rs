@@ -58,12 +58,14 @@
     {
       "id": "jobs",
       "description": "Claims, retry, schedules, shutdown, mail and external integrations",
-      "status": "pending",
+      "status": "implemented",
       "evidence": [
+        "vectors/schedule.json",
         "vectors/passages.json",
-        "vectors/embeddings.json"
+        "vectors/embeddings.json",
+        "parity/mutations.py"
       ],
-      "notes": "Embedding runs in-process and matches byte for byte; the 10-minute sweep and the daily trash purge are not ported yet."
+      "notes": "In process (decision 6): embedding (byte-identical), the 10-minute Retrieval sweep and the daily trash purge at Fugit's UTC times (48 next-time cases; the Port refuses a non-UTC TZ), with ActiveStorage::PurgeJob's blob purge done after commit. Mutation parity runs both jobs on both sides (notes 3, 5, 10, 11 recut or re-embedded; note 17 purged with its files, note 30 kept). clear_solid_queue_finished_jobs stays with Rails. No mailers, retries or external integrations exist. Differences: a job cut off by a shutdown is not re-run until its next time, and an overrunning job delays the next one instead of running beside it. ActiveStorage::AnalyzeJob comes with attachment uploads (storage)."
     },
     {
       "id": "realtime",

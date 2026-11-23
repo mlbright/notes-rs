@@ -5,8 +5,8 @@
 //! coalesce while it runs, as `limits_concurrency key: "all"` does.
 
 use std::path::PathBuf;
-use std::sync::mpsc::{self, Receiver, Sender};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Condvar, Mutex};
+use std::time::{Duration, Instant};
 
 use db::Database;
 use db::rows;
@@ -14,43 +14,76 @@ use retrieval::embedder::{self, Embedder, Kind};
 use retrieval::passage;
 
 pub struct Worker {
-    sender: Mutex<Sender<()>>,
-    /// Batches in flight, so tests and snapshots can wait for quiet.
-    busy: Arc<Mutex<bool>>,
+    shared: Arc<Shared>,
+}
+
+/// Requests are numbered; a pass started after request `n` covers it, so
+/// `wait_idle` knows when everything asked for so far has been done.
+#[derive(Default)]
+struct Shared {
+    progress: Mutex<Progress>,
+    changed: Condvar,
+}
+
+#[derive(Default, Clone, Copy)]
+struct Progress {
+    requested: u64,
+    completed: u64,
 }
 
 const BATCH: i64 = 32;
 
 impl Worker {
     pub fn start(db: Arc<Database>, models: PathBuf, onnxruntime: PathBuf) -> Worker {
-        let (sender, receiver) = mpsc::channel();
-        let busy = Arc::new(Mutex::new(false));
-        let flag = busy.clone();
+        let shared = Arc::new(Shared::default());
+        let thread_shared = shared.clone();
         std::thread::Builder::new()
             .name("embedding".into())
-            .spawn(move || run(&db, &models, &onnxruntime, &receiver, &flag))
+            .spawn(move || run(&db, &models, &onnxruntime, &thread_shared))
             .expect("start the embedding thread");
-        let worker = Worker { sender: Mutex::new(sender), busy };
-        // Catch up on anything left from before a restart, as the sweep would.
-        worker.notify();
-        worker
+        Worker { shared }
     }
 
     /// `EmbedPassagesJob.perform_later`.
     pub fn notify(&self) {
-        let _ = self.sender.lock().unwrap_or_else(|e| e.into_inner()).send(());
+        let mut progress = self.shared.progress.lock().unwrap_or_else(|e| e.into_inner());
+        progress.requested += 1;
+        self.shared.changed.notify_all();
     }
 
+    /// Whether a requested pass has not finished yet.
     pub fn busy(&self) -> bool {
-        *self.busy.lock().unwrap_or_else(|e| e.into_inner())
+        let progress = *self.shared.progress.lock().unwrap_or_else(|e| e.into_inner());
+        progress.completed < progress.requested
+    }
+
+    /// Waits until every pass requested before the call has finished, or the
+    /// timeout passes; returns whether it finished.
+    pub fn wait_idle(&self, timeout: Duration) -> bool {
+        let deadline = Instant::now() + timeout;
+        let mut progress = self.shared.progress.lock().unwrap_or_else(|e| e.into_inner());
+        let target = progress.requested;
+        while progress.completed < target {
+            let left = deadline.saturating_duration_since(Instant::now());
+            if left.is_zero() {
+                return false;
+            }
+            progress = self.shared.changed.wait_timeout(progress, left).unwrap_or_else(|e| e.into_inner()).0;
+        }
+        true
     }
 }
 
-fn run(db: &Database, models: &std::path::Path, onnxruntime: &std::path::Path, receiver: &Receiver<()>, busy: &Mutex<bool>) {
+fn run(db: &Database, models: &std::path::Path, onnxruntime: &std::path::Path, shared: &Shared) {
     let mut model: Option<Embedder> = None;
-    while receiver.recv().is_ok() {
-        while receiver.try_recv().is_ok() {}
-        *busy.lock().unwrap_or_else(|e| e.into_inner()) = true;
+    loop {
+        let target = {
+            let mut progress = shared.progress.lock().unwrap_or_else(|e| e.into_inner());
+            while progress.completed == progress.requested {
+                progress = shared.changed.wait(progress).unwrap_or_else(|e| e.into_inner());
+            }
+            progress.requested
+        };
         if model.is_none() {
             match Embedder::load(models, onnxruntime, Kind::Document) {
                 Ok(loaded) => model = Some(loaded),
@@ -62,7 +95,9 @@ fn run(db: &Database, models: &std::path::Path, onnxruntime: &std::path::Path, r
         {
             eprintln!("embedding: {e}");
         }
-        *busy.lock().unwrap_or_else(|e| e.into_inner()) = false;
+        let mut progress = shared.progress.lock().unwrap_or_else(|e| e.into_inner());
+        progress.completed = target;
+        shared.changed.notify_all();
     }
 }
 

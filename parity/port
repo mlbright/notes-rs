@@ -3,7 +3,7 @@
 # 127.0.0.1:7070, serving parity/.seed/candidate with the Reference's model
 # files and the vendored ONNX Runtime. Logs go to parity/.seed/logs/port.log.
 #
-# Usage: parity/port start|stop|restart
+# Usage: parity/port start|stop|restart|task purge|sweep
 set -euo pipefail
 shopt -s extglob
 
@@ -27,15 +27,21 @@ stop() {
   return 1
 }
 
-start() {
-  cargo build -q -p notes --manifest-path "${project}/Cargo.toml"
-  mkdir -p "${project}/parity/.seed/logs"
-  cd "${project}"
+# The candidate's environment: its fixture state, the Reference's model
+# files and the vendored ONNX Runtime.
+candidate() {
   NOTES_STORAGE="${project}/parity/.seed/candidate" \
     NOTES_MODELS="${project}/reference/web/vendor/models" \
     ORT_DYLIB_PATH="${project}/vendor/onnxruntime/libonnxruntime.so" \
     APP_HOST=notes.test PORT=7070 \
-    nohup "${project}/target/debug/notes" >"${project}/parity/.seed/logs/port.log" 2>&1 &
+    "$@"
+}
+
+start() {
+  cargo build -q -p notes --manifest-path "${project}/Cargo.toml"
+  mkdir -p "${project}/parity/.seed/logs"
+  cd "${project}"
+  candidate nohup "${project}/target/debug/notes" >"${project}/parity/.seed/logs/port.log" 2>&1 &
   for _ in $(seq 1 40); do
     curl -fs -o /dev/null http://127.0.0.1:7070/up && return 0
     sleep 0.25
@@ -44,12 +50,21 @@ start() {
   return 1
 }
 
+# Runs one recurring job (purge or sweep) against the candidate's state, as
+# `bin/rails runner 'Job.perform_now'` does on the Reference.
+task() {
+  cargo build -q -p notes --manifest-path "${project}/Cargo.toml"
+  cd "${project}"
+  candidate "${project}/target/debug/notes" task "$1"
+}
+
 case "${1:-}" in
   start) start ;;
   stop) stop ;;
   restart) stop && start ;;
+  task) task "${2:?usage: parity/port task purge|sweep}" ;;
   *)
-    echo "usage: parity/port start|stop|restart" >&2
+    echo "usage: parity/port start|stop|restart|task purge|sweep" >&2
     exit 2
     ;;
 esac

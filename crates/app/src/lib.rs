@@ -4,6 +4,7 @@
 pub mod api_write;
 pub mod controllers;
 pub mod embedding;
+pub mod jobs;
 pub mod note_write;
 pub mod pages;
 pub mod params;
