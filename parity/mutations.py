@@ -2,7 +2,12 @@
 """Runs the API mutation scenario against one side, for `bin/rails-to-rust
 mutation-diff`.
 
-Usage: parity/mutations.py reference|candidate
+Usage: [PARITY_TIER=local] parity/mutations.py reference|candidate
+
+With PARITY_TIER=local it runs the local tier's scenario instead: the same
+kinds of change on real notes, picked from the copy itself, as its one user
+(the fixture token parity/snapshot-local installs), logged under the mode-700
+parity/.snapshot.
 
 Every step's status and body are written to parity/.seed/mutations-SIDE.json,
 which parity/snapshot.py --mutation folds into the side's snapshot, so the
@@ -15,6 +20,7 @@ answer from the same state.
 
 import datetime
 import json
+import os
 import re
 import sqlite3
 import subprocess
@@ -36,11 +42,21 @@ MODEL_KEY = "Xenova/bge-small-en-v1.5@ea104da/q8"
 TIME = re.compile(r"\d{4}-\d\d-\d\d[ T]\d\d:\d\d:\d\d(?:\.\d+)?Z?")
 
 
+LOCAL = os.environ.get("PARITY_TIER", "seed") == "local"
+LOGS = PROJECT / "parity" / (".snapshot" if LOCAL else ".seed")
+# The seed's times are all before 2026-01-08; the local tier's are no later
+# than the moment parity/snapshot-local took it.
+SCENARIO_START = (PROJECT / "parity/.snapshot/TAKEN").read_text().strip() if LOCAL else "2026-01-08 00:00:00"
+
+
 def mask(text):
     """Times from this run lose their digits but keep their shape (separator,
     fraction length, zone), so a time written in another format still shows;
-    the seed's (before 2026-01-08) stay exact."""
-    return TIME.sub(lambda m: re.sub(r"\d", "n", m.group(0)) if m.group(0) >= "2026-01-08" else m.group(0), text)
+    the fixture's own times stay exact."""
+    def masked(m):
+        t = m.group(0)
+        return re.sub(r"\d", "n", t) if f"{t[:10]} {t[11:19]}" >= SCENARIO_START else t
+    return TIME.sub(masked, text)
 
 
 def wait_for_embeddings(storage, timeout=120):
@@ -135,6 +151,11 @@ def main(side):
         log.append({"step": name, "status": response.status, "body": mask(text)})
         return text
 
+    if LOCAL:
+        local_scenario(step, sql, task, storage)
+        (LOGS / f"mutations-{side}.json").write_text(json.dumps(log, indent=1, ensure_ascii=False) + "\n")
+        return
+
     # Creating notes, with tags (including a duplicate and someone else's id) and without.
     step("create", "POST", "/api/v1/notes",
          {"title": "Parity note", "body": "# One\n\nAlpha text.\n\n## Two\n\nBeta.", "tag_ids": [1, "2", 99, 1, 5]})
@@ -222,8 +243,74 @@ def main(side):
     step("passages-merged", "GET", "/api/v1/passages?q=tax+receipts")
     step("bulk-export", "POST", "/api/v1/notes/bulk_export")
 
-    out = PROJECT / "parity/.seed" / f"mutations-{side}.json"
-    out.write_text(json.dumps(log, indent=1, ensure_ascii=False) + "\n")
+    (LOGS / f"mutations-{side}.json").write_text(json.dumps(log, indent=1, ensure_ascii=False) + "\n")
+
+
+def local_scenario(step, sql, task, storage):
+    """The local tier: edits, member actions, a duplicate and merge, a
+    delete with files and both recurring jobs, on notes picked from the copy
+    in a fixed way (both sides start from the same copy, so they pick alike)."""
+    db = sqlite3.connect(f"file:{storage / 'production.sqlite3'}?mode=ro", uri=True)
+    try:
+        one = lambda query, *args: (db.execute(query, args).fetchone() or [None])[0]
+        user = one("SELECT id FROM users ORDER BY id LIMIT 1")
+        live = "user_id = ? AND trashed = 0 AND archived = 0 AND checklist = 0"
+        heading = one(f"SELECT id FROM notes WHERE {live} AND body LIKE '%#%' AND length(body) < 4000 ORDER BY id LIMIT 1", user)
+        title, body = db.execute("SELECT coalesce(title, ''), coalesce(body, '') FROM notes WHERE id = ?", (heading,)).fetchone()
+        plain = one(f"SELECT id FROM notes WHERE {live} AND id != ? ORDER BY id LIMIT 1 OFFSET 5", user, heading)
+        archived = one("SELECT id FROM notes WHERE user_id = ? AND archived = 1 AND trashed = 0 ORDER BY id LIMIT 1", user)
+        files = one("SELECT record_id FROM active_storage_attachments WHERE record_type = 'Note' ORDER BY id LIMIT 1")
+        tag = one("SELECT id FROM tags WHERE user_id = ? ORDER BY id LIMIT 1", user)
+        ids = [row[0] for row in db.execute("SELECT id FROM notes WHERE user_id = ? ORDER BY id", (user,))]
+        recut = ids[::120][:20]
+        reembed = [row[0] for row in db.execute("SELECT DISTINCT note_id FROM passages ORDER BY note_id LIMIT 5 OFFSET 40")]
+        word = one("SELECT title FROM notes WHERE id = ?", heading) or "note"
+    finally:
+        db.close()
+    auth = f"Bearer local-tier-token-{user}"
+    words = re.findall(r"\w{4,}", word) or ["note"]
+
+    def s(name, method, path, body=None, **kw):
+        return step(name, method, path, body, auth=auth, **kw)
+
+    created = json.loads(s("create", "POST", "/api/v1/notes", {
+        "title": "Local tier parity", "body": "# Local\n\nWritten by the local scenario.\n\n## Part\n\nMore text.",
+        "tag_ids": [tag] if tag else []}))["id"]
+    s("update-body", "PATCH", f"/api/v1/notes/{heading}", {"body": body + "\n\n## Local parity\n\nAppended by the scenario."})
+    s("update-title", "PATCH", f"/api/v1/notes/{heading}", {"title": title + " (parity)"})
+    s("pin", "PATCH", f"/api/v1/notes/{plain}/toggle_pin")
+    s("unpin", "PATCH", f"/api/v1/notes/{plain}/toggle_pin")
+    s("archive", "PATCH", f"/api/v1/notes/{plain}/archive")
+    s("unarchive", "PATCH", f"/api/v1/notes/{plain}/unarchive")
+    if archived:
+        s("unarchive-archived", "PATCH", f"/api/v1/notes/{archived}/unarchive")
+    s("checklist-on", "PATCH", f"/api/v1/notes/{created}/toggle_checklist")
+    s("checklist-item", "PATCH", f"/api/v1/notes/{created}/toggle_checklist_item", {"line_index": 1})
+    s("checklist-off", "PATCH", f"/api/v1/notes/{created}/toggle_checklist")
+    duplicate = json.loads(s("duplicate", "POST", f"/api/v1/notes/{heading}/duplicate"))["id"]
+    s("merge", "POST", f"/api/v1/notes/{created}/merge", {"merge_with_id": duplicate})
+    if files:
+        s("soft-delete-files", "DELETE", f"/api/v1/notes/{files}")
+        s("restore-files", "PATCH", f"/api/v1/notes/{files}/restore")
+        s("soft-delete-files-again", "DELETE", f"/api/v1/notes/{files}")
+        s("hard-delete-files", "DELETE", f"/api/v1/notes/{files}")
+    s("index", "GET", "/api/v1/notes", settle=True)
+
+    now = datetime.datetime.now(datetime.timezone.utc)
+    sql("age-state", [
+        (f"UPDATE notes SET passages_version = 0 WHERE id IN ({','.join('?' * len(recut))})", tuple(recut)),
+        (f"UPDATE passages SET embedding_model = 'retired/model@0' WHERE note_id IN ({','.join('?' * len(reembed))})",
+         tuple(reembed)),
+        ("UPDATE notes SET trashed_at = ? WHERE id = ?", (db_time(now - datetime.timedelta(days=31)), duplicate)),
+    ])
+    task("purge")
+    task("sweep")
+    for note in [heading, created, duplicate, plain] + ([files] if files else []):
+        s(f"show-{note}", "GET", f"/api/v1/notes/{note}")
+    s("trash", "GET", "/api/v1/notes/trash")
+    s("index-page-2", "GET", "/api/v1/notes?page=2")
+    s("search", "GET", "/api/v1/notes/search?" + urllib.parse.urlencode({"q": words[0]}))
+    s("passages", "GET", "/api/v1/passages?" + urllib.parse.urlencode({"q": " ".join(words[:3])}))
 
 
 if __name__ == "__main__":

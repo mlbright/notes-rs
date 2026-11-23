@@ -25,6 +25,7 @@ masks the digits of times written during the run, keeping their shape (the seed'
 
 import hashlib
 import json
+import os
 import re
 import sqlite3
 import sys
@@ -49,6 +50,16 @@ def value(v):
 
 TIME = re.compile(r"\d{4}-\d\d-\d\d[ T]\d\d:\d\d:\d\d(?:\.\d+)?Z?")
 MODEL_KEY = "Xenova/bge-small-en-v1.5@ea104da/q8"
+LOCAL = os.environ.get("PARITY_TIER", "seed") == "local"
+# Where parity/mutations.py logs responses: the local tier's hold real notes.
+LOGS = PROJECT / "parity" / (".snapshot" if LOCAL else ".seed")
+# Times at or after this were written by the scenario: the seed's are all
+# earlier, and the local tier's are no later than the moment it was taken.
+SCENARIO_START = (PROJECT / "parity/.snapshot/TAKEN").read_text().strip() if LOCAL else "2026-01-08 00:00:00"
+
+
+def written_during_run(text):
+    return f"{text[:10]} {text[11:19]}" >= SCENARIO_START
 
 
 def mask(v):
@@ -57,7 +68,7 @@ def mask(v):
     on it, so another format must not compare equal. (A time whose
     microseconds are exactly zero has no fraction: one in a million.)"""
     if isinstance(v, str):
-        return TIME.sub(lambda m: re.sub(r"\d", "n", m.group(0)) if m.group(0) >= "2026-01-08" else m.group(0), v)
+        return TIME.sub(lambda m: re.sub(r"\d", "n", m.group(0)) if written_during_run(m.group(0)) else m.group(0), v)
     return v
 
 
@@ -147,7 +158,7 @@ def main(argv):
     mutation = "--mutation" in argv
     snap = snapshot(storage, mutation)
     if mutation and args[0] in SIDES:
-        log = PROJECT / "parity" / ".seed" / f"mutations-{args[0]}.json"
+        log = LOGS / f"mutations-{args[0]}.json"
         snap["responses"] = json.loads(log.read_text()) if log.is_file() else []
     out = summary(snap) if "--summary" in argv else snap
     json.dump(out, sys.stdout, indent=1, sort_keys=True, ensure_ascii=False)

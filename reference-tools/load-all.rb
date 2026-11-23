@@ -13,7 +13,10 @@ require "json"
 require "digest"
 
 Rails.application.eager_load!
-SCENARIO_START = Time.utc(2026, 1, 8)
+# The seed's own times are all before 2026-01-08; the local tier passes the
+# moment its copy was taken (parity/.snapshot/TAKEN, UTC).
+SCENARIO_START = Time.find_zone!("UTC").parse(ENV.fetch("PARITY_SCENARIO_START", "2026-01-08 00:00:00"))
+SCENARIO_START_TEXT = SCENARIO_START.strftime("%Y-%m-%d %H:%M:%S")
 TIME_TEXT = /\d{4}-\d\d-\d\d[ T]\d\d:\d\d:\d\d(?:\.\d+)?Z?/
 
 def plain(value)
@@ -26,7 +29,7 @@ def plain(value)
       { "sha256" => Digest::SHA256.hexdigest(value), "bytes" => value.bytesize }
     else
       # Times inside text (note_versions.metadata holds JSON), as parity/snapshot.py masks them.
-      value.gsub(TIME_TEXT) { |time| time >= "2026-01-08" ? time.tr("0-9", "n") : time }
+      value.gsub(TIME_TEXT) { |time| "#{time[0, 10]} #{time[11, 8]}" >= SCENARIO_START_TEXT ? time.tr("0-9", "n") : time }
     end
   when Float then { "float" => value.to_s }
   when BigDecimal then value.to_s

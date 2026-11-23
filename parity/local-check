@@ -1,0 +1,251 @@
+#!/usr/bin/env python3
+"""HTTP and mutation parity, and the rollback rehearsal, on the local
+snapshot tier (decision 11).
+
+Needs the Reference served on loopback only, without Thruster, and the Port:
+
+  RAILS_LOG_LEVEL=warn reference-tools/serve --direct >parity/.snapshot/reference.log 2>&1 &
+  parity/port start
+
+Both sides are restored from parity/.snapshot (parity/snapshot-local). The
+HTTP cases are generated from the copy at run time and never written down:
+every index page, filters, sorts and tags; a fixed sample of notes, their
+exports, Search and Retrieval queries drawn from note titles; trash and bulk
+export. Then the toolkit's mutation-diff runs parity/mutations.py's local
+scenario, which leaves each side in the state it wrote. The rollback
+rehearsal (decision 15) follows: reference-tools/load-all.rb reads the
+Rails-written state, then the Port-written state put under the Reference,
+and the readings must be equal; half the HTTP cases then run again with both
+sides serving the Port's state. Only counts, case kinds, paths and hashes are
+printed or kept (parity/.snapshot/results-*.json, parity/.rollback, both
+owner-only); real notes never leave the copy.
+
+Puma alone lacks two headers the Port adds as Thruster does at :3002:
+`X-Cache`, and `Vary: Accept-Encoding` when Rails sent no Vary. Those two are
+set aside here; everything else is compared byte for byte.
+
+Usage: parity/local-check   (both sides end on the seed)
+"""
+
+import hashlib
+import json
+import os
+import re
+import sqlite3
+import subprocess
+import sys
+import time
+import urllib.parse
+from collections import Counter
+from pathlib import Path
+
+PROJECT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(PROJECT / "tools/rails-to-rust/lib"))
+from rails_to_rust.common import Error  # noqa: E402
+from rails_to_rust.parity import request  # noqa: E402
+
+SNAPSHOT = PROJECT / "parity/.snapshot"
+REFERENCE, CANDIDATE = "http://127.0.0.1:7071", "http://127.0.0.1:7070"
+HEADERS = [
+    "content-type", "cache-control", "etag", "vary", "location", "strict-transport-security", "x-frame-options",
+    "x-xss-protection", "x-content-type-options", "x-permitted-cross-domain-policies", "referrer-policy",
+]
+
+
+def run(*argv, env=None):
+    subprocess.run(argv, cwd=PROJECT, check=True, env={**os.environ, **(env or {})})
+
+
+def loopback_only():
+    out = subprocess.run(["ss", "-ltnH", "sport = :7071"], capture_output=True, text=True, check=True).stdout
+    listeners = [line.split()[3] for line in out.splitlines() if line.strip()]
+    return bool(listeners) and all(address.startswith("127.0.0.1:") for address in listeners)
+
+
+def build_cases(token, stride=1):
+    db = sqlite3.connect(f"file:{SNAPSHOT / 'production.sqlite3'}?mode=ro", uri=True)
+    try:
+        notes = db.execute("SELECT count(*) FROM notes WHERE trashed = 0 AND archived = 0").fetchone()[0]
+        ids = [row[0] for row in db.execute("SELECT id FROM notes ORDER BY id")]
+        special = [row[0] for row in db.execute("SELECT id FROM notes WHERE pinned = 1 OR archived = 1 OR checklist = 1 ORDER BY id")]
+        tags = [row[0] for row in db.execute("SELECT name FROM tags ORDER BY id")]
+        titles = [row[0] for row in db.execute("SELECT title FROM notes WHERE title IS NOT NULL AND title != '' ORDER BY id")]
+    finally:
+        db.close()
+    headers = {"Host": "notes.test", "Authorization": f"Bearer {token}"}
+    cases = []
+
+    def case(kind, path, method="GET", limit=2 * 1024 * 1024):
+        cases.append({"id": f"{kind}-{sum(1 for c in cases if c['id'].startswith(kind + '-'))}", "kind": kind,
+                      "method": method, "path": path, "headers": headers, "compare_headers": HEADERS,
+                      "max_body_bytes": limit})
+
+    pages = notes // 20 + 2
+    for page in range(1, pages + 1):
+        case("index-page", f"/api/v1/notes?page={page}")
+    for query in ["filter=pinned", "filter=archived", "filter=trash", "sort=title", "sort=title&direction=asc",
+                  "sort=created_at", "sort=created_at&direction=asc"]:
+        for page in [1, 2, 7]:
+            case("index-variant", f"/api/v1/notes?{query}&page={page}")
+    for tag in tags:
+        case("index-tag", "/api/v1/notes?" + urllib.parse.urlencode({"tag": tag}))
+    sample = sorted(set(ids[::4]) | set(special))
+    for note in sample:
+        case("show", f"/api/v1/notes/{note}")
+    for note in ids[::25]:
+        case("export", f"/api/v1/notes/{note}/export")
+    words = Counter(w.lower() for t in titles for w in re.findall(r"\w{4,}", t))
+    for word, _ in words.most_common(40):
+        case("search", "/api/v1/notes/search?" + urllib.parse.urlencode({"q": word}))
+    for title in titles[::max(1, len(titles) // 40)][:40]:
+        case("passages", "/api/v1/passages?" + urllib.parse.urlencode({"q": " ".join(title.split()[:4])}))
+    for title in titles[5::max(1, len(titles) // 5)][:5]:
+        case("passages-limit", "/api/v1/passages?" + urllib.parse.urlencode({"q": title, "limit": 3}))
+    case("trash", "/api/v1/notes/trash")
+    case("bulk-export", "/api/v1/notes/bulk_export", method="POST", limit=256 * 1024 * 1024)
+    return cases[::stride]
+
+
+def same_headers(reference, candidate):
+    reference, candidate = dict(reference), dict(candidate)
+    # Thruster's addition, which the Port makes and Puma alone does not.
+    if reference.get("vary") is None and candidate.get("vary") == ["Accept-Encoding"]:
+        candidate["vary"] = None
+    return reference == candidate
+
+
+def http_parity(token, label="Local HTTP parity", stride=1, results="results-http.json"):
+    cases = build_cases(token, stride)
+    if len(cases) > 2500:
+        raise SystemExit(f"local-check: {len(cases)} cases would pass Rack::Attack's 3000 per 5 minutes")
+    tally, statuses, failed, hashes = Counter(), Counter(), [], {}
+    for case in cases:
+        tally[case["kind"]] += 1
+        try:
+            left, right = request(REFERENCE, case, 120), request(CANDIDATE, case, 120)
+        except Error as error:
+            failed.append((case["id"], f"transport: {error}"))
+            continue
+        problems = []
+        if left["status"] != right["status"]:
+            problems.append(f"status {left['status']} vs {right['status']}")
+        if not same_headers(left["headers"], right["headers"]):
+            differing = sorted(k for k in left["headers"] if left["headers"][k] != right["headers"].get(k))
+            problems.append(f"headers differ: {', '.join(differing)}")
+        if left["body"] != right["body"]:
+            problems.append("bodies differ")
+        hashes[case["id"]] = hashlib.sha256(left["body"]).hexdigest()
+        statuses[left["status"]] += 1
+        if problems:
+            failed.append((case["id"], "; ".join(problems)))
+    if statuses[429]:
+        failed.append(("rate-limit", f"{statuses[429]} cases throttled; the window was not fresh"))
+    summary = {"cases": len(cases), "passed": len(cases) - len(failed), "kinds": dict(tally),
+               "failed": [{"id": i, "problems": p} for i, p in failed], "body_sha256": hashes}
+    (SNAPSHOT / results).write_text(json.dumps(summary, indent=1) + "\n")
+    print(f"{label}: {summary['passed']} of {len(cases)} cases pass "
+          f"({', '.join(f'{k} {v}' for k, v in tally.items())}); statuses {dict(sorted(statuses.items()))}")
+    for case_id, problem in failed[:30]:
+        print(f"  {case_id}: {problem}")
+    return not failed
+
+
+def differences(path, a, b, out):
+    """Paths where two readings differ; never the values (real notes)."""
+    if len(out) >= 30:
+        return
+    if isinstance(a, dict) and isinstance(b, dict):
+        for key in sorted(set(a) | set(b)):
+            differences(f"{path}.{key}", a.get(key, "<missing>"), b.get(key, "<missing>"), out)
+    elif isinstance(a, list) and isinstance(b, list) and len(a) == len(b):
+        for i, (x, y) in enumerate(zip(a, b)):
+            differences(f"{path}[{i}]", x, y, out)
+    elif a != b:
+        out.append(path)
+
+
+def rollback(token):
+    """Reads both written states through Rails, then read-side Parity on the Port's."""
+    work = PROJECT / "parity/.rollback"
+    subprocess.run(["rm", "-rf", str(work)], check=True)
+    (work / "state").mkdir(parents=True)
+    work.chmod(0o700)
+    env = {"PARITY_SCENARIO_START": (SNAPSHOT / "TAKEN").read_text().strip()}
+    load = [str(PROJECT / "reference-tools/reference"), "bin/rails", "runner", str(PROJECT / "reference-tools/load-all.rb")]
+
+    def read(name):
+        with open(work / f"{name}.json", "w") as out:
+            subprocess.run(load, cwd=PROJECT, check=True, stdout=out, env={**os.environ, **env})
+        return json.loads((work / f"{name}.json").read_text())
+
+    rails = read("rails-written")
+    candidate = PROJECT / "parity/.seed/candidate"
+    run("sqlite3", f"file:{candidate / 'production.sqlite3'}?mode=ro", f".backup '{work / 'state/production.sqlite3'}'")
+    run("rsync", "-a", "--exclude", "*.sqlite3*", "--exclude", ".keep", f"{candidate}/", f"{work / 'state'}/")
+    for db in ["production_cache", "production_queue", "production_cable"]:
+        run("cp", str(PROJECT / f"parity/.seed/base/{db}.sqlite3"), str(work / f"state/{db}.sqlite3"))
+    run("parity/reset", "reference", env={"PARITY_TIER": "rollback"})
+    port = read("port-written")
+    problems = [f"Port-written: {p}" for p in port["problems"]] + [f"Rails-written: {p}" for p in rails["problems"]]
+    paths = []
+    differences("", rails["models"], port["models"], paths)
+    problems += [f"differs at {p}" for p in paths]
+    counts = ", ".join(f"{name} {model['count']}" for name, model in port["models"].items())
+    print(f"Local rollback load: {'passes' if not problems else 'fails'} ({counts})")
+    for problem in problems[:30]:
+        print(f"  {problem}")
+    read_side = http_parity(token, "Local rollback read-side Parity", stride=2, results="results-rollback-http.json")
+    return not problems and read_side
+
+
+def main():
+    if not loopback_only():
+        raise SystemExit("local-check: serve the Reference with reference-tools/serve --direct (loopback only)")
+    token = None
+    db = sqlite3.connect(f"file:{SNAPSHOT / 'production.sqlite3'}?mode=ro", uri=True)
+    try:
+        token = db.execute("SELECT api_token FROM users ORDER BY id LIMIT 1").fetchone()[0]
+    finally:
+        db.close()
+    if not token or not token.startswith("local-tier-token-"):
+        raise SystemExit("local-check: the copy still has a live token; retake it with parity/snapshot-local")
+    # Rack::Attack counts per IP and token in fixed 5-minute windows (epoch /
+    # 300), and this run makes about 2,400 requests: start in a fresh window.
+    wait = 300 - time.time() % 300
+    if wait < 295:
+        print(f"local-check: waiting {wait:.0f} s for a fresh Rack::Attack window")
+        time.sleep(wait + 1)
+    local = {"PARITY_TIER": "local"}
+    ok = True
+    try:
+        run("parity/reset", "reference", env=local)
+        run("parity/reset", "candidate", env=local)
+        ok = http_parity(token) and ok
+        out = SNAPSHOT / "results-mutation.json"
+        out.unlink(missing_ok=True)
+        subprocess.run([str(PROJECT / "bin/rails-to-rust"), "mutation-diff", "--output", "parity/.snapshot/results-mutation.json",
+                        "--force"], cwd=PROJECT, env={**os.environ, **local}, stdout=subprocess.DEVNULL)
+        if out.is_file():
+            result = json.loads(out.read_text())
+            steps = {}
+            for side in ["reference", "candidate"]:
+                log = SNAPSHOT / f"mutations-{side}.json"
+                steps[side] = [entry["status"] for entry in json.loads(log.read_text())] if log.is_file() else []
+            histogram = dict(sorted(Counter(map(str, steps["candidate"])).items()))
+            print(f"Local mutation parity: {'passes' if result['passed'] else 'fails'} {result.get('problems', [])}; "
+                  f"{len(steps['candidate'])} steps, statuses {histogram}, "
+                  f"same on both sides: {steps['reference'] == steps['candidate']}, changed: {result.get('changed')}")
+            ok = ok and result["passed"]
+        else:
+            print("Local mutation parity: did not run")
+            ok = False
+        if ok:
+            ok = rollback(token)
+    finally:
+        run("parity/reset", "reference")
+        run("parity/reset", "candidate")
+    sys.exit(0 if ok else 1)
+
+
+if __name__ == "__main__":
+    main()

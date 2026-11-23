@@ -8,6 +8,11 @@
 # --summary). Fixture cache and queue databases come from the synthetic seed,
 # since the Port uses neither and the Reference only needs their schemas.
 #
+# The copy's API credentials are replaced: every user gets the fixture token
+# local-tier-token-<id> (valid until 2099) and no refresh token, so the live
+# token never sits in the copy or in a request. TAKEN records the moment, so
+# masks can tell times written later by a scenario from the notes' own.
+#
 # Usage: parity/snapshot-local [PRODUCTION_STORAGE_DIR]
 #        (default: /home/ubuntu/notes/web/storage)
 set -euo pipefail
@@ -30,6 +35,9 @@ mkdir -p "${snapshot}"
 rsync -a --delete --exclude '*.sqlite3*' --exclude .keep "${source_dir}/" "${snapshot}/"
 chmod 700 "${snapshot}"
 sqlite3 "file:${source_dir}/production.sqlite3?mode=ro" ".backup '${snapshot}/production.sqlite3'"
+date -u '+%Y-%m-%d %H:%M:%S' >"${snapshot}/TAKEN"
+sqlite3 "${snapshot}/production.sqlite3" \
+  "UPDATE users SET api_token = 'local-tier-token-' || id, refresh_token = NULL, token_expires_at = '2099-01-01 00:00:00';"
 for db in production_cache production_queue production_cable; do
   cp "${base}/${db}.sqlite3" "${snapshot}/${db}.sqlite3"
 done
