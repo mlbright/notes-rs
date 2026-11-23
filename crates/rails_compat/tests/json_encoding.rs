@@ -24,6 +24,7 @@ fn json_encoding_matches_the_reference() {
 fn run_case(input: &Value) -> Value {
     match input["kind"].as_str().unwrap() {
         "string" => json!(json::to_string(input["value"].as_str().unwrap())),
+        "render_string" => json!(String::from_utf8(json::render_vec(input["value"].as_str().unwrap())).unwrap()),
         "read_time" => match time::parse_db(input["value"].as_str().unwrap()) {
             Some(t) => json!({ "value": json::to_string(&t.to_json_string()) }),
             None => json!({ "error": "unparsed" }),

@@ -1,4 +1,4213 @@
 {
-  "version": 1,
-  "cases": []
+ "version": 1,
+ "cases": [
+  {
+   "id": "notes-no-token",
+   "method": "GET",
+   "path": "/api/v1/notes",
+   "expected_status": 401,
+   "headers": {
+    "Host": "notes.test"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-unknown-token",
+   "method": "GET",
+   "path": "/api/v1/notes",
+   "expected_status": 401,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer nope"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-expired-token",
+   "method": "GET",
+   "path": "/api/v1/notes",
+   "expected_status": 401,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-cy-expired-000000000000000000000000000000000000000000000000003"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-token-without-scheme",
+   "method": "GET",
+   "path": "/api/v1/notes",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-token-lowercase-scheme",
+   "method": "GET",
+   "path": "/api/v1/notes",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-token-extra-spaces",
+   "method": "GET",
+   "path": "/api/v1/notes",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer   fixture-token-ada-0000000000000000000000000000000000000000000000000000000001  "
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-index",
+   "method": "GET",
+   "path": "/api/v1/notes",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-index-page-2",
+   "method": "GET",
+   "path": "/api/v1/notes?page=2",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-index-page-3",
+   "method": "GET",
+   "path": "/api/v1/notes?page=3",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-index-page-4",
+   "method": "GET",
+   "path": "/api/v1/notes?page=4",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-index-page-0",
+   "method": "GET",
+   "path": "/api/v1/notes?page=0",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-index-page--1",
+   "method": "GET",
+   "path": "/api/v1/notes?page=-1",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-index-page-abc",
+   "method": "GET",
+   "path": "/api/v1/notes?page=abc",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-index-page-2abc",
+   "method": "GET",
+   "path": "/api/v1/notes?page=2abc",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-index-page-1_0",
+   "method": "GET",
+   "path": "/api/v1/notes?page=1_0",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-index-page[]-2",
+   "method": "GET",
+   "path": "/api/v1/notes?page[]=2",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-index-filter-pinned",
+   "method": "GET",
+   "path": "/api/v1/notes?filter=pinned",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-index-filter-archived",
+   "method": "GET",
+   "path": "/api/v1/notes?filter=archived",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-index-filter-trash",
+   "method": "GET",
+   "path": "/api/v1/notes?filter=trash",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-index-filter-nope",
+   "method": "GET",
+   "path": "/api/v1/notes?filter=nope",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-index-tag-work",
+   "method": "GET",
+   "path": "/api/v1/notes?tag=work",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-index-tag-Work",
+   "method": "GET",
+   "path": "/api/v1/notes?tag=Work",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-index-tag-%C3%A9criture",
+   "method": "GET",
+   "path": "/api/v1/notes?tag=%C3%A9criture",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-index-tag-missing",
+   "method": "GET",
+   "path": "/api/v1/notes?tag=missing",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-index-tag[]-home-tag[]-work",
+   "method": "GET",
+   "path": "/api/v1/notes?tag[]=home&tag[]=work",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-index-sort-title",
+   "method": "GET",
+   "path": "/api/v1/notes?sort=title",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-index-sort-title-direction-asc",
+   "method": "GET",
+   "path": "/api/v1/notes?sort=title&direction=asc",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-index-sort-created_at",
+   "method": "GET",
+   "path": "/api/v1/notes?sort=created_at",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-index-sort-created_at-direction-asc",
+   "method": "GET",
+   "path": "/api/v1/notes?sort=created_at&direction=asc",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-index-sort-nope",
+   "method": "GET",
+   "path": "/api/v1/notes?sort=nope",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-index-filter-archived-tag-home",
+   "method": "GET",
+   "path": "/api/v1/notes?filter=archived&tag=home",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-index-limit-5",
+   "method": "GET",
+   "path": "/api/v1/notes?limit=5",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-index-q-%zz",
+   "method": "GET",
+   "path": "/api/v1/notes?q=%zz",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-index-a-1;b-2",
+   "method": "GET",
+   "path": "/api/v1/notes?a=1;b=2",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-index-page-2;x-1",
+   "method": "GET",
+   "path": "/api/v1/notes?page=2;x=1",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-index-bo",
+   "method": "GET",
+   "path": "/api/v1/notes",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-bo-00000000000000000000000000000000000000000000000000000000002"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-index-format-json",
+   "method": "GET",
+   "path": "/api/v1/notes.json",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-index-format-xml",
+   "method": "GET",
+   "path": "/api/v1/notes.xml",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-index-trailing-slash",
+   "method": "GET",
+   "path": "/api/v1/notes/",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-index-double-slash",
+   "method": "GET",
+   "path": "/api/v1//notes",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-index-accept-json",
+   "method": "GET",
+   "path": "/api/v1/notes",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001",
+    "Accept": "application/json"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-index-head",
+   "method": "HEAD",
+   "path": "/api/v1/notes",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-index-bad-utf8-query",
+   "method": "GET",
+   "path": "/api/v1/notes?q=%FF",
+   "expected_status": 400,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-index-bad-utf8-query-json",
+   "method": "GET",
+   "path": "/api/v1/notes?q=%FF",
+   "expected_status": 400,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001",
+    "Accept": "application/json"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-show-1",
+   "method": "GET",
+   "path": "/api/v1/notes/1",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-show-3",
+   "method": "GET",
+   "path": "/api/v1/notes/3",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-show-4",
+   "method": "GET",
+   "path": "/api/v1/notes/4",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-show-5",
+   "method": "GET",
+   "path": "/api/v1/notes/5",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-show-6",
+   "method": "GET",
+   "path": "/api/v1/notes/6",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-show-7",
+   "method": "GET",
+   "path": "/api/v1/notes/7",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-show-8",
+   "method": "GET",
+   "path": "/api/v1/notes/8",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-show-9",
+   "method": "GET",
+   "path": "/api/v1/notes/9",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-show-10",
+   "method": "GET",
+   "path": "/api/v1/notes/10",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-show-11",
+   "method": "GET",
+   "path": "/api/v1/notes/11",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-show-12",
+   "method": "GET",
+   "path": "/api/v1/notes/12",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-show-13",
+   "method": "GET",
+   "path": "/api/v1/notes/13",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-show-14",
+   "method": "GET",
+   "path": "/api/v1/notes/14",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-show-15",
+   "method": "GET",
+   "path": "/api/v1/notes/15",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-show-16",
+   "method": "GET",
+   "path": "/api/v1/notes/16",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-show-17",
+   "method": "GET",
+   "path": "/api/v1/notes/17",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-show-18",
+   "method": "GET",
+   "path": "/api/v1/notes/18",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-show-41",
+   "method": "GET",
+   "path": "/api/v1/notes/41",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-show-43",
+   "method": "GET",
+   "path": "/api/v1/notes/43",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-show-44",
+   "method": "GET",
+   "path": "/api/v1/notes/44",
+   "expected_status": 404,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-show-45",
+   "method": "GET",
+   "path": "/api/v1/notes/45",
+   "expected_status": 404,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-show-46",
+   "method": "GET",
+   "path": "/api/v1/notes/46",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-show-47",
+   "method": "GET",
+   "path": "/api/v1/notes/47",
+   "expected_status": 404,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-show-3abc",
+   "method": "GET",
+   "path": "/api/v1/notes/3abc",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-show-03",
+   "method": "GET",
+   "path": "/api/v1/notes/03",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-show-abc",
+   "method": "GET",
+   "path": "/api/v1/notes/abc",
+   "expected_status": 404,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-show-0",
+   "method": "GET",
+   "path": "/api/v1/notes/0",
+   "expected_status": 404,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-show--1",
+   "method": "GET",
+   "path": "/api/v1/notes/-1",
+   "expected_status": 404,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-show-999",
+   "method": "GET",
+   "path": "/api/v1/notes/999",
+   "expected_status": 404,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-show-99999999999999999999",
+   "method": "GET",
+   "path": "/api/v1/notes/99999999999999999999",
+   "expected_status": 404,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-show-%33",
+   "method": "GET",
+   "path": "/api/v1/notes/%33",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-show-shared-by-ada",
+   "method": "GET",
+   "path": "/api/v1/notes/16",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-bo-00000000000000000000000000000000000000000000000000000000002"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-show-own-shared",
+   "method": "GET",
+   "path": "/api/v1/notes/46",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-bo-00000000000000000000000000000000000000000000000000000000002"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-show-bo-cannot-see-ada",
+   "method": "GET",
+   "path": "/api/v1/notes/3",
+   "expected_status": 404,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-bo-00000000000000000000000000000000000000000000000000000000002"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-show-json-ext",
+   "method": "GET",
+   "path": "/api/v1/notes/3.json",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-show-format-param",
+   "method": "GET",
+   "path": "/api/v1/notes/3?format=json",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-show-if-none-match",
+   "method": "GET",
+   "path": "/api/v1/notes/3",
+   "expected_status": 304,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001",
+    "If-None-Match": "W/\"c41266b42cf0c69ac9c3f967b7247dc9\""
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-show-if-none-match-stale",
+   "method": "GET",
+   "path": "/api/v1/notes/3",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001",
+    "If-None-Match": "W/\"0000\""
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-export-1",
+   "method": "GET",
+   "path": "/api/v1/notes/1/export",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-export-3",
+   "method": "GET",
+   "path": "/api/v1/notes/3/export",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-export-4",
+   "method": "GET",
+   "path": "/api/v1/notes/4/export",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-export-7",
+   "method": "GET",
+   "path": "/api/v1/notes/7/export",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-export-8",
+   "method": "GET",
+   "path": "/api/v1/notes/8/export",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-export-9",
+   "method": "GET",
+   "path": "/api/v1/notes/9/export",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-export-10",
+   "method": "GET",
+   "path": "/api/v1/notes/10/export",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-export-11",
+   "method": "GET",
+   "path": "/api/v1/notes/11/export",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-export-missing",
+   "method": "GET",
+   "path": "/api/v1/notes/999/export",
+   "expected_status": 404,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-new-action-missing",
+   "method": "GET",
+   "path": "/api/v1/notes/new",
+   "expected_status": 404,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-new-action-missing-json",
+   "method": "GET",
+   "path": "/api/v1/notes/new.json",
+   "expected_status": 404,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-edit-action-missing",
+   "method": "GET",
+   "path": "/api/v1/notes/3/edit",
+   "expected_status": 404,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-search-sourdough",
+   "method": "GET",
+   "path": "/api/v1/notes/search?q=sourdough",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-search-sourdough+bake",
+   "method": "GET",
+   "path": "/api/v1/notes/search?q=sourdough+bake",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-search-Kubernetes",
+   "method": "GET",
+   "path": "/api/v1/notes/search?q=Kubernetes",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-search-%22quoted%22",
+   "method": "GET",
+   "path": "/api/v1/notes/search?q=%22quoted%22",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-search-caf%C3%A9",
+   "method": "GET",
+   "path": "/api/v1/notes/search?q=caf%C3%A9",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-search-%E6%97%A5%E6%9C%AC%E8%AA%9E",
+   "method": "GET",
+   "path": "/api/v1/notes/search?q=%E6%97%A5%E6%9C%AC%E8%AA%9E",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-search-nothing-matches",
+   "method": "GET",
+   "path": "/api/v1/notes/search?q=nothing-matches",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-search-OR",
+   "method": "GET",
+   "path": "/api/v1/notes/search?q=OR",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-search-a*",
+   "method": "GET",
+   "path": "/api/v1/notes/search?q=a*",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-search-%20",
+   "method": "GET",
+   "path": "/api/v1/notes/search?q=%20",
+   "expected_status": 400,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-search-blank",
+   "method": "GET",
+   "path": "/api/v1/notes/search?q=",
+   "expected_status": 400,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-search-the",
+   "method": "GET",
+   "path": "/api/v1/notes/search?q=the",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-search-pod-name",
+   "method": "GET",
+   "path": "/api/v1/notes/search?q=pod-name",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-search-missing-q",
+   "method": "GET",
+   "path": "/api/v1/notes/search",
+   "expected_status": 400,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-search-array-q",
+   "method": "GET",
+   "path": "/api/v1/notes/search?q[]=sourdough",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-search-page-2",
+   "method": "GET",
+   "path": "/api/v1/notes/search?q=day&page=2",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-trash",
+   "method": "GET",
+   "path": "/api/v1/notes/trash",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-trash-bo",
+   "method": "GET",
+   "path": "/api/v1/notes/trash",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-bo-00000000000000000000000000000000000000000000000000000000002"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-bulk-export-all",
+   "method": "POST",
+   "path": "/api/v1/notes/bulk_export",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "notes-bulk-export-json-ids",
+   "method": "POST",
+   "path": "/api/v1/notes/bulk_export",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001",
+    "Content-Type": "application/json"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ],
+   "body": "{\"note_ids\":[3,1,\"2\",4]}"
+  },
+  {
+   "id": "notes-bulk-export-form-ids",
+   "method": "POST",
+   "path": "/api/v1/notes/bulk_export",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001",
+    "Content-Type": "application/x-www-form-urlencoded"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ],
+   "body": "note_ids[]=8&note_ids[]=9"
+  },
+  {
+   "id": "notes-bulk-export-single-id",
+   "method": "POST",
+   "path": "/api/v1/notes/bulk_export",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001",
+    "Content-Type": "application/json"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ],
+   "body": "{\"note_ids\":\"3\"}"
+  },
+  {
+   "id": "notes-bulk-export-bad-json",
+   "method": "POST",
+   "path": "/api/v1/notes/bulk_export",
+   "expected_status": 400,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001",
+    "Content-Type": "application/json"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ],
+   "body": "{bad"
+  },
+  {
+   "id": "notes-bulk-export-bad-json-no-token",
+   "method": "POST",
+   "path": "/api/v1/notes/bulk_export",
+   "expected_status": 401,
+   "headers": {
+    "Host": "notes.test",
+    "Content-Type": "application/json"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ],
+   "body": "{bad"
+  },
+  {
+   "id": "notes-bulk-export-get-is-show",
+   "method": "GET",
+   "path": "/api/v1/notes/bulk_export",
+   "expected_status": 404,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "passages-sourdough+starter",
+   "method": "GET",
+   "path": "/api/v1/passages?q=sourdough+starter",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "passages-how+do+I+roll+back+a+deployment",
+   "method": "GET",
+   "path": "/api/v1/passages?q=how+do+I+roll+back+a+deployment",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "passages-tomato+watering-limit-3",
+   "method": "GET",
+   "path": "/api/v1/passages?q=tomato+watering&limit=3",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "passages-Kyoto",
+   "method": "GET",
+   "path": "/api/v1/passages?q=Kyoto",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "passages-Kyoto-archived-exclude",
+   "method": "GET",
+   "path": "/api/v1/passages?q=Kyoto&archived=exclude",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "passages-Kyoto-archived-only",
+   "method": "GET",
+   "path": "/api/v1/passages?q=Kyoto&archived=only",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "passages-borrow+checker",
+   "method": "GET",
+   "path": "/api/v1/passages?q=borrow+checker",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "passages-bake+sale",
+   "method": "GET",
+   "path": "/api/v1/passages?q=bake+sale",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "passages-Q%26A+%3Cdraft%3E",
+   "method": "GET",
+   "path": "/api/v1/passages?q=Q%26A+%3Cdraft%3E",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "passages-%E6%97%A5%E6%9C%AC%E8%AA%9E",
+   "method": "GET",
+   "path": "/api/v1/passages?q=%E6%97%A5%E6%9C%AC%E8%AA%9E",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "passages-the",
+   "method": "GET",
+   "path": "/api/v1/passages?q=the",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "passages-packing-tag-home",
+   "method": "GET",
+   "path": "/api/v1/passages?q=packing&tag=home",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "passages-meeting-tag-Work",
+   "method": "GET",
+   "path": "/api/v1/passages?q=meeting&tag=Work",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "passages-day-limit-50",
+   "method": "GET",
+   "path": "/api/v1/passages?q=day&limit=50",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "passages-day-limit-0",
+   "method": "GET",
+   "path": "/api/v1/passages?q=day&limit=0",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "passages-day-limit-999",
+   "method": "GET",
+   "path": "/api/v1/passages?q=day&limit=999",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "passages-day-limit-0d9",
+   "method": "GET",
+   "path": "/api/v1/passages?q=day&limit=0d9",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "passages-day-limit-1_0",
+   "method": "GET",
+   "path": "/api/v1/passages?q=day&limit=1_0",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "passages-day-limit-1.5",
+   "method": "GET",
+   "path": "/api/v1/passages?q=day&limit=1.5",
+   "expected_status": 400,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "passages-day-limit-abc",
+   "method": "GET",
+   "path": "/api/v1/passages?q=day&limit=abc",
+   "expected_status": 400,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "passages-trip-updated_after-2026-01-06",
+   "method": "GET",
+   "path": "/api/v1/passages?q=trip&updated_after=2026-01-06",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "passages-trip-updated_before-2026-01-06T00:00:00Z",
+   "method": "GET",
+   "path": "/api/v1/passages?q=trip&updated_before=2026-01-06T00:00:00Z",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "passages-trip-updated_after-2026-02-30",
+   "method": "GET",
+   "path": "/api/v1/passages?q=trip&updated_after=2026-02-30",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "passages-trip-updated_after-bad",
+   "method": "GET",
+   "path": "/api/v1/passages?q=trip&updated_after=bad",
+   "expected_status": 400,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "passages-trip-updated_after-2026-01-05-updated_before-bad",
+   "method": "GET",
+   "path": "/api/v1/passages?q=trip&updated_after=2026-01-05&updated_before=bad",
+   "expected_status": 400,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "passages-trip-archived-nope",
+   "method": "GET",
+   "path": "/api/v1/passages?q=trip&archived=nope",
+   "expected_status": 400,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "passages-trip-archived-nope-limit-abc",
+   "method": "GET",
+   "path": "/api/v1/passages?q=trip&archived=nope&limit=abc",
+   "expected_status": 400,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "passages-whiteboard+photos",
+   "method": "GET",
+   "path": "/api/v1/passages?q=whiteboard+photos",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "passages-emoji",
+   "method": "GET",
+   "path": "/api/v1/passages?q=emoji",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "passages-C%2B%2B",
+   "method": "GET",
+   "path": "/api/v1/passages?q=C%2B%2B",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "passages-zzzz",
+   "method": "GET",
+   "path": "/api/v1/passages?q=zzzz",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "passages-x-q-override",
+   "method": "GET",
+   "path": "/api/v1/passages?q=x&q=override",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "passages-missing-q",
+   "method": "GET",
+   "path": "/api/v1/passages",
+   "expected_status": 400,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "passages-blank-q",
+   "method": "GET",
+   "path": "/api/v1/passages?q=+",
+   "expected_status": 400,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "passages-bo",
+   "method": "GET",
+   "path": "/api/v1/passages?q=sourdough",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-bo-00000000000000000000000000000000000000000000000000000000002"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "passages-no-token",
+   "method": "GET",
+   "path": "/api/v1/passages?q=sourdough",
+   "expected_status": 401,
+   "headers": {
+    "Host": "notes.test"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "passages-json-ext",
+   "method": "GET",
+   "path": "/api/v1/passages.json?q=sourdough",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "passages-id-route-missing",
+   "method": "GET",
+   "path": "/api/v1/passages/1",
+   "expected_status": 404,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "route-missing",
+   "method": "GET",
+   "path": "/api/v1/nope",
+   "expected_status": 404,
+   "headers": {
+    "Host": "notes.test"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "route-missing-accept-json",
+   "method": "GET",
+   "path": "/api/v1/nope",
+   "expected_status": 404,
+   "headers": {
+    "Host": "notes.test",
+    "Accept": "application/json"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "route-missing-accept-xml",
+   "method": "GET",
+   "path": "/api/v1/nope",
+   "expected_status": 404,
+   "headers": {
+    "Host": "notes.test",
+    "Accept": "application/xml"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "route-missing-accept-browser",
+   "method": "GET",
+   "path": "/api/v1/nope",
+   "expected_status": 404,
+   "headers": {
+    "Host": "notes.test",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "route-missing-json-ext",
+   "method": "GET",
+   "path": "/api/v1/nope.json",
+   "expected_status": 404,
+   "headers": {
+    "Host": "notes.test"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "route-wrong-verb",
+   "method": "DELETE",
+   "path": "/api/v1/passages",
+   "expected_status": 404,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "route-case-sensitive",
+   "method": "GET",
+   "path": "/API/v1/notes",
+   "expected_status": 404,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "blocked-host",
+   "method": "GET",
+   "path": "/api/v1/notes",
+   "expected_status": 403,
+   "headers": {
+    "Host": "evil.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "health",
+   "method": "GET",
+   "path": "/up",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "health-any-host",
+   "method": "GET",
+   "path": "/up",
+   "expected_status": 200,
+   "headers": {
+    "Host": "evil.test"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  },
+  {
+   "id": "request-id-echo",
+   "method": "GET",
+   "path": "/api/v1/notes/3",
+   "expected_status": 200,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001",
+    "X-Request-Id": "abc"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ]
+  }
+ ]
 }

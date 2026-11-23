@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Starts or stops the Port as the parity candidate: target/debug/notes on
+# 127.0.0.1:7070, serving parity/.seed/candidate with the Reference's model
+# files and the vendored ONNX Runtime. Logs go to parity/.seed/logs/port.log.
+#
+# Usage: parity/port start|stop|restart
+set -euo pipefail
+shopt -s extglob
+
+project="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+stop() {
+  local pid
+  pid="$(ss -ltnpH 'sport = :7070' | grep -oE 'pid=[0-9]+' | head -n 1 | cut -d= -f2 || true)"
+  [[ -n "${pid}" ]] || return 0
+  # A rebuild replaces the binary, which /proc then shows as "(deleted)".
+  if [[ "$(readlink "/proc/${pid}/exe")" != "${project}/target/debug/notes"?(" (deleted)") ]]; then
+    echo "error: process ${pid} on :7070 is not this port's build; not stopping it" >&2
+    return 1
+  fi
+  kill -TERM "${pid}"
+  for _ in $(seq 1 40); do
+    ss -ltnH 'sport = :7070' | grep -q . || return 0
+    sleep 0.25
+  done
+  echo "error: the Port did not stop" >&2
+  return 1
+}
+
+start() {
+  cargo build -q -p notes --manifest-path "${project}/Cargo.toml"
+  mkdir -p "${project}/parity/.seed/logs"
+  cd "${project}"
+  NOTES_STORAGE="${project}/parity/.seed/candidate" \
+    NOTES_MODELS="${project}/reference/web/vendor/models" \
+    ORT_DYLIB_PATH="${project}/vendor/onnxruntime/libonnxruntime.so" \
+    APP_HOST=notes.test PORT=7070 \
+    nohup "${project}/target/debug/notes" >"${project}/parity/.seed/logs/port.log" 2>&1 &
+  for _ in $(seq 1 40); do
+    curl -fs -o /dev/null http://127.0.0.1:7070/up && return 0
+    sleep 0.25
+  done
+  echo "error: the Port did not start; see parity/.seed/logs/port.log" >&2
+  return 1
+}
+
+case "${1:-}" in
+  start) start ;;
+  stop) stop ;;
+  restart) stop && start ;;
+  *)
+    echo "usage: parity/port start|stop|restart" >&2
+    exit 2
+    ;;
+esac

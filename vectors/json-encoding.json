@@ -199,6 +199,195 @@
     },
     {
       "input": {
+        "kind": "render_string",
+        "value": ""
+      },
+      "expected": "\"\""
+    },
+    {
+      "input": {
+        "kind": "render_string",
+        "value": "plain"
+      },
+      "expected": "\"plain\""
+    },
+    {
+      "input": {
+        "kind": "render_string",
+        "value": "<script>alert(\"x\")</script>"
+      },
+      "expected": "\"<script>alert(\\\"x\\\")</script>\""
+    },
+    {
+      "input": {
+        "kind": "render_string",
+        "value": "a & b"
+      },
+      "expected": "\"a & b\""
+    },
+    {
+      "input": {
+        "kind": "render_string",
+        "value": "it's"
+      },
+      "expected": "\"it's\""
+    },
+    {
+      "input": {
+        "kind": "render_string",
+        "value": "back\\slash"
+      },
+      "expected": "\"back\\\\slash\""
+    },
+    {
+      "input": {
+        "kind": "render_string",
+        "value": "/path/"
+      },
+      "expected": "\"/path/\""
+    },
+    {
+      "input": {
+        "kind": "render_string",
+        "value": "tab\there"
+      },
+      "expected": "\"tab\\there\""
+    },
+    {
+      "input": {
+        "kind": "render_string",
+        "value": "line\nbreak"
+      },
+      "expected": "\"line\\nbreak\""
+    },
+    {
+      "input": {
+        "kind": "render_string",
+        "value": "cr\rret"
+      },
+      "expected": "\"cr\\rret\""
+    },
+    {
+      "input": {
+        "kind": "render_string",
+        "value": "\u0000\u0001\u001f"
+      },
+      "expected": "\"\\u0000\\u0001\\u001f\""
+    },
+    {
+      "input": {
+        "kind": "render_string",
+        "value": "  "
+      },
+      "expected": "\"  \""
+    },
+    {
+      "input": {
+        "kind": "render_string",
+        "value": "é"
+      },
+      "expected": "\"é\""
+    },
+    {
+      "input": {
+        "kind": "render_string",
+        "value": "日本語"
+      },
+      "expected": "\"日本語\""
+    },
+    {
+      "input": {
+        "kind": "render_string",
+        "value": "👩‍💻"
+      },
+      "expected": "\"👩‍💻\""
+    },
+    {
+      "input": {
+        "kind": "render_string",
+        "value": "😀"
+      },
+      "expected": "\"😀\""
+    },
+    {
+      "input": {
+        "kind": "render_string",
+        "value": " "
+      },
+      "expected": "\" \""
+    },
+    {
+      "input": {
+        "kind": "render_string",
+        "value": "﻿"
+      },
+      "expected": "\"﻿\""
+    },
+    {
+      "input": {
+        "kind": "render_string",
+        "value": "​"
+      },
+      "expected": "\"​\""
+    },
+    {
+      "input": {
+        "kind": "render_string",
+        "value": "é"
+      },
+      "expected": "\"é\""
+    },
+    {
+      "input": {
+        "kind": "render_string",
+        "value": "\"quoted\""
+      },
+      "expected": "\"\\\"quoted\\\"\""
+    },
+    {
+      "input": {
+        "kind": "render_string",
+        "value": "{}[]"
+      },
+      "expected": "\"{}[]\""
+    },
+    {
+      "input": {
+        "kind": "render_string",
+        "value": ""
+      },
+      "expected": "\"\""
+    },
+    {
+      "input": {
+        "kind": "render_string",
+        "value": "\b\f"
+      },
+      "expected": "\"\\b\\f\""
+    },
+    {
+      "input": {
+        "kind": "render_string",
+        "value": "\u001b[0m"
+      },
+      "expected": "\"\\u001b[0m\""
+    },
+    {
+      "input": {
+        "kind": "render_string",
+        "value": "</script>"
+      },
+      "expected": "\"</script>\""
+    },
+    {
+      "input": {
+        "kind": "render_string",
+        "value": "􏿿"
+      },
+      "expected": "\"􏿿\""
+    },
+    {
+      "input": {
         "kind": "read_time",
         "value": "2026-01-05 13:00:00.123456"
       },

@@ -1,0 +1,354 @@
+//! The request pipeline, mirroring what clients of the Reference see at
+//! :3002 (Thruster in front of the Rails middleware stack), outermost first:
+//!
+//! Thruster: query cleaning, `x-cache`, `vary: accept-encoding`
+//!   HostAuthorization (403, before SSL so no HSTS)
+//!   SSL: HSTS (assume_ssl, so every request is https)
+//!   Runtime (`x-runtime`), MethodOverride, RequestId (`x-request-id`)
+//!   ShowExceptions: public error pages, or JSON/XML by Accept
+//!   Head, ConditionalGet, ETag
+//!   Rack::Attack (in-memory counters: decision 6)
+//!   routes, then the controller
+//!
+//! Header names are written in lower case; HTTP treats them case-insensitively
+//! (Thruster canonicalizes them).
+
+use std::time::Instant;
+
+use sha2::{Digest, Sha256};
+
+use crate::params::{self, BadRequest, Params};
+use crate::state::State;
+
+/// A request as the pipeline sees it.
+pub struct Request {
+    pub method: String,
+    /// The path, without the query string.
+    pub path: String,
+    pub query: String,
+    /// Header names in lower case.
+    pub headers: Vec<(String, String)>,
+    pub body: Vec<u8>,
+    pub remote_ip: String,
+}
+
+impl Request {
+    pub fn header(&self, name: &str) -> Option<&str> {
+        self.headers.iter().find(|(k, _)| k == name).map(|(_, v)| v.as_str())
+    }
+}
+
+#[derive(Debug)]
+pub struct Response {
+    pub status: u16,
+    pub headers: Vec<(String, String)>,
+    pub body: Vec<u8>,
+}
+
+impl Response {
+    pub fn new(status: u16, content_type: &str, body: Vec<u8>) -> Response {
+        Response { status, headers: vec![("content-type".into(), content_type.into())], body }
+    }
+
+    pub fn header(&self, name: &str) -> Option<&str> {
+        self.headers.iter().find(|(k, _)| k == name).map(|(_, v)| v.as_str())
+    }
+
+    pub fn set(&mut self, name: &str, value: impl Into<String>) {
+        let value = value.into();
+        match self.headers.iter_mut().find(|(k, _)| k == name) {
+            Some((_, existing)) => *existing = value,
+            None => self.headers.push((name.to_string(), value)),
+        }
+    }
+
+    pub fn remove(&mut self, name: &str) {
+        self.headers.retain(|(k, _)| k != name);
+    }
+}
+
+/// ActionDispatch's default headers for controller responses
+/// (`load_defaults 8.1`).
+pub const DEFAULT_HEADERS: &[(&str, &str)] = &[
+    ("x-frame-options", "SAMEORIGIN"),
+    ("x-xss-protection", "0"),
+    ("x-content-type-options", "nosniff"),
+    ("x-permitted-cross-domain-policies", "none"),
+    ("referrer-policy", "strict-origin-when-cross-origin"),
+];
+
+const HSTS: &str = "max-age=63072000; includeSubDomains";
+
+/// `BROWSER_LIKE_ACCEPTS = /,\s*\*\/\*|\*\/\*\s*,/`: an Accept header listing
+/// `*/*` among other types, which Rails takes to mean a browser wanting HTML.
+pub fn browser_like(accept: &str) -> bool {
+    let b = accept.as_bytes();
+    let space = |c: u8| c.is_ascii_whitespace() || c == 0x0b;
+    (0..b.len()).any(|i| {
+        let after_comma = b[i] == b',' && {
+            let mut j = i + 1;
+            while j < b.len() && space(b[j]) {
+                j += 1;
+            }
+            b[j..].starts_with(b"*/*")
+        };
+        let before_comma = b[i..].starts_with(b"*/*") && {
+            let mut j = i + 3;
+            while j < b.len() && space(b[j]) {
+                j += 1;
+            }
+            b.get(j) == Some(&b',')
+        };
+        after_comma || before_comma
+    })
+}
+
+/// What the controller layer needs from a request: the recognized route,
+/// parameters and headers.
+pub struct Context<'a> {
+    pub request: &'a Request,
+    pub route: routes::Recognized,
+    /// Query and path parameters (read before the action runs).
+    pub query: Params,
+    /// The request's host as Rails sees it (X-Forwarded-Host, else Host),
+    /// without the port.
+    pub host: String,
+    pub host_with_port: String,
+    body: std::cell::OnceCell<Result<Params, BadRequest>>,
+}
+
+impl Context<'_> {
+    /// `params`: body parameters, overridden by query parameters, overridden
+    /// by path parameters. Parsed when first read, like Rails, so a body that
+    /// does not parse fails only actions that read parameters.
+    pub fn params(&self) -> Result<Params, BadRequest> {
+        let body = self.body.get_or_init(|| params::parse_body(self.request.header("content-type"), &self.request.body)).as_ref().map_err(
+            |e| match e {
+                BadRequest::Invalid => BadRequest::Invalid,
+                BadRequest::Parse => BadRequest::Parse,
+            },
+        )?;
+        let mut all = body.clone();
+        all.merge(self.query.clone());
+        Ok(all)
+    }
+
+    /// `request.should_apply_vary_header?`: no `format` parameter, and an
+    /// Accept header Rails negotiates on (present and not browser-like, or
+    /// any Accept or Content-Type on an XHR).
+    pub fn varies_on_accept(&self) -> bool {
+        let format_given = !self.query.blank("format") || self.params().is_ok_and(|p| !p.blank("format"));
+        if format_given {
+            return false;
+        }
+        let accept = self.request.header("accept").filter(|a| !rails_compat::ruby::is_blank(a));
+        let xhr = self.request.header("x-requested-with").is_some_and(|v| v.to_ascii_lowercase().contains("xmlhttprequest"));
+        (xhr && (accept.is_some() || self.request.header("content-type").is_some())) || accept.is_some_and(|a| !browser_like(a))
+    }
+
+    /// `note_url(id)`: the request's protocol (always https: assume_ssl) and
+    /// host with port.
+    pub fn url(&self, path: &str) -> String {
+        format!("https://{}{path}", self.host_with_port)
+    }
+}
+
+/// Handles one request through the whole pipeline.
+pub fn handle(state: &State, mut request: Request) -> Response {
+    let started = Instant::now();
+
+    // Thruster.
+    request.query = params::clean_query(&request.query);
+    let method = request.method.clone();
+    let mut response = rails(state, &mut request, started);
+    response.set("x-cache", if matches!(method.as_str(), "GET" | "HEAD") { "miss" } else { "bypass" });
+    if response.header("vary").is_none() {
+        response.set("vary", "Accept-Encoding");
+    }
+    response
+}
+
+fn rails(state: &State, request: &mut Request, started: Instant) -> Response {
+    let (host, host_with_port) = request_host(request);
+
+    // HostAuthorization: the configured host only, except for /up.
+    if let Some(allowed) = &state.config.app_host
+        && request.path != "/up"
+        && !host.eq_ignore_ascii_case(allowed)
+    {
+        return Response::new(403, "text/html; charset=UTF-8", vec![]);
+    }
+
+    let mut response = inside_ssl(state, request, started, host, host_with_port);
+    response.set("strict-transport-security", HSTS);
+    response
+}
+
+fn inside_ssl(state: &State, request: &mut Request, started: Instant, host: String, host_with_port: String) -> Response {
+    method_override(request);
+    let request_id = request_id(request);
+    let mut response = show_exceptions(state, request, host, host_with_port);
+    response.set("x-request-id", request_id);
+    response.set("x-runtime", format!("{:.6}", started.elapsed().as_secs_f64()));
+    if request.method == "HEAD" {
+        response.body.clear();
+    }
+    response.set("content-length", response.body.len().to_string());
+    response
+}
+
+/// `request.host` and `host_with_port`: the last X-Forwarded-Host if given,
+/// else Host. The port stays in host_with_port unless it is https's 443.
+fn request_host(request: &Request) -> (String, String) {
+    let raw = request
+        .header("x-forwarded-host")
+        .and_then(|h| h.split(',').map(str::trim).next_back().filter(|h| !h.is_empty()))
+        .or(request.header("host"))
+        .unwrap_or("");
+    let (host, port) = if raw.starts_with('[') {
+        match raw.find(']') {
+            Some(end) => (&raw[..=end], raw[end + 1..].strip_prefix(':')),
+            None => (raw, None),
+        }
+    } else {
+        match raw.rsplit_once(':') {
+            Some((h, p)) if !p.is_empty() && p.bytes().all(|b| b.is_ascii_digit()) => (h, Some(p)),
+            _ => (raw, None),
+        }
+    };
+    let with_port = match port {
+        None | Some("443") => host.to_string(),
+        Some(p) => format!("{host}:{p}"),
+    };
+    (host.to_string(), with_port)
+}
+
+/// Rack::MethodOverride: a POST form may ask for another method in `_method`.
+fn method_override(request: &mut Request) {
+    if request.method != "POST" {
+        return;
+    }
+    let form = request.header("content-type").is_none_or(|t| {
+        let media = t.split(';').next().unwrap_or("").trim().to_ascii_lowercase();
+        media == "application/x-www-form-urlencoded" || media == "multipart/form-data"
+    });
+    if !form {
+        return;
+    }
+    let overridden = params::parse_body(request.header("content-type"), &request.body)
+        .ok()
+        .and_then(|p| p.str("_method").map(str::to_ascii_uppercase))
+        .or_else(|| request.header("x-http-method-override").map(str::to_ascii_uppercase));
+    if let Some(method) = overridden
+        && matches!(method.as_str(), "GET" | "HEAD" | "PUT" | "POST" | "DELETE" | "OPTIONS" | "PATCH" | "LINK" | "UNLINK")
+    {
+        request.method = method;
+    }
+}
+
+/// ActionDispatch::RequestId: the client's X-Request-Id with characters
+/// outside `[\w\-@]` removed (at most 255), else a new UUID.
+fn request_id(request: &Request) -> String {
+    let given: String = request
+        .header("x-request-id")
+        .unwrap_or("")
+        .chars()
+        .filter(|c| c.is_alphanumeric() || *c == '_' || *c == '-' || *c == '@')
+        .take(255)
+        .collect();
+    if given.is_empty() { uuid_v4() } else { given }
+}
+
+fn uuid_v4() -> String {
+    let mut bytes = [0_u8; 16];
+    getrandom(&mut bytes);
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    let hex: String = bytes.iter().map(|b| format!("{b:02x}")).collect();
+    format!("{}-{}-{}-{}-{}", &hex[0..8], &hex[8..12], &hex[12..16], &hex[16..20], &hex[20..32])
+}
+
+/// Fills `buf` from the OS random source.
+fn getrandom(buf: &mut [u8]) {
+    use std::io::Read;
+    if let Ok(mut f) = std::fs::File::open("/dev/urandom") {
+        let _ = f.read_exact(buf);
+    }
+}
+
+/// An error Rails turns into a public error page (ShowExceptions).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Failure {
+    BadRequest,
+    NotFound,
+    NotImplemented,
+    Internal,
+}
+
+fn show_exceptions(state: &State, request: &mut Request, host: String, host_with_port: String) -> Response {
+    let Some(route) = routes::recognize(&request.method, &request.path) else {
+        return crate::pages::error(Failure::NotFound, None, request.header("accept"), &request.path);
+    };
+    let mut query = match params::parse_query(&request.query) {
+        Ok(query) => query,
+        Err(_) => return crate::pages::error(Failure::BadRequest, None, request.header("accept"), &request.path),
+    };
+    let path_params = Params(route.params.iter().map(|(k, v)| (k.clone(), params::Param::Str(v.clone()))).collect());
+    query.merge(path_params);
+    let request: &Request = request;
+    let context = Context { request, route, query, host, host_with_port, body: std::cell::OnceCell::new() };
+    match conditional_get(request, etag(attack(state, &context))) {
+        Ok(response) => response,
+        Err(failure) => crate::pages::error(failure, context.route.param("format"), request.header("accept"), &request.path),
+    }
+}
+
+/// Rack::Attack's throttles, then the controller.
+fn attack(state: &State, context: &Context<'_>) -> Result<Response, Failure> {
+    if let Some(response) = state.limiter.check(context.request) {
+        return Ok(response);
+    }
+    crate::controllers::dispatch(state, context)
+}
+
+/// Rack::ETag: a weak ETag (SHA-256, 32 hex digits) and private caching for
+/// 200/201 responses with a body; `no-cache` for others without a
+/// Cache-Control.
+fn etag(response: Result<Response, Failure>) -> Result<Response, Failure> {
+    let mut response = response?;
+    let mut digest = None;
+    if matches!(response.status, 200 | 201)
+        && response.header("etag").is_none()
+        && response.header("last-modified").is_none()
+        && !response.body.is_empty()
+    {
+        let hash = Sha256::digest(&response.body);
+        let hex: String = hash.iter().map(|b| format!("{b:02x}")).collect();
+        digest = Some(format!("W/\"{}\"", &hex[..32]));
+    }
+    if let Some(tag) = &digest {
+        response.set("etag", tag.clone());
+    }
+    if response.header("cache-control").is_none() {
+        response.set("cache-control", if digest.is_some() { "max-age=0, private, must-revalidate" } else { "no-cache" });
+    }
+    Ok(response)
+}
+
+/// Rack::ConditionalGet: a GET/HEAD whose If-None-Match matches the ETag
+/// gets 304 without a body or content headers.
+fn conditional_get(request: &Request, response: Result<Response, Failure>) -> Result<Response, Failure> {
+    let mut response = response?;
+    if !matches!(request.method.as_str(), "GET" | "HEAD") || response.status != 200 {
+        return Ok(response);
+    }
+    let (Some(tag), Some(wanted)) = (response.header("etag"), request.header("if-none-match")) else { return Ok(response) };
+    let fresh = wanted == "*" || wanted.split(',').map(str::trim).any(|t| t == tag);
+    if fresh {
+        response.status = 304;
+        response.body.clear();
+        response.remove("content-type");
+        response.remove("content-length");
+    }
+    Ok(response)
+}

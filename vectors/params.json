@@ -1,0 +1,1028 @@
+{
+  "version": 1,
+  "kind": "params",
+  "reference_sha": "d087cb09c8750597dadc32fb77a2bae174fcfc58",
+  "runtime": {
+    "ruby_version": "4.0.7",
+    "ruby_patchlevel": 0,
+    "rails_version": "8.1.3.1"
+  },
+  "data": [
+    {
+      "input": {
+        "kind": "query",
+        "query": ""
+      },
+      "expected": {
+        "value": {
+          "hash": []
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "query",
+        "query": "a=1"
+      },
+      "expected": {
+        "value": {
+          "hash": [
+            [
+              "a",
+              {
+                "str": "1"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "query",
+        "query": "a=1&a=2"
+      },
+      "expected": {
+        "value": {
+          "hash": [
+            [
+              "a",
+              {
+                "str": "2"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "query",
+        "query": "a"
+      },
+      "expected": {
+        "value": {
+          "hash": [
+            [
+              "a",
+              {
+                "nil": true
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "query",
+        "query": "a="
+      },
+      "expected": {
+        "value": {
+          "hash": [
+            [
+              "a",
+              {
+                "str": ""
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "query",
+        "query": "=1"
+      },
+      "expected": {
+        "value": {
+          "hash": []
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "query",
+        "query": "&&a=1&&"
+      },
+      "expected": {
+        "value": {
+          "hash": [
+            [
+              "a",
+              {
+                "str": "1"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "query",
+        "query": "a=1;b=2"
+      },
+      "expected": {
+        "value": {
+          "hash": [
+            [
+              "a",
+              {
+                "str": "1;b=2"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "query",
+        "query": "a=%zz"
+      },
+      "expected": {
+        "error": "ActionController::BadRequest"
+      }
+    },
+    {
+      "input": {
+        "kind": "query",
+        "query": "a=%2"
+      },
+      "expected": {
+        "error": "ActionController::BadRequest"
+      }
+    },
+    {
+      "input": {
+        "kind": "query",
+        "query": "a=%E2%82%AC"
+      },
+      "expected": {
+        "value": {
+          "hash": [
+            [
+              "a",
+              {
+                "str": "€"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "query",
+        "query": "a=%FF"
+      },
+      "expected": {
+        "error": "ActionController::BadRequest"
+      }
+    },
+    {
+      "input": {
+        "kind": "query",
+        "query": "a+b=c+d"
+      },
+      "expected": {
+        "value": {
+          "hash": [
+            [
+              "a b",
+              {
+                "str": "c d"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "query",
+        "query": "a[]=1&a[]=2"
+      },
+      "expected": {
+        "value": {
+          "hash": [
+            [
+              "a",
+              {
+                "arr": [
+                  {
+                    "str": "1"
+                  },
+                  {
+                    "str": "2"
+                  }
+                ]
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "query",
+        "query": "a[]=1&a=2"
+      },
+      "expected": {
+        "value": {
+          "hash": [
+            [
+              "a",
+              {
+                "str": "2"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "query",
+        "query": "a=2&a[]=1"
+      },
+      "expected": {
+        "error": "ActionController::BadRequest"
+      }
+    },
+    {
+      "input": {
+        "kind": "query",
+        "query": "a[x]=1&a[y]=2"
+      },
+      "expected": {
+        "value": {
+          "hash": [
+            [
+              "a",
+              {
+                "hash": [
+                  [
+                    "x",
+                    {
+                      "str": "1"
+                    }
+                  ],
+                  [
+                    "y",
+                    {
+                      "str": "2"
+                    }
+                  ]
+                ]
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "query",
+        "query": "a[x][y]=1"
+      },
+      "expected": {
+        "value": {
+          "hash": [
+            [
+              "a",
+              {
+                "hash": [
+                  [
+                    "x",
+                    {
+                      "hash": [
+                        [
+                          "y",
+                          {
+                            "str": "1"
+                          }
+                        ]
+                      ]
+                    }
+                  ]
+                ]
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "query",
+        "query": "a[][x]=1&a[][x]=2"
+      },
+      "expected": {
+        "value": {
+          "hash": [
+            [
+              "a",
+              {
+                "arr": [
+                  {
+                    "hash": [
+                      [
+                        "x",
+                        {
+                          "str": "1"
+                        }
+                      ]
+                    ]
+                  },
+                  {
+                    "hash": [
+                      [
+                        "x",
+                        {
+                          "str": "2"
+                        }
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "query",
+        "query": "a[x]=1&a=2"
+      },
+      "expected": {
+        "value": {
+          "hash": [
+            [
+              "a",
+              {
+                "str": "2"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "query",
+        "query": "a[]"
+      },
+      "expected": {
+        "value": {
+          "hash": [
+            [
+              "a",
+              {
+                "arr": []
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "query",
+        "query": "a[=1"
+      },
+      "expected": {
+        "value": {
+          "hash": [
+            [
+              "a[",
+              {
+                "str": "1"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "query",
+        "query": "a]=1"
+      },
+      "expected": {
+        "value": {
+          "hash": [
+            [
+              "a]",
+              {
+                "str": "1"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "query",
+        "query": "a[]x=1"
+      },
+      "expected": {
+        "value": {
+          "hash": [
+            [
+              "a",
+              {
+                "arr": [
+                  {
+                    "hash": [
+                      [
+                        "x",
+                        {
+                          "str": "1"
+                        }
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "query",
+        "query": "note_ids[]=3&note_ids[]=1"
+      },
+      "expected": {
+        "value": {
+          "hash": [
+            [
+              "note_ids",
+              {
+                "arr": [
+                  {
+                    "str": "3"
+                  },
+                  {
+                    "str": "1"
+                  }
+                ]
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "query",
+        "query": "q=caf%C3%A9"
+      },
+      "expected": {
+        "value": {
+          "hash": [
+            [
+              "q",
+              {
+                "str": "café"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "query",
+        "query": "q=%00"
+      },
+      "expected": {
+        "value": {
+          "hash": [
+            [
+              "q",
+              {
+                "str": "\u0000"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "query",
+        "query": "page=2&page=3"
+      },
+      "expected": {
+        "value": {
+          "hash": [
+            [
+              "page",
+              {
+                "str": "3"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "query",
+        "query": "a.b=1"
+      },
+      "expected": {
+        "value": {
+          "hash": [
+            [
+              "a.b",
+              {
+                "str": "1"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "query",
+        "query": "a%5B%5D=1"
+      },
+      "expected": {
+        "value": {
+          "hash": [
+            [
+              "a",
+              {
+                "arr": [
+                  {
+                    "str": "1"
+                  }
+                ]
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "body",
+        "content_type": "application/json",
+        "body": "{\"a\":1}"
+      },
+      "expected": {
+        "value": {
+          "hash": [
+            [
+              "a",
+              {
+                "int": "1"
+              }
+            ],
+            [
+              "q",
+              {
+                "str": "query"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "body",
+        "content_type": "application/json",
+        "body": "{\"a\":1.5,\"b\":true,\"c\":null,\"d\":[1,\"x\"],\"e\":{\"f\":\"g\"}}"
+      },
+      "expected": {
+        "value": {
+          "hash": [
+            [
+              "a",
+              {
+                "float": "1.5"
+              }
+            ],
+            [
+              "b",
+              {
+                "bool": true
+              }
+            ],
+            [
+              "c",
+              {
+                "nil": true
+              }
+            ],
+            [
+              "d",
+              {
+                "arr": [
+                  {
+                    "int": "1"
+                  },
+                  {
+                    "str": "x"
+                  }
+                ]
+              }
+            ],
+            [
+              "e",
+              {
+                "hash": [
+                  [
+                    "f",
+                    {
+                      "str": "g"
+                    }
+                  ]
+                ]
+              }
+            ],
+            [
+              "q",
+              {
+                "str": "query"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "body",
+        "content_type": "application/json",
+        "body": "[1,2]"
+      },
+      "expected": {
+        "value": {
+          "hash": [
+            [
+              "_json",
+              {
+                "arr": [
+                  {
+                    "int": "1"
+                  },
+                  {
+                    "int": "2"
+                  }
+                ]
+              }
+            ],
+            [
+              "q",
+              {
+                "str": "query"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "body",
+        "content_type": "application/json",
+        "body": "\"text\""
+      },
+      "expected": {
+        "value": {
+          "hash": [
+            [
+              "_json",
+              {
+                "str": "text"
+              }
+            ],
+            [
+              "q",
+              {
+                "str": "query"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "body",
+        "content_type": "application/json",
+        "body": ""
+      },
+      "expected": {
+        "value": {
+          "hash": [
+            [
+              "q",
+              {
+                "str": "query"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "body",
+        "content_type": "application/json",
+        "body": "  "
+      },
+      "expected": {
+        "error": "ActionDispatch::Http::Parameters::ParseError"
+      }
+    },
+    {
+      "input": {
+        "kind": "body",
+        "content_type": "application/json",
+        "body": "{bad"
+      },
+      "expected": {
+        "error": "ActionDispatch::Http::Parameters::ParseError"
+      }
+    },
+    {
+      "input": {
+        "kind": "body",
+        "content_type": "application/json",
+        "body": "{\"a\":1e400}"
+      },
+      "expected": {
+        "value": {
+          "hash": [
+            [
+              "a",
+              {
+                "float": "Infinity"
+              }
+            ],
+            [
+              "q",
+              {
+                "str": "query"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "body",
+        "content_type": "application/json",
+        "body": "{\"a\":12345678901234567890}"
+      },
+      "expected": {
+        "value": {
+          "hash": [
+            [
+              "a",
+              {
+                "int": "12345678901234567890"
+              }
+            ],
+            [
+              "q",
+              {
+                "str": "query"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "body",
+        "content_type": "application/json",
+        "body": "{\"a\":\"\\u0000\"}"
+      },
+      "expected": {
+        "value": {
+          "hash": [
+            [
+              "a",
+              {
+                "str": "\u0000"
+              }
+            ],
+            [
+              "q",
+              {
+                "str": "query"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "body",
+        "content_type": "application/json",
+        "body": "{\"a\":1,\"a\":2}"
+      },
+      "expected": {
+        "value": {
+          "hash": [
+            [
+              "a",
+              {
+                "int": "2"
+              }
+            ],
+            [
+              "q",
+              {
+                "str": "query"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "body",
+        "content_type": "application/json; charset=utf-8",
+        "body": "{\"a\":1}"
+      },
+      "expected": {
+        "value": {
+          "hash": [
+            [
+              "a",
+              {
+                "int": "1"
+              }
+            ],
+            [
+              "q",
+              {
+                "str": "query"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "body",
+        "content_type": "text/plain",
+        "body": "{\"a\":1}"
+      },
+      "expected": {
+        "value": {
+          "hash": [
+            [
+              "q",
+              {
+                "str": "query"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "body",
+        "content_type": "application/x-www-form-urlencoded",
+        "body": "a=1&b[]=2"
+      },
+      "expected": {
+        "value": {
+          "hash": [
+            [
+              "a",
+              {
+                "str": "1"
+              }
+            ],
+            [
+              "b",
+              {
+                "arr": [
+                  {
+                    "str": "2"
+                  }
+                ]
+              }
+            ],
+            [
+              "q",
+              {
+                "str": "query"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "body",
+        "content_type": "application/x-www-form-urlencoded",
+        "body": "a=%zz"
+      },
+      "expected": {
+        "error": "ActionController::BadRequest"
+      }
+    },
+    {
+      "input": {
+        "kind": "body",
+        "content_type": null,
+        "body": "a=1"
+      },
+      "expected": {
+        "value": {
+          "hash": [
+            [
+              "a",
+              {
+                "str": "1"
+              }
+            ],
+            [
+              "q",
+              {
+                "str": "query"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "body",
+        "content_type": "application/vnd.api+json",
+        "body": "{\"a\":1}"
+      },
+      "expected": {
+        "value": {
+          "hash": [
+            [
+              "q",
+              {
+                "str": "query"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "body",
+        "content_type": "application/json",
+        "body": "{\"note_ids\":[3,\"1\"]}"
+      },
+      "expected": {
+        "value": {
+          "hash": [
+            [
+              "note_ids",
+              {
+                "arr": [
+                  {
+                    "int": "3"
+                  },
+                  {
+                    "str": "1"
+                  }
+                ]
+              }
+            ],
+            [
+              "q",
+              {
+                "str": "query"
+              }
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

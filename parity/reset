@@ -34,4 +34,12 @@ esac
   exit 1
 }
 mkdir -p "${target}"
-rsync -a --delete --exclude .keep "${source_dir}/" "${target}/"
+if [[ -f "${target}/production.sqlite3" ]]; then
+  # The side may be serving: restore the primary database through SQLite's
+  # backup API, which is safe under open connections, and sync the blob
+  # files around the databases. The cache and queue databases stay.
+  sqlite3 "${target}/production.sqlite3" ".restore '${source_dir}/production.sqlite3'"
+  rsync -a --delete --exclude '*.sqlite3*' --exclude .keep "${source_dir}/" "${target}/"
+else
+  rsync -a --delete --exclude .keep "${source_dir}/" "${target}/"
+fi

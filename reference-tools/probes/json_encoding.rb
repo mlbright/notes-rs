@@ -1,6 +1,7 @@
 # ActiveSupport's JSON encoding and Active Record's time columns:
 #
-# - string: value.to_json, as API responses and serialized columns write it
+# - string: value.to_json, as serialized columns write it
+# - render_string: value.to_json(escape: false), as `render json:` writes it
 # - read_time: a datetime(6) column's stored text, read back through the
 #   attribute type and encoded as JSON
 # - write_time: a time with given microseconds, as Active Record binds it
@@ -25,6 +26,10 @@ usecs = [ 0, 1, 500, 999, 1_000, 123_456, 500_000, 999_999 ]
 
 created_at = Note.type_for_attribute("created_at")
 cases = strings.map { |s| { "input" => { "kind" => "string", "value" => s }, "expected" => s.to_json } }
+# `render json:` in Rails 8.1 passes escape: false (escape_json_responses is off).
+strings.each do |s|
+  cases << { "input" => { "kind" => "render_string", "value" => s }, "expected" => s.to_json(escape: false) }
+end
 stored_times.each do |text|
   cases << { "input" => { "kind" => "read_time", "value" => text },
              "expected" => Probe.outcome { created_at.deserialize(text).to_json } }
