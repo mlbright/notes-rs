@@ -8,11 +8,21 @@
 set -euo pipefail
 
 project="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-pid="$(ss -ltnpH 'sport = :7071' | grep -oE 'pid=[0-9]+' | head -n 1 | cut -d= -f2 || true)"
-if [[ -z "${pid}" ]]; then
+# Every process holding the socket: Thruster, or Puma and the Solid Queue
+# processes it forks (they inherit the socket). Stop the root one, whose
+# parent does not hold it; the supervisor would just restart a child.
+mapfile -t pids < <(ss -ltnpH 'sport = :7071' | grep -oE 'pid=[0-9]+' | cut -d= -f2 | sort -u)
+if [[ ${#pids[@]} -eq 0 ]]; then
   echo "no fixture server on :7071"
   exit 0
 fi
+pid=""
+for candidate in "${pids[@]}"; do
+  parent="$(awk '{print $4}' "/proc/${candidate}/stat")"
+  if [[ " ${pids[*]} " != *" ${parent} "* ]]; then
+    pid="${candidate}"
+  fi
+done
 if [[ "$(readlink "/proc/${pid}/cwd")" != "${project}/reference/web" ]]; then
   echo "error: process ${pid} on :7071 is not this port's Reference; not stopping it" >&2
   exit 1

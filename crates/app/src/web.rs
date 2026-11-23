@@ -288,6 +288,14 @@ pub enum Failure {
 }
 
 fn show_exceptions(state: &State, request: &mut Request, host: String, host_with_port: String) -> Response {
+    // Rack::Attack sits below ETag and ConditionalGet and above the router,
+    // and reads only the path, the IP and Authorization: every /api/
+    // request counts, and a throttled one is answered 429 whatever its
+    // route or query.
+    if let Some(throttled) = state.limiter.check(request) {
+        return conditional_get(request, etag(Ok(throttled)))
+            .unwrap_or_else(|failure| crate::pages::error(failure, None, request.header("accept"), &request.path));
+    }
     let Some(route) = routes::recognize(&request.method, &request.path) else {
         return crate::pages::error(Failure::NotFound, None, request.header("accept"), &request.path);
     };
@@ -299,18 +307,10 @@ fn show_exceptions(state: &State, request: &mut Request, host: String, host_with
     query.merge(path_params);
     let request: &Request = request;
     let context = Context { request, route, query, host, host_with_port, body: std::cell::OnceCell::new() };
-    match conditional_get(request, etag(attack(state, &context))) {
+    match conditional_get(request, etag(crate::controllers::dispatch(state, &context))) {
         Ok(response) => response,
         Err(failure) => crate::pages::error(failure, context.route.param("format"), request.header("accept"), &request.path),
     }
-}
-
-/// Rack::Attack's throttles, then the controller.
-fn attack(state: &State, context: &Context<'_>) -> Result<Response, Failure> {
-    if let Some(response) = state.limiter.check(context.request) {
-        return Ok(response);
-    }
-    crate::controllers::dispatch(state, context)
 }
 
 /// Rack::ETag: a weak ETag (SHA-256, 32 hex digits) and private caching for
