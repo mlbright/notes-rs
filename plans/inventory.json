@@ -1,0 +1,754 @@
+{
+  "version": 1,
+  "kind": "source-inventory",
+  "reference_sha": "d087cb09c8750597dadc32fb77a2bae174fcfc58",
+  "tracked_changes": false,
+  "ruby_version": null,
+  "rails_version": "8.1.3.1",
+  "database_adapters": [
+    "sqlite3"
+  ],
+  "database_encodings": [],
+  "counts": {
+    "assets": 4,
+    "controllers": 21,
+    "frontend": 7,
+    "helpers": 2,
+    "jobs": 4,
+    "lib": 2,
+    "models": 12,
+    "views": 23
+  },
+  "view_formats": {
+    ".erb": 22,
+    ".js": 1
+  },
+  "files": [
+    {
+      "path": "app/controllers/admin_controller.rb",
+      "category": "controllers",
+      "bytes": 867,
+      "lines": 35,
+      "sha256": "98497d0d7d1f083cfafda74eb6eed7378794ddbc9241608072820c7b4ea882f4"
+    },
+    {
+      "path": "app/controllers/api/base_controller.rb",
+      "category": "controllers",
+      "bytes": 975,
+      "lines": 41,
+      "sha256": "a014693ccecc903e9d65cc9a797aa015c68dbc55c3d6828e9d87f00d3bfca325"
+    },
+    {
+      "path": "app/controllers/api/v1/attachments_controller.rb",
+      "category": "controllers",
+      "bytes": 1882,
+      "lines": 65,
+      "sha256": "99e3535fbac2aa04254ebcb7432e71c0c67894c7902107dc73c1630532ff1422"
+    },
+    {
+      "path": "app/controllers/api/v1/auth_controller.rb",
+      "category": "controllers",
+      "bytes": 855,
+      "lines": 29,
+      "sha256": "09cfdb6286488f09d4eb7c60388a6ec442381fbca066f23b9187ae94b79c2ad4"
+    },
+    {
+      "path": "app/controllers/api/v1/note_versions_controller.rb",
+      "category": "controllers",
+      "bytes": 1133,
+      "lines": 39,
+      "sha256": "5bbdd55cb01da176104ca6bd2b05d01f9a058dc8bb7f3d75c3ad634a2fc9eb1b"
+    },
+    {
+      "path": "app/controllers/api/v1/notes_controller.rb",
+      "category": "controllers",
+      "bytes": 5689,
+      "lines": 200,
+      "sha256": "9701a47c3fcdb401d57cb3966e52214cd50fd2affa61cb81ca81ede0ba32819d"
+    },
+    {
+      "path": "app/controllers/api/v1/passages_controller.rb",
+      "category": "controllers",
+      "bytes": 2263,
+      "lines": 74,
+      "sha256": "9045659e1c01aa57a182f6cc103e81e463541d43bc8f67aa920f5c5f6fe2e805"
+    },
+    {
+      "path": "app/controllers/api/v1/shares_controller.rb",
+      "category": "controllers",
+      "bytes": 1538,
+      "lines": 52,
+      "sha256": "fc20cc0c87a1b7b256911af33dfdafcc3ecb75b932f83b0fab002b36e46cad2c"
+    },
+    {
+      "path": "app/controllers/api/v1/tags_controller.rb",
+      "category": "controllers",
+      "bytes": 1066,
+      "lines": 50,
+      "sha256": "10989e66b3278b06c0c93acdb417239bca3b51a9065380c9b0d0fad347a24975"
+    },
+    {
+      "path": "app/controllers/api_docs_controller.rb",
+      "category": "controllers",
+      "bytes": 115,
+      "lines": 6,
+      "sha256": "13c56c7a5ce7429ce86972c3eaa095e36ddb24e20bbc49b639c9e8d156636f15"
+    },
+    {
+      "path": "app/controllers/application_controller.rb",
+      "category": "controllers",
+      "bytes": 718,
+      "lines": 23,
+      "sha256": "4adc252177d00d47683e58c2afe12f44725b0f791a47b89a08b7c30229951dcf"
+    },
+    {
+      "path": "app/controllers/attachments_controller.rb",
+      "category": "controllers",
+      "bytes": 1105,
+      "lines": 40,
+      "sha256": "21a91a44996a7d0dc1eecd60496102ec7c76328f638258372f99d65da739b800"
+    },
+    {
+      "path": "app/controllers/concerns/.keep",
+      "category": "controllers",
+      "bytes": 0,
+      "lines": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "app/controllers/concerns/authentication.rb",
+      "category": "controllers",
+      "bytes": 1178,
+      "lines": 47,
+      "sha256": "c719291275f8973306aec351bd098541d8b13c66a48d9587d9cd28b05547ca41"
+    },
+    {
+      "path": "app/controllers/note_versions_controller.rb",
+      "category": "controllers",
+      "bytes": 596,
+      "lines": 27,
+      "sha256": "4c0addb8c13bb7edfcf56f1a50353af4bc919b7791db8efcff15410f15024030"
+    },
+    {
+      "path": "app/controllers/notes_controller.rb",
+      "category": "controllers",
+      "bytes": 5007,
+      "lines": 191,
+      "sha256": "555c46e7143d2021af962922b04b6ae99d95b17a171cc54813b39887cad1efcc"
+    },
+    {
+      "path": "app/controllers/passwords_controller.rb",
+      "category": "controllers",
+      "bytes": 703,
+      "lines": 27,
+      "sha256": "8328193be19743e735fe067aeb190525a38d48e72e73d73b7eaef7cbffc24867"
+    },
+    {
+      "path": "app/controllers/session_timeouts_controller.rb",
+      "category": "controllers",
+      "bytes": 877,
+      "lines": 29,
+      "sha256": "5a44ed4b23f93b18e956a10fb3a9e1eff1b81fbcaa3ab09f8687e43f1b93bc51"
+    },
+    {
+      "path": "app/controllers/sessions_controller.rb",
+      "category": "controllers",
+      "bytes": 744,
+      "lines": 30,
+      "sha256": "19b9e1a2731b70a17407dff301fddcbb68ad6cf232044e031fa2cb4a1a401985"
+    },
+    {
+      "path": "app/controllers/shares_controller.rb",
+      "category": "controllers",
+      "bytes": 1001,
+      "lines": 41,
+      "sha256": "0a6064eef7491e3b489132043188ffb1de4dc8d09ff0a9ca2b6806309cb1377c"
+    },
+    {
+      "path": "app/controllers/tags_controller.rb",
+      "category": "controllers",
+      "bytes": 1246,
+      "lines": 53,
+      "sha256": "413ec1c4704c7f20d7f09bd49fda63fcb53bb2eb98d3c1876c099f346eb11645"
+    },
+    {
+      "path": "app/models/application_record.rb",
+      "category": "models",
+      "bytes": 74,
+      "lines": 3,
+      "sha256": "12bf7d0eaefce4d50e0719991e19b48a36a7865aeb7ac745980584806155fdc1"
+    },
+    {
+      "path": "app/models/concerns/.keep",
+      "category": "models",
+      "bytes": 0,
+      "lines": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "app/models/note.rb",
+      "category": "models",
+      "bytes": 5551,
+      "lines": 180,
+      "sha256": "9836f7f1cc58ea1d4c888a56bd6773ee1015c93412c651cf5c5bb3bd2ffa7869"
+    },
+    {
+      "path": "app/models/note_tag.rb",
+      "category": "models",
+      "bytes": 75,
+      "lines": 4,
+      "sha256": "66c441c272b7ea4e6fd5d2f3fb8f6433f1ed7710e22db3faa032cd9c528ff6a7"
+    },
+    {
+      "path": "app/models/note_version.rb",
+      "category": "models",
+      "bytes": 325,
+      "lines": 14,
+      "sha256": "aeaffbbfb1d219331c93c2cbfd4ec44730c8a31df725107ece6b0ab68d1faa8a"
+    },
+    {
+      "path": "app/models/passage/cutter.rb",
+      "category": "models",
+      "bytes": 3817,
+      "lines": 126,
+      "sha256": "2582357876c4c7e303d4f6add5baabf1d086d6740b7807106d1b974a6e80f4d7"
+    },
+    {
+      "path": "app/models/passage.rb",
+      "category": "models",
+      "bytes": 1495,
+      "lines": 43,
+      "sha256": "ace0d25ae89f1202dbfe2910ee9df262ac790aa882dc6680806276817d55ed04"
+    },
+    {
+      "path": "app/models/retrieval/embedder.rb",
+      "category": "models",
+      "bytes": 3051,
+      "lines": 87,
+      "sha256": "4755681fcc9ef76bca0a8b8e16bf477c0e96953adefe69c40102a168a96a4811"
+    },
+    {
+      "path": "app/models/retrieval.rb",
+      "category": "models",
+      "bytes": 5201,
+      "lines": 140,
+      "sha256": "7612033c63864eab1bc59a16457470b9ec466e121edb6618c159641bd266c5e8"
+    },
+    {
+      "path": "app/models/share.rb",
+      "category": "models",
+      "bytes": 391,
+      "lines": 15,
+      "sha256": "85147cfc4506f3e999409e74a42b1e07d1fda0d94ed3d522e5efb0277e941e9e"
+    },
+    {
+      "path": "app/models/tag.rb",
+      "category": "models",
+      "bytes": 436,
+      "lines": 19,
+      "sha256": "bc73da07c975e0f5666882226a59da8cd188bea7dac6b0668b158d7e3701970f"
+    },
+    {
+      "path": "app/models/user.rb",
+      "category": "models",
+      "bytes": 1730,
+      "lines": 61,
+      "sha256": "09d4565a5dceb21f49e3f13b71c9058ad15642561dc91dea16a1bdd328ec8c76"
+    },
+    {
+      "path": "app/views/admin/dashboard.html.erb",
+      "category": "views",
+      "bytes": 5618,
+      "lines": 87,
+      "sha256": "7ab5e47b75bcfe86ab4a79c92042b03753284a3efe4cd26a054f39b439d59c2b"
+    },
+    {
+      "path": "app/views/api_docs/index.html.erb",
+      "category": "views",
+      "bytes": 14869,
+      "lines": 271,
+      "sha256": "3aadc51662ab8bd28218b4d8fcc3e0002cf7168b81e7cd083d3aa6739bc7c4e2"
+    },
+    {
+      "path": "app/views/layouts/application.html.erb",
+      "category": "views",
+      "bytes": 10063,
+      "lines": 130,
+      "sha256": "4ae57e32a795b1127e72cdf2832d98111d3179d7c63490c5756e97db2f250c16"
+    },
+    {
+      "path": "app/views/note_versions/index.html.erb",
+      "category": "views",
+      "bytes": 2727,
+      "lines": 43,
+      "sha256": "1e33210070e29fa66a7aa5e7303520c6eb9ac422945c2ccdbe892590c4ef7278"
+    },
+    {
+      "path": "app/views/note_versions/show.html.erb",
+      "category": "views",
+      "bytes": 1435,
+      "lines": 30,
+      "sha256": "987df30c8658df2a26168350b1c580e68b5b29d3c95ac97f8def34397d0298e9"
+    },
+    {
+      "path": "app/views/notes/_card.html.erb",
+      "category": "views",
+      "bytes": 4039,
+      "lines": 63,
+      "sha256": "9d7bb21deef3bfbeee3c354b7a2ca008824cf0f751e0aab57c886cc4f14f882e"
+    },
+    {
+      "path": "app/views/notes/_checklist_body.html.erb",
+      "category": "views",
+      "bytes": 1515,
+      "lines": 27,
+      "sha256": "17ae4601aea2882623d4eeef884330d0c224729da4000e8986ee6120c76cbc6e"
+    },
+    {
+      "path": "app/views/notes/_form.html.erb",
+      "category": "views",
+      "bytes": 3049,
+      "lines": 59,
+      "sha256": "bac76a90662ef117abe8701b3162e717726fc30a3628c422cfa5bc152990ba34"
+    },
+    {
+      "path": "app/views/notes/edit.html.erb",
+      "category": "views",
+      "bytes": 61,
+      "lines": 1,
+      "sha256": "a37b3c8086b3f213488acc2fbb48b642ab1080c2ce44354a99281c898ed894a2"
+    },
+    {
+      "path": "app/views/notes/index.html.erb",
+      "category": "views",
+      "bytes": 2602,
+      "lines": 61,
+      "sha256": "eee4ebba64c036270e192acc22f6be64ecf9cd899f49e7eae6e451dbfb5a3746"
+    },
+    {
+      "path": "app/views/notes/new.html.erb",
+      "category": "views",
+      "bytes": 61,
+      "lines": 1,
+      "sha256": "a37b3c8086b3f213488acc2fbb48b642ab1080c2ce44354a99281c898ed894a2"
+    },
+    {
+      "path": "app/views/notes/search.html.erb",
+      "category": "views",
+      "bytes": 946,
+      "lines": 23,
+      "sha256": "ace35346f3ad42a1c962615cd27cac7975ad1bec554c8e9e3f2499e4fffd612d"
+    },
+    {
+      "path": "app/views/notes/show.html.erb",
+      "category": "views",
+      "bytes": 12528,
+      "lines": 168,
+      "sha256": "4c7213ccc146871f5829debd3ca9ad5903fac35818f53fee4d008ebecdee42bf"
+    },
+    {
+      "path": "app/views/passwords/edit.html.erb",
+      "category": "views",
+      "bytes": 1828,
+      "lines": 33,
+      "sha256": "403f9bf3862be16d935ff7f9ccf5cce62a496112245abb9ebf4eeaa9d7a7043b"
+    },
+    {
+      "path": "app/views/pwa/manifest.json.erb",
+      "category": "views",
+      "bytes": 389,
+      "lines": 22,
+      "sha256": "22ba0fd4975f8dd9f0760184eaec185abeb0c32a0953c56d8e2acfb4da843a3b"
+    },
+    {
+      "path": "app/views/pwa/service-worker.js",
+      "category": "views",
+      "bytes": 876,
+      "lines": 26,
+      "sha256": "54bba97f108ac8d65af816aab152cc1860c9d9809641ba845231131db56d59bf"
+    },
+    {
+      "path": "app/views/session_timeouts/edit.html.erb",
+      "category": "views",
+      "bytes": 1260,
+      "lines": 25,
+      "sha256": "7424d3637e6d8d1afad8c27d7f3a902b59b26a7fbf6cd80558f3bbecb00189ce"
+    },
+    {
+      "path": "app/views/sessions/new.html.erb",
+      "category": "views",
+      "bytes": 1614,
+      "lines": 26,
+      "sha256": "a72b7154e819c5ce9406a2f1919c0ce613283052dad06b69e701b41f6db2d146"
+    },
+    {
+      "path": "app/views/tags/_form.html.erb",
+      "category": "views",
+      "bytes": 776,
+      "lines": 10,
+      "sha256": "ebfbd014993d6397c719d24d58a3c79bf07da2e2eb6a518679cde62220afe2cf"
+    },
+    {
+      "path": "app/views/tags/create.turbo_stream.erb",
+      "category": "views",
+      "bytes": 1655,
+      "lines": 21,
+      "sha256": "47a666e53cf16e78b48206fa77d0d889159697bb1bb4967c21a7cefd4bd05666"
+    },
+    {
+      "path": "app/views/tags/destroy.turbo_stream.erb",
+      "category": "views",
+      "bytes": 40,
+      "lines": 1,
+      "sha256": "cd4dfbcbd84257a53c6c5e200778179f24fdb419f857548147b5c07f5d51dd6f"
+    },
+    {
+      "path": "app/views/tags/edit.html.erb",
+      "category": "views",
+      "bytes": 1417,
+      "lines": 32,
+      "sha256": "442b4d496d7cc9f342a5a088aaf7a0021524b48b517c5be07300a0455e4dc7a3"
+    },
+    {
+      "path": "app/views/tags/index.html.erb",
+      "category": "views",
+      "bytes": 2328,
+      "lines": 33,
+      "sha256": "8d588e1ce6ce0945068836ab03bdf375eca36b3f980b95d58f209edfa72c173b"
+    },
+    {
+      "path": "app/helpers/application_helper.rb",
+      "category": "helpers",
+      "bytes": 29,
+      "lines": 2,
+      "sha256": "f77fac5ea412dbed92c4524fe0ed180acb2b7239f84daf758da989032301f5c8"
+    },
+    {
+      "path": "app/helpers/notes_helper.rb",
+      "category": "helpers",
+      "bytes": 735,
+      "lines": 24,
+      "sha256": "33ef5bde943cd302fde69ce1c72f058448e5336038c360755e3f27acf8188300"
+    },
+    {
+      "path": "app/jobs/application_job.rb",
+      "category": "jobs",
+      "bytes": 269,
+      "lines": 7,
+      "sha256": "d51e125007521b0f59765422cf3cf949b59b2054cdac6567a95b4a7aeaf1d722"
+    },
+    {
+      "path": "app/jobs/embed_passages_job.rb",
+      "category": "jobs",
+      "bytes": 1365,
+      "lines": 38,
+      "sha256": "d35af502a45efa5c5464fb28f665b9af02426515cda2632269c20fe57850d07e"
+    },
+    {
+      "path": "app/jobs/permanent_trash_deletion_job.rb",
+      "category": "jobs",
+      "bytes": 257,
+      "lines": 8,
+      "sha256": "8fefb2a72efe84a6c75ad1abff35195642d93c408873049a934057bdb403ca5e"
+    },
+    {
+      "path": "app/jobs/retrieval_sweep_job.rb",
+      "category": "jobs",
+      "bytes": 595,
+      "lines": 18,
+      "sha256": "78a3dc1f9bdfe60f408ed07fc98b0868699149281dc40df8402ec890d491d472"
+    },
+    {
+      "path": "lib/tasks/.keep",
+      "category": "lib",
+      "bytes": 0,
+      "lines": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "lib/tasks/retrieval.rake",
+      "category": "lib",
+      "bytes": 409,
+      "lines": 10,
+      "sha256": "0173b665e179578b7b33116474c47b7535c4d5457b93b63f15abc96ce4f2184f"
+    },
+    {
+      "path": "app/javascript/application.js",
+      "category": "frontend",
+      "bytes": 157,
+      "lines": 3,
+      "sha256": "d3f3d1b31962c4112a529e1f9af3760286edaf0969a4367c7ed90a4c96647650"
+    },
+    {
+      "path": "app/javascript/controllers/application.js",
+      "category": "frontend",
+      "bytes": 218,
+      "lines": 9,
+      "sha256": "b5836315bab7b8d055ac3346bf57f933fa8aa8b37e9ea7b704cb2ae2bff129b8"
+    },
+    {
+      "path": "app/javascript/controllers/checklist_controller.js",
+      "category": "frontend",
+      "bytes": 143,
+      "lines": 7,
+      "sha256": "23c836235bf5c5e8efe5e0adf6c2072daa921b8e6ea89ae61a277cdba1580687"
+    },
+    {
+      "path": "app/javascript/controllers/dropdown_controller.js",
+      "category": "frontend",
+      "bytes": 500,
+      "lines": 23,
+      "sha256": "d8d5330bf9c946b00976f094fa3ee29590b398a2d9b150eba52a9bab5b775f7c"
+    },
+    {
+      "path": "app/javascript/controllers/editor_controller.js",
+      "category": "frontend",
+      "bytes": 608,
+      "lines": 24,
+      "sha256": "fd36e7ec90ac51aa8dc4ce73b96c4a017c629786af921789f28b18e8cff0702f"
+    },
+    {
+      "path": "app/javascript/controllers/hello_controller.js",
+      "category": "frontend",
+      "bytes": 157,
+      "lines": 7,
+      "sha256": "a85435d6127f62a9dc5bece74854e75586089f18ea7759db1a9a672ef83934e5"
+    },
+    {
+      "path": "app/javascript/controllers/index.js",
+      "category": "frontend",
+      "bytes": 272,
+      "lines": 4,
+      "sha256": "a2d8f59d301f2f6ac02171ef63c930e00ea0f0bcf3b6cd8bf0c14a0733414058"
+    },
+    {
+      "path": "app/assets/builds/.keep",
+      "category": "assets",
+      "bytes": 0,
+      "lines": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "app/assets/images/.keep",
+      "category": "assets",
+      "bytes": 0,
+      "lines": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "app/assets/stylesheets/application.css",
+      "category": "assets",
+      "bytes": 491,
+      "lines": 10,
+      "sha256": "478b66b3effc220e394a0ba1a9065c367d723bd73b2036067ea87f91094b2cdf"
+    },
+    {
+      "path": "app/assets/tailwind/application.css",
+      "category": "assets",
+      "bytes": 1359,
+      "lines": 63,
+      "sha256": "f7dbbb04cc197e2bc793d92f8d7a5e0abdee819eecf2d0aeb3faa635ff1356bb"
+    }
+  ],
+  "review_hints": [
+    {
+      "kind": "controller_filters",
+      "path": "app/controllers/admin_controller.rb",
+      "line": 2
+    },
+    {
+      "kind": "controller_filters",
+      "path": "app/controllers/api/base_controller.rb",
+      "line": 5
+    },
+    {
+      "kind": "controller_filters",
+      "path": "app/controllers/api/v1/attachments_controller.rb",
+      "line": 6
+    },
+    {
+      "kind": "controller_filters",
+      "path": "app/controllers/api/v1/auth_controller.rb",
+      "line": 4
+    },
+    {
+      "kind": "controller_filters",
+      "path": "app/controllers/api/v1/note_versions_controller.rb",
+      "line": 4
+    },
+    {
+      "kind": "controller_filters",
+      "path": "app/controllers/api/v1/notes_controller.rb",
+      "line": 4
+    },
+    {
+      "kind": "controller_filters",
+      "path": "app/controllers/api/v1/shares_controller.rb",
+      "line": 4
+    },
+    {
+      "kind": "controller_filters",
+      "path": "app/controllers/api/v1/tags_controller.rb",
+      "line": 4
+    },
+    {
+      "kind": "controller_filters",
+      "path": "app/controllers/api_docs_controller.rb",
+      "line": 2
+    },
+    {
+      "kind": "controller_filters",
+      "path": "app/controllers/application_controller.rb",
+      "line": 11
+    },
+    {
+      "kind": "controller_filters",
+      "path": "app/controllers/attachments_controller.rb",
+      "line": 2
+    },
+    {
+      "kind": "sessions",
+      "path": "app/controllers/concerns/authentication.rb",
+      "line": 11
+    },
+    {
+      "kind": "sessions",
+      "path": "app/controllers/concerns/authentication.rb",
+      "line": 40
+    },
+    {
+      "kind": "sessions",
+      "path": "app/controllers/concerns/authentication.rb",
+      "line": 44
+    },
+    {
+      "kind": "controller_filters",
+      "path": "app/controllers/note_versions_controller.rb",
+      "line": 2
+    },
+    {
+      "kind": "controller_filters",
+      "path": "app/controllers/note_versions_controller.rb",
+      "line": 3
+    },
+    {
+      "kind": "controller_filters",
+      "path": "app/controllers/note_versions_controller.rb",
+      "line": 4
+    },
+    {
+      "kind": "controller_filters",
+      "path": "app/controllers/notes_controller.rb",
+      "line": 2
+    },
+    {
+      "kind": "controller_filters",
+      "path": "app/controllers/notes_controller.rb",
+      "line": 3
+    },
+    {
+      "kind": "controller_filters",
+      "path": "app/controllers/notes_controller.rb",
+      "line": 4
+    },
+    {
+      "kind": "controller_filters",
+      "path": "app/controllers/passwords_controller.rb",
+      "line": 2
+    },
+    {
+      "kind": "controller_filters",
+      "path": "app/controllers/session_timeouts_controller.rb",
+      "line": 2
+    },
+    {
+      "kind": "controller_filters",
+      "path": "app/controllers/sessions_controller.rb",
+      "line": 2
+    },
+    {
+      "kind": "sessions",
+      "path": "app/controllers/sessions_controller.rb",
+      "line": 27
+    },
+    {
+      "kind": "sessions",
+      "path": "app/controllers/sessions_controller.rb",
+      "line": 28
+    },
+    {
+      "kind": "controller_filters",
+      "path": "app/controllers/shares_controller.rb",
+      "line": 2
+    },
+    {
+      "kind": "controller_filters",
+      "path": "app/controllers/shares_controller.rb",
+      "line": 3
+    },
+    {
+      "kind": "controller_filters",
+      "path": "app/controllers/shares_controller.rb",
+      "line": 4
+    },
+    {
+      "kind": "controller_filters",
+      "path": "app/controllers/tags_controller.rb",
+      "line": 2
+    },
+    {
+      "kind": "controller_filters",
+      "path": "app/controllers/tags_controller.rb",
+      "line": 3
+    },
+    {
+      "kind": "storage",
+      "path": "app/models/note.rb",
+      "line": 10
+    },
+    {
+      "kind": "callbacks",
+      "path": "app/models/note.rb",
+      "line": 26
+    },
+    {
+      "kind": "callbacks",
+      "path": "app/models/note.rb",
+      "line": 27
+    },
+    {
+      "kind": "callbacks",
+      "path": "app/models/note.rb",
+      "line": 28
+    },
+    {
+      "kind": "transactions",
+      "path": "app/models/note.rb",
+      "line": 126
+    },
+    {
+      "kind": "external_work",
+      "path": "app/models/note.rb",
+      "line": 152
+    },
+    {
+      "kind": "callbacks",
+      "path": "app/models/tag.rb",
+      "line": 10
+    },
+    {
+      "kind": "callbacks",
+      "path": "app/models/user.rb",
+      "line": 18
+    },
+    {
+      "kind": "external_work",
+      "path": "app/jobs/retrieval_sweep_job.rb",
+      "line": 16
+    }
+  ],
+  "limits": [
+    "Static hints are not runtime behavior or route coverage.",
+    "Database ERB, environment overrides, engines and loaded gems need a running oracle."
+  ]
+}

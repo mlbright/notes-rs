@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "reference_sha": "d087cb09c8750597dadc32fb77a2bae174fcfc58",
+  "contracts": [
+    {
+      "id": "sessions",
+      "description": "Cookies, signing, encryption, CSRF, authentication and old browser tabs",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "routing",
+      "description": "Ordered recognition, URL generation, verbs, formats and nested params",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "data",
+      "description": "Schema, encodings, nullability, typecasting and bidirectional writes",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "mutations",
+      "description": "Callbacks, transactions, cancellation, outbox and post-commit effects",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "views",
+      "description": "Templates, helper escaping, frontend assets and browser interactions",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "storage",
+      "description": "Existing keys, checksums, signatures, variants, ranges and downloads",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "jobs",
+      "description": "Claims, retry, schedules, shutdown, mail and external integrations",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "realtime",
+      "description": "Cable or polling, authorization, revocation and unique-user fanout",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "id": "operations",
+      "description": "Environment, readiness, deployment, metrics and rollback rehearsal",
+      "status": "pending",
+      "evidence": []
+    }
+  ]
+}
