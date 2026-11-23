@@ -9,6 +9,8 @@ const PAGE_400: &[u8] = include_bytes!("../../../reference/web/public/400.html")
 const PAGE_404: &[u8] = include_bytes!("../../../reference/web/public/404.html");
 const PAGE_422: &[u8] = include_bytes!("../../../reference/web/public/422.html");
 const PAGE_500: &[u8] = include_bytes!("../../../reference/web/public/500.html");
+/// `allow_browser`'s page, rendered by the controller (`render file:`).
+pub const UNSUPPORTED_BROWSER: &[u8] = include_bytes!("../../../reference/web/public/406-unsupported-browser.html");
 
 #[derive(Debug, PartialEq, Eq)]
 enum Format {
@@ -86,6 +88,7 @@ pub fn error(failure: Failure, format_param: Option<&str>, accept: Option<&str>,
         Failure::BadRequest => 400,
         Failure::NotFound => 404,
         Failure::Unprocessable => 422,
+        Failure::NotAcceptable => 406,
         Failure::NotImplemented => 501,
         Failure::Internal => 500,
     };
@@ -104,6 +107,12 @@ pub fn error(failure: Failure, format_param: Option<&str>, accept: Option<&str>,
             )
             .into_bytes(),
         ),
+        // No public/406.html: an empty page.
+        Format::Html if status == 406 => {
+            let mut response = Response::new(status, "text/html; charset=UTF-8", vec![]);
+            response.set("content-length", "0");
+            response
+        }
         Format::Html => {
             let page = match status {
                 400 => PAGE_400,

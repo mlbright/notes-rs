@@ -32,6 +32,7 @@ impl From<BadRequest> for Failure {
 pub fn dispatch(state: &State, ctx: &Context<'_>) -> Result<Response, Failure> {
     match (ctx.route.controller.as_str(), ctx.route.action.as_str()) {
         ("rails/health", "show") => Ok(health(ctx)),
+        ("sessions", action) => crate::accounts::sessions(state, ctx, action),
         ("api/v1/notes", action) => notes(state, ctx, action),
         ("api/v1/passages", "index") => {
             let user = authenticate(state, ctx)?;

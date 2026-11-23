@@ -115,7 +115,7 @@ pub struct Context<'a> {
     pub host: String,
     pub host_with_port: String,
     /// The Rails session, loaded on first use.
-    pub session: std::cell::RefCell<crate::session::Session<'a>>,
+    pub session: std::cell::RefCell<crate::session::Session>,
     body: std::cell::OnceCell<Result<Params, BadRequest>>,
 }
 
@@ -275,8 +275,12 @@ fn uuid_v4() -> String {
 pub enum Failure {
     BadRequest,
     NotFound,
-    /// ActiveRecord::RecordInvalid from a `save!`/`update!`.
+    /// ActiveRecord::RecordInvalid from a `save!`/`update!`, or
+    /// ActionController::InvalidAuthenticityToken.
     Unprocessable,
+    /// ActionController::UnknownFormat, MissingExactTemplate, or an Accept
+    /// header Rails cannot parse.
+    NotAcceptable,
     NotImplemented,
     Internal,
 }

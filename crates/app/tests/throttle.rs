@@ -26,6 +26,7 @@ fn state() -> State {
         // No embedding happens here; the model is loaded only on demand.
         models: PathBuf::from("/nonexistent"),
         onnxruntime: PathBuf::from("/nonexistent"),
+        public: PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../reference/web/public"),
         app_host: Some("notes.test".into()),
         secret_key_base: include_str!("../../../reference-tools/test-secret-key-base").trim().into(),
         bind: "127.0.0.1".into(),

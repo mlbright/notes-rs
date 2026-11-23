@@ -64,6 +64,7 @@ struct Invalid;
 /// An exception Rails does not rescue.
 struct Raised;
 
+#[derive(Clone)]
 pub struct CookieCipher {
     cipher: Aes256Gcm,
 }

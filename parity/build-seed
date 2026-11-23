@@ -23,6 +23,9 @@ find storage -mindepth 1 -not -name .keep -delete
 "${reference}" env -u ADMIN_PASSWORD bin/rails db:prepare \
   2> >(grep -v -e 'reserved for internal use' -e 'ADMIN_PASSWORD is not set' >&2)
 "${reference}" bin/rails runner "${project}/reference-tools/seed.rb"
+# The assets, as `make update` builds them (Tailwind, then Propshaft's
+# digests in public/assets): both sides link and serve the same files.
+"${reference}" bin/rails assets:precompile >/dev/null
 
 for db in storage/*.sqlite3; do
   sqlite3 "${db}" 'PRAGMA wal_checkpoint(TRUNCATE);' >/dev/null

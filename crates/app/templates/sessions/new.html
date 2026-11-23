@@ -1,0 +1,22 @@
+<div class="min-h-screen flex items-center justify-center bg-gray-50">
+  <div class="w-full max-w-sm">
+    <div class="text-center mb-8">
+      <svg class="mx-auto w-12 h-12 text-amber-500 mb-3" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10H7v-2h10v2z"/></svg>
+      <h1 class="text-2xl font-bold text-gray-900">Notes</h1>
+      <p class="text-sm text-gray-500 mt-1">Sign in to continue</p>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
+      <form class="space-y-4" action="/login" accept-charset="UTF-8" method="post"><input type="hidden" name="authenticity_token" value="{{ view.form_token("/login", "post") }}" />
+        <div>
+          <label class="block text-sm font-medium text-gray-600 mb-1" for="email">Email</label>
+          <input required="required" autofocus="autofocus" class="w-full rounded-lg border-gray-200 bg-gray-50 text-sm px-4 py-2.5 focus:ring-2 focus:ring-amber-400 focus:border-transparent transition" placeholder="you@example.com" type="email" name="email" id="email" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-600 mb-1" for="password">Password</label>
+          <input required="required" class="w-full rounded-lg border-gray-200 bg-gray-50 text-sm px-4 py-2.5 focus:ring-2 focus:ring-amber-400 focus:border-transparent transition" type="password" name="password" id="password" />
+        </div>
+        <input type="submit" name="commit" value="Sign in" class="w-full px-6 py-2.5 bg-amber-500 text-white font-medium rounded-lg hover:bg-amber-600 transition shadow-sm cursor-pointer" data-disable-with="Sign in" />
+</form>    </div>
+  </div>
+</div>

@@ -1,0 +1,9 @@
+# Views mirror reference/web/app/views; output is escaped as
+# ERB::Util.html_escape escapes (crate::html::RailsHtml).
+[general]
+dirs = ["templates"]
+whitespace = "preserve"
+
+[[escaper]]
+path = "crate::html::RailsHtml"
+extensions = ["html"]

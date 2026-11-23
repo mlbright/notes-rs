@@ -32,6 +32,7 @@ stop() {
 candidate() {
   NOTES_STORAGE="${project}/parity/.seed/candidate" \
     NOTES_MODELS="${project}/reference/web/vendor/models" \
+    NOTES_PUBLIC="${project}/reference/web/public" \
     ORT_DYLIB_PATH="${project}/vendor/onnxruntime/libonnxruntime.so" \
     APP_HOST=notes.test PORT=7070 \
     SECRET_KEY_BASE="$(cat "${project}/reference-tools/test-secret-key-base")" \

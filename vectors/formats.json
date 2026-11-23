@@ -1,0 +1,3870 @@
+{
+  "version": 1,
+  "kind": "formats",
+  "reference_sha": "8516e656a56b3b06d224c7420ac44b409d87d50d",
+  "runtime": {
+    "ruby_version": "4.0.7",
+    "ruby_patchlevel": 0,
+    "rails_version": "8.1.3.1"
+  },
+  "data": [
+    {
+      "input": {
+        "kind": "mime",
+        "symbol": "html"
+      },
+      "expected": {
+        "string": "text/html",
+        "synonyms": [
+          "application/xhtml+xml"
+        ],
+        "extensions": [
+          "html",
+          "xhtml"
+        ]
+      }
+    },
+    {
+      "input": {
+        "kind": "mime",
+        "symbol": "text"
+      },
+      "expected": {
+        "string": "text/plain",
+        "synonyms": [],
+        "extensions": [
+          "text",
+          "txt"
+        ]
+      }
+    },
+    {
+      "input": {
+        "kind": "mime",
+        "symbol": "js"
+      },
+      "expected": {
+        "string": "text/javascript",
+        "synonyms": [
+          "application/javascript",
+          "application/x-javascript"
+        ],
+        "extensions": [
+          "js"
+        ]
+      }
+    },
+    {
+      "input": {
+        "kind": "mime",
+        "symbol": "css"
+      },
+      "expected": {
+        "string": "text/css",
+        "synonyms": [],
+        "extensions": [
+          "css"
+        ]
+      }
+    },
+    {
+      "input": {
+        "kind": "mime",
+        "symbol": "ics"
+      },
+      "expected": {
+        "string": "text/calendar",
+        "synonyms": [],
+        "extensions": [
+          "ics"
+        ]
+      }
+    },
+    {
+      "input": {
+        "kind": "mime",
+        "symbol": "csv"
+      },
+      "expected": {
+        "string": "text/csv",
+        "synonyms": [],
+        "extensions": [
+          "csv"
+        ]
+      }
+    },
+    {
+      "input": {
+        "kind": "mime",
+        "symbol": "vcf"
+      },
+      "expected": {
+        "string": "text/vcard",
+        "synonyms": [],
+        "extensions": [
+          "vcf"
+        ]
+      }
+    },
+    {
+      "input": {
+        "kind": "mime",
+        "symbol": "vtt"
+      },
+      "expected": {
+        "string": "text/vtt",
+        "synonyms": [
+          "vtt"
+        ],
+        "extensions": [
+          "vtt"
+        ]
+      }
+    },
+    {
+      "input": {
+        "kind": "mime",
+        "symbol": "md"
+      },
+      "expected": {
+        "string": "text/markdown",
+        "synonyms": [],
+        "extensions": [
+          "md",
+          "markdown"
+        ]
+      }
+    },
+    {
+      "input": {
+        "kind": "mime",
+        "symbol": "png"
+      },
+      "expected": {
+        "string": "image/png",
+        "synonyms": [],
+        "extensions": [
+          "png"
+        ]
+      }
+    },
+    {
+      "input": {
+        "kind": "mime",
+        "symbol": "jpeg"
+      },
+      "expected": {
+        "string": "image/jpeg",
+        "synonyms": [],
+        "extensions": [
+          "jpeg",
+          "jpg",
+          "jpe",
+          "pjpeg"
+        ]
+      }
+    },
+    {
+      "input": {
+        "kind": "mime",
+        "symbol": "gif"
+      },
+      "expected": {
+        "string": "image/gif",
+        "synonyms": [],
+        "extensions": [
+          "gif"
+        ]
+      }
+    },
+    {
+      "input": {
+        "kind": "mime",
+        "symbol": "bmp"
+      },
+      "expected": {
+        "string": "image/bmp",
+        "synonyms": [],
+        "extensions": [
+          "bmp"
+        ]
+      }
+    },
+    {
+      "input": {
+        "kind": "mime",
+        "symbol": "tiff"
+      },
+      "expected": {
+        "string": "image/tiff",
+        "synonyms": [],
+        "extensions": [
+          "tiff",
+          "tif"
+        ]
+      }
+    },
+    {
+      "input": {
+        "kind": "mime",
+        "symbol": "svg"
+      },
+      "expected": {
+        "string": "image/svg+xml",
+        "synonyms": [],
+        "extensions": [
+          "svg"
+        ]
+      }
+    },
+    {
+      "input": {
+        "kind": "mime",
+        "symbol": "webp"
+      },
+      "expected": {
+        "string": "image/webp",
+        "synonyms": [],
+        "extensions": [
+          "webp"
+        ]
+      }
+    },
+    {
+      "input": {
+        "kind": "mime",
+        "symbol": "mpeg"
+      },
+      "expected": {
+        "string": "video/mpeg",
+        "synonyms": [],
+        "extensions": [
+          "mpeg",
+          "mpg",
+          "mpe"
+        ]
+      }
+    },
+    {
+      "input": {
+        "kind": "mime",
+        "symbol": "mp3"
+      },
+      "expected": {
+        "string": "audio/mpeg",
+        "synonyms": [],
+        "extensions": [
+          "mp3",
+          "mp1",
+          "mp2"
+        ]
+      }
+    },
+    {
+      "input": {
+        "kind": "mime",
+        "symbol": "ogg"
+      },
+      "expected": {
+        "string": "audio/ogg",
+        "synonyms": [],
+        "extensions": [
+          "ogg",
+          "oga",
+          "spx",
+          "opus"
+        ]
+      }
+    },
+    {
+      "input": {
+        "kind": "mime",
+        "symbol": "m4a"
+      },
+      "expected": {
+        "string": "audio/aac",
+        "synonyms": [
+          "audio/mp4"
+        ],
+        "extensions": [
+          "m4a",
+          "mpg4",
+          "aac"
+        ]
+      }
+    },
+    {
+      "input": {
+        "kind": "mime",
+        "symbol": "webm"
+      },
+      "expected": {
+        "string": "video/webm",
+        "synonyms": [],
+        "extensions": [
+          "webm"
+        ]
+      }
+    },
+    {
+      "input": {
+        "kind": "mime",
+        "symbol": "mp4"
+      },
+      "expected": {
+        "string": "video/mp4",
+        "synonyms": [],
+        "extensions": [
+          "mp4",
+          "m4v"
+        ]
+      }
+    },
+    {
+      "input": {
+        "kind": "mime",
+        "symbol": "otf"
+      },
+      "expected": {
+        "string": "font/otf",
+        "synonyms": [],
+        "extensions": [
+          "otf"
+        ]
+      }
+    },
+    {
+      "input": {
+        "kind": "mime",
+        "symbol": "ttf"
+      },
+      "expected": {
+        "string": "font/ttf",
+        "synonyms": [],
+        "extensions": [
+          "ttf"
+        ]
+      }
+    },
+    {
+      "input": {
+        "kind": "mime",
+        "symbol": "woff"
+      },
+      "expected": {
+        "string": "font/woff",
+        "synonyms": [],
+        "extensions": [
+          "woff"
+        ]
+      }
+    },
+    {
+      "input": {
+        "kind": "mime",
+        "symbol": "woff2"
+      },
+      "expected": {
+        "string": "font/woff2",
+        "synonyms": [],
+        "extensions": [
+          "woff2"
+        ]
+      }
+    },
+    {
+      "input": {
+        "kind": "mime",
+        "symbol": "xml"
+      },
+      "expected": {
+        "string": "application/xml",
+        "synonyms": [
+          "text/xml",
+          "application/x-xml"
+        ],
+        "extensions": [
+          "xml"
+        ]
+      }
+    },
+    {
+      "input": {
+        "kind": "mime",
+        "symbol": "rss"
+      },
+      "expected": {
+        "string": "application/rss+xml",
+        "synonyms": [],
+        "extensions": [
+          "rss"
+        ]
+      }
+    },
+    {
+      "input": {
+        "kind": "mime",
+        "symbol": "atom"
+      },
+      "expected": {
+        "string": "application/atom+xml",
+        "synonyms": [],
+        "extensions": [
+          "atom"
+        ]
+      }
+    },
+    {
+      "input": {
+        "kind": "mime",
+        "symbol": "yaml"
+      },
+      "expected": {
+        "string": "application/x-yaml",
+        "synonyms": [
+          "text/yaml"
+        ],
+        "extensions": [
+          "yaml",
+          "yml"
+        ]
+      }
+    },
+    {
+      "input": {
+        "kind": "mime",
+        "symbol": "multipart_form"
+      },
+      "expected": {
+        "string": "multipart/form-data",
+        "synonyms": [],
+        "extensions": [
+          "multipart_form"
+        ]
+      }
+    },
+    {
+      "input": {
+        "kind": "mime",
+        "symbol": "url_encoded_form"
+      },
+      "expected": {
+        "string": "application/x-www-form-urlencoded",
+        "synonyms": [],
+        "extensions": [
+          "url_encoded_form"
+        ]
+      }
+    },
+    {
+      "input": {
+        "kind": "mime",
+        "symbol": "json"
+      },
+      "expected": {
+        "string": "application/json",
+        "synonyms": [
+          "text/x-json",
+          "application/jsonrequest",
+          "application/problem+json"
+        ],
+        "extensions": [
+          "json"
+        ]
+      }
+    },
+    {
+      "input": {
+        "kind": "mime",
+        "symbol": "pdf"
+      },
+      "expected": {
+        "string": "application/pdf",
+        "synonyms": [],
+        "extensions": [
+          "pdf"
+        ]
+      }
+    },
+    {
+      "input": {
+        "kind": "mime",
+        "symbol": "zip"
+      },
+      "expected": {
+        "string": "application/zip",
+        "synonyms": [],
+        "extensions": [
+          "zip"
+        ]
+      }
+    },
+    {
+      "input": {
+        "kind": "mime",
+        "symbol": "gzip"
+      },
+      "expected": {
+        "string": "application/gzip",
+        "synonyms": [
+          "application/x-gzip"
+        ],
+        "extensions": [
+          "gzip",
+          "gz"
+        ]
+      }
+    },
+    {
+      "input": {
+        "kind": "mime",
+        "symbol": "turbo_stream"
+      },
+      "expected": {
+        "string": "text/vnd.turbo-stream.html",
+        "synonyms": [],
+        "extensions": [
+          "turbo_stream"
+        ]
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": null,
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": null,
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/javascript"
+          ]
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/javascript"
+          ]
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "*/*",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "*/*"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "turbo_stream"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "*/*",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "*/*"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "turbo_stream"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/html",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/html",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "application/json",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/json"
+          ]
+        },
+        "html_json": {
+          "value": "json"
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "application/json",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/json"
+          ]
+        },
+        "html_json": {
+          "value": "json"
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html",
+            "application/xml",
+            "*/*"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/vnd.turbo-stream.html, text/html, application/xhtml+xml",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/vnd.turbo-stream.html",
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "turbo_stream"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/vnd.turbo-stream.html, text/html, application/xhtml+xml",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/vnd.turbo-stream.html",
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "turbo_stream"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "application/json, text/plain, */*",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "application/json, text/plain, */*",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/json",
+            "text/plain",
+            "*/*"
+          ]
+        },
+        "html_json": {
+          "value": "json"
+        },
+        "turbo_stream_html": {
+          "value": "turbo_stream"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/*",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html",
+            "text/plain",
+            "text/javascript",
+            "text/css",
+            "text/calendar",
+            "text/csv",
+            "text/vcard",
+            "text/vtt",
+            "text/markdown",
+            "application/xml",
+            "application/x-yaml",
+            "application/json",
+            "text/vnd.turbo-stream.html"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/*",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html",
+            "text/plain",
+            "text/javascript",
+            "text/css",
+            "text/calendar",
+            "text/csv",
+            "text/vcard",
+            "text/vtt",
+            "text/markdown",
+            "application/xml",
+            "application/x-yaml",
+            "application/json",
+            "text/vnd.turbo-stream.html"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "application/*",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html",
+            "text/javascript",
+            "application/xml",
+            "application/rss+xml",
+            "application/atom+xml",
+            "application/x-yaml",
+            "application/x-www-form-urlencoded",
+            "application/json",
+            "application/pdf",
+            "application/zip",
+            "application/gzip"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "application/*",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html",
+            "text/javascript",
+            "application/xml",
+            "application/rss+xml",
+            "application/atom+xml",
+            "application/x-yaml",
+            "application/x-www-form-urlencoded",
+            "application/json",
+            "application/pdf",
+            "application/zip",
+            "application/gzip"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/plain",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/plain"
+          ]
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/plain",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/plain"
+          ]
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "image/png",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "image/png"
+          ]
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "image/png",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "image/png"
+          ]
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "application/xml",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/xml"
+          ]
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "application/xml",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/xml"
+          ]
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/xml",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/xml"
+          ]
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/xml",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/xml"
+          ]
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/xml, application/xml",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/xml"
+          ]
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/xml, application/xml",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/xml"
+          ]
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "application/xml, text/xml;q=0.5",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/xml"
+          ]
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "application/xml, text/xml;q=0.5",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/xml"
+          ]
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "application/xhtml+xml",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "application/xhtml+xml",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "application/atom+xml, application/xml",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/atom+xml",
+            "application/xml"
+          ]
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "application/atom+xml, application/xml",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/atom+xml",
+            "application/xml"
+          ]
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "*/*;q=0.5, application/json",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/json",
+            "*/*"
+          ]
+        },
+        "html_json": {
+          "value": "json"
+        },
+        "turbo_stream_html": {
+          "value": "turbo_stream"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "*/*;q=0.5, application/json",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/json",
+            "*/*"
+          ]
+        },
+        "html_json": {
+          "value": "json"
+        },
+        "turbo_stream_html": {
+          "value": "turbo_stream"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/html;q=0.1, application/json;q=0.2",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/json",
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "json"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/html;q=0.1, application/json;q=0.2",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/json",
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "json"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "application/json;q=1, text/html",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/json",
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "json"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "application/json;q=1, text/html",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/json",
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "json"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/html; charset=utf-8",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/html; charset=utf-8",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/html;level=1",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/html;level=1",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "TEXT/HTML",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": []
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "TEXT/HTML",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": []
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "application/vnd.api+json",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": []
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "application/vnd.api+json",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": []
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "foo/bar",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": []
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "foo/bar",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": []
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "foo/bar, text/html",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "foo/bar, text/html",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/html, */*",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/html, */*",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html",
+            "*/*"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "*/*, application/json",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "*/*, application/json",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/json",
+            "*/*"
+          ]
+        },
+        "html_json": {
+          "value": "json"
+        },
+        "turbo_stream_html": {
+          "value": "turbo_stream"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "application/json;q=0",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/json"
+          ]
+        },
+        "html_json": {
+          "value": "json"
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "application/json;q=0",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/json"
+          ]
+        },
+        "html_json": {
+          "value": "json"
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "application/json;q=\"0.5\", text/html;q=0.4",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/json",
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "json"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "application/json;q=\"0.5\", text/html;q=0.4",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/json",
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "json"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/html,,application/json",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html",
+            "application/json"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/html,,application/json",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html",
+            "application/json"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": " text/html ",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": " text/html ",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/html;q=abc",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/html;q=abc",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "application/json;q=0.555, text/html;q=0.554",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/json",
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "json"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "application/json;q=0.555, text/html;q=0.554",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/json",
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "json"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "image/*",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": []
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "image/*",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": []
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/markdown",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/markdown"
+          ]
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/markdown",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/markdown"
+          ]
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/csv, */*",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/csv, */*",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/csv",
+            "*/*"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "turbo_stream"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "application/x-www-form-urlencoded",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/x-www-form-urlencoded"
+          ]
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "application/x-www-form-urlencoded",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/x-www-form-urlencoded"
+          ]
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "multipart/form-data",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "multipart/form-data"
+          ]
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "multipart/form-data",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "multipart/form-data"
+          ]
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/javascript",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/javascript"
+          ]
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/javascript",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/javascript"
+          ]
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "application/pdf;q=0.9, text/html;q=0.9",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/pdf",
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "application/pdf;q=0.9, text/html;q=0.9",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/pdf",
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "foo",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        },
+        "html_json": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        },
+        "turbo_stream_html": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        },
+        "html": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "foo",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        },
+        "html_json": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        },
+        "turbo_stream_html": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        },
+        "html": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        },
+        "html_json": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        },
+        "turbo_stream_html": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        },
+        "html": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        },
+        "html_json": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        },
+        "turbo_stream_html": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        },
+        "html": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/html/x",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        },
+        "html_json": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        },
+        "turbo_stream_html": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        },
+        "html": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/html/x",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        },
+        "html_json": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        },
+        "turbo_stream_html": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        },
+        "html": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "a b/c",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        },
+        "html_json": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        },
+        "turbo_stream_html": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        },
+        "html": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "a b/c",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        },
+        "html_json": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        },
+        "turbo_stream_html": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        },
+        "html": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/html, foo",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        },
+        "html_json": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        },
+        "turbo_stream_html": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        },
+        "html": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/html, foo",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        },
+        "html_json": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        },
+        "turbo_stream_html": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        },
+        "html": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/html;",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/html;",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/html; q=0.5, application/json",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/json",
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "json"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/html; q=0.5, application/json",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/json",
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "json"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/html;q=0.5;level=1, application/json;q=0.6",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/json",
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "json"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/html;q=0.5;level=1, application/json;q=0.6",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/json",
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "json"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "*/*;q=0.1",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "*/*"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "turbo_stream"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "*/*;q=0.1",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "*/*"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "turbo_stream"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/html\tapplication/json",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        },
+        "html_json": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        },
+        "turbo_stream_html": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        },
+        "html": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/html\tapplication/json",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        },
+        "html_json": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        },
+        "turbo_stream_html": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        },
+        "html": {
+          "error": "ActionDispatch::Http::MimeNegotiation::InvalidType"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/html , application/json",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html",
+            "application/json"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/html , application/json",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html",
+            "application/json"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "application/json, text/xml;q=0.9, application/xml;q=0.8",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/json",
+            "application/xml"
+          ]
+        },
+        "html_json": {
+          "value": "json"
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "application/json, text/xml;q=0.9, application/xml;q=0.8",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/json",
+            "application/xml"
+          ]
+        },
+        "html_json": {
+          "value": "json"
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "application/rss+xml, application/xml;q=0.9, text/html;q=0.9",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/rss+xml",
+            "application/xml",
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "application/rss+xml, application/xml;q=0.9, text/html;q=0.9",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/rss+xml",
+            "application/xml",
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/html, application/json, */*;q=0.01",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/html, application/json, */*;q=0.01",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html",
+            "application/json",
+            "*/*"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "application/json; charset=utf-8, text/html",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/json",
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "json"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "application/json; charset=utf-8, text/html",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/json",
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "json"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/*, application/json",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html",
+            "text/plain",
+            "text/javascript",
+            "text/css",
+            "text/calendar",
+            "text/csv",
+            "text/vcard",
+            "text/vtt",
+            "text/markdown",
+            "application/xml",
+            "application/x-yaml",
+            "application/json",
+            "text/vnd.turbo-stream.html"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/*, application/json",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html",
+            "text/plain",
+            "text/javascript",
+            "text/css",
+            "text/calendar",
+            "text/csv",
+            "text/vcard",
+            "text/vtt",
+            "text/markdown",
+            "application/xml",
+            "application/x-yaml",
+            "application/json",
+            "text/vnd.turbo-stream.html"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/html;q=1.5, application/json",
+        "xhr": false
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html",
+            "application/json"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "accept": "text/html;q=1.5, application/json",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html",
+            "application/json"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "format": "html",
+        "accept": "application/json"
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "format": "html"
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "format": "json",
+        "accept": "application/json"
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/json"
+          ]
+        },
+        "html_json": {
+          "value": "json"
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "format": "json"
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/json"
+          ]
+        },
+        "html_json": {
+          "value": "json"
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "format": "turbo_stream",
+        "accept": "application/json"
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/vnd.turbo-stream.html"
+          ]
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": "turbo_stream"
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "format": "turbo_stream"
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/vnd.turbo-stream.html"
+          ]
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": "turbo_stream"
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "format": "xml",
+        "accept": "application/json"
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/xml"
+          ]
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "format": "xml"
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/xml"
+          ]
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "format": "js",
+        "accept": "application/json"
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/javascript"
+          ]
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "format": "js"
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/javascript"
+          ]
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "format": "xyz",
+        "accept": "application/json"
+      },
+      "expected": {
+        "formats": {
+          "value": []
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "format": "xyz"
+      },
+      "expected": {
+        "formats": {
+          "value": []
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "format": "md",
+        "accept": "application/json"
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/markdown"
+          ]
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "format": "md"
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/markdown"
+          ]
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "format": "",
+        "accept": "application/json"
+      },
+      "expected": {
+        "formats": {
+          "value": []
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "format": ""
+      },
+      "expected": {
+        "formats": {
+          "value": []
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "path": "/notes.json"
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/json"
+          ]
+        },
+        "html_json": {
+          "value": "json"
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "path": "/notes.html"
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "path": "/notes.xml"
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/xml"
+          ]
+        },
+        "html_json": {
+          "value": null
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "path": "/notes.xyz"
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "path": "/notes/1.json"
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/json"
+          ]
+        },
+        "html_json": {
+          "value": "json"
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "path": "/notes.json",
+        "accept": "text/html"
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "path": "/notes.html",
+        "accept": "text/html"
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "content_type": "application/json",
+        "xhr": true
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "application/json"
+          ]
+        },
+        "html_json": {
+          "value": "json"
+        },
+        "turbo_stream_html": {
+          "value": null
+        },
+        "html": {
+          "value": null
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "formats",
+        "content_type": "application/json"
+      },
+      "expected": {
+        "formats": {
+          "value": [
+            "text/html"
+          ]
+        },
+        "html_json": {
+          "value": "html"
+        },
+        "turbo_stream_html": {
+          "value": "html"
+        },
+        "html": {
+          "value": "html"
+        }
+      }
+    }
+  ]
+}

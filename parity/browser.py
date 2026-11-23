@@ -1,0 +1,330 @@
+#!/usr/bin/env python3
+"""HTML and session Parity: browser-like flows against both sides.
+
+Each flow is a list of steps a browser takes (a cookie jar, forms filled
+from the previous page). Every flow runs on the Reference alone, on the Port
+alone, and alternating between them step by step, starting on either side.
+The alternating runs are the session continuity check of decision 5: a
+browser signed in on one implementation stays signed in on the other, and
+the forms it holds (CSRF tokens) still submit.
+
+Each step is compared with the Reference's run of the same step:
+- status and headers (all but date, request id, runtime, ETag and length);
+- Set-Cookie: its attributes, and the session inside it, decrypted with
+  reference-tools/cookie.rb (Ruby's OpenSSL, the fixture's test secret);
+  session ids and CSRF tokens become placeholders numbered by first
+  appearance, so a reset or a carried-over session still shows;
+- the body: HTML as a normalized tree (attributes sorted, whitespace runs
+  collapsed outside pre/textarea/script/style), with each CSRF token
+  replaced by its purpose (global, this form's, the raw token, other,
+  invalid) as decoded against the session it came with.
+
+Usage: parity/browser.py [flow ...]   (both fixture servers running)
+Writes parity/results/browser.json.
+"""
+import base64
+import hashlib
+import hmac
+import html.parser
+import http.client
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+from urllib.parse import urlencode, urlsplit
+
+PROJECT = Path(__file__).resolve().parent.parent
+SIDES = {"reference": ("127.0.0.1", 7071), "candidate": ("127.0.0.1", 7070)}
+HOST = "notes.test"
+MODERN = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+OLD = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36"
+SKIP_HEADERS = {"date", "x-request-id", "x-runtime", "etag", "content-length", "set-cookie"}
+VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
+RAW = {"pre", "textarea", "script", "style"}
+
+
+class Cookies:
+    """reference-tools/cookie.rb, kept running."""
+
+    def __init__(self):
+        self.proc = subprocess.Popen(
+            [str(PROJECT / "reference-tools/reference"), "ruby", str(PROJECT / "reference-tools/cookie.rb")],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+
+    def call(self, message):
+        self.proc.stdin.write(json.dumps(message) + "\n")
+        self.proc.stdin.flush()
+        return json.loads(self.proc.stdout.readline())
+
+    def read(self, value):
+        return self.call({"value": value})
+
+    def seal(self, session_json):
+        return self.call({"seal": session_json})["value"]
+
+
+COOKIES = None
+
+
+def urlsafe_decode(s):
+    s = s.replace("-", "+").replace("_", "/")
+    if not s.endswith("=") and len(s) % 4:
+        s += "=" * (-len(s) % 4)
+    return base64.b64decode(s, validate=True)
+
+
+def token_purpose(token, stored, form):
+    """What a masked token is, for the session's stored token."""
+    if stored is None:
+        return "csrf:no-session-token"
+    try:
+        real = urlsafe_decode(stored)
+        masked = urlsafe_decode(token)
+    except Exception:
+        return "csrf:invalid"
+    if len(masked) != 64:
+        return "csrf:invalid"
+    raw = bytes(a ^ b for a, b in zip(masked[:32], masked[32:]))
+    if raw == hmac.new(real, b"!real_csrf_token", hashlib.sha256).digest():
+        return "csrf:global"
+    if raw == real:
+        return "csrf:real"
+    if form and raw == hmac.new(real, f"{form[0]}#{form[1]}".encode(), hashlib.sha256).digest():
+        return "csrf:this-form"
+    return "csrf:other"
+
+
+class Tree(html.parser.HTMLParser):
+    def __init__(self, stored):
+        super().__init__(convert_charrefs=True)
+        self.stored = stored
+        self.root = ["#document", [], []]
+        self.stack = [self.root]
+        self.forms = []
+
+    def form(self):
+        return self.forms[-1] if self.forms else None
+
+    def handle_decl(self, decl):
+        self.stack[-1][2].append(f"<!{decl}>")
+
+    def handle_comment(self, data):
+        self.stack[-1][2].append(f"<!--{data}-->")
+
+    def handle_starttag(self, tag, attrs):
+        attrs = [list(a) for a in attrs]
+        get = lambda name: next((v for k, v in attrs if k == name), None)
+        if tag == "form":
+            action = urlsplit(get("action") or "").path.rstrip("/")
+            self.forms.append([action, (get("method") or "get").lower()])
+        if tag == "input" and get("name") == "_method" and self.forms:
+            self.forms[-1][1] = (get("value") or "").lower()
+        masked = (tag == "input" and get("name") == "authenticity_token") or (tag == "meta" and get("name") == "csrf-token")
+        if masked:
+            key = "value" if tag == "input" else "content"
+            for a in attrs:
+                if a[0] == key:
+                    a[1] = token_purpose(a[1] or "", self.stored, self.form() if tag == "input" else None)
+        node = [tag, sorted((k, v) for k, v in attrs), []]
+        self.stack[-1][2].append(node)
+        if tag not in VOID:
+            self.stack.append(node)
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+        if tag not in VOID and self.stack[-1][0] == tag:
+            self.stack.pop()
+
+    def handle_endtag(self, tag):
+        if tag == "form" and self.forms:
+            self.forms.pop()
+        for i in range(len(self.stack) - 1, 0, -1):
+            if self.stack[i][0] == tag:
+                del self.stack[i:]
+                return
+
+    def handle_data(self, data):
+        if any(n[0] in RAW for n in self.stack):
+            self.stack[-1][2].append(data)
+            return
+        text = re.sub(r"[ \t\n\r\f]+", " ", data)
+        if text.strip():
+            self.stack[-1][2].append(text)
+
+
+def render(node, depth=0):
+    if isinstance(node, str):
+        return ["  " * depth + json.dumps(node)]
+    tag, attrs, children = node
+    head = "  " * depth + tag + "".join(f" {k}={json.dumps(v)}" for k, v in attrs)
+    lines = [head]
+    for child in children:
+        lines += render(child, depth + 1)
+    return lines
+
+
+def canonical_html(body, stored):
+    tree = Tree(stored)
+    tree.feed(body.decode("utf-8", "replace"))
+    tree.close()
+    return "\n".join(render(tree.root))
+
+
+class Browser:
+    def __init__(self, user_agent=MODERN):
+        self.jar = {}
+        self.user_agent = user_agent
+        self.page = None  # the last HTML body
+
+    def request(self, side, method, path, form=None, headers=None):
+        conn = http.client.HTTPConnection(*SIDES[side], timeout=30)
+        h = {"Host": HOST, "User-Agent": self.user_agent, "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"}
+        h.update(headers or {})
+        if self.jar:
+            h["Cookie"] = "; ".join(f"{k}={v}" for k, v in self.jar.items())
+        body = None
+        if form is not None:
+            body = urlencode(form, doseq=True).encode()
+            h["Content-Type"] = "application/x-www-form-urlencoded"
+        h = {k: v for k, v in h.items() if v is not None}
+        conn.request(method, path, body=body, headers=h)
+        r = conn.getresponse()
+        data = r.read()
+        result = {"status": r.status, "headers": [(k.lower(), v) for k, v in r.getheaders()], "body": data}
+        conn.close()
+        for k, v in result["headers"]:
+            if k == "set-cookie":
+                name, _, rest = v.partition("=")
+                self.jar[name] = rest.split(";", 1)[0]
+        if result["status"] == 200 and data:
+            self.page = data.decode("utf-8", "replace")
+        return result
+
+    def session(self):
+        value = self.jar.get("_web_session")
+        if value is None:
+            return None
+        got = COOKIES.read(value)
+        return json.loads(got["session"]) if "session" in got else {"<unreadable>": got["error"]}
+
+    def form_token(self, action, method="post"):
+        """The authenticity_token of the page's form for action/method."""
+        page = self.page or ""
+        for m in re.finditer(r"<form\b[^>]*>(.*?)</form>", page, re.S):
+            tag = m.group(0)[: m.group(0).index(">") + 1]
+            act = re.search(r'action="([^"]*)"', tag)
+            override = re.search(r'name="_method" value="([^"]*)"', m.group(1))
+            meth = (override.group(1) if override else (re.search(r'method="([^"]*)"', tag) or [None, "get"])[1]).lower()
+            if act and act.group(1) == action and meth == method:
+                token = re.search(r'name="authenticity_token" value="([^"]*)"', m.group(0))
+                if token:
+                    return token.group(1)
+        raise LookupError(f"no form for {method.upper()} {action} on the last page")
+
+    def meta_token(self):
+        m = re.search(r'name="csrf-token" content="([^"]*)"', self.page or "")
+        if not m:
+            raise LookupError("no csrf-token meta tag on the last page")
+        return m.group(1)
+
+
+class Labels:
+    """Placeholders for random values, numbered by first appearance."""
+
+    def __init__(self):
+        self.seen = {}
+
+    def __call__(self, kind, value):
+        key = (kind, value)
+        if key not in self.seen:
+            self.seen[key] = f"<{kind}#{sum(1 for k in self.seen if k[0] == kind) + 1}>"
+        return self.seen[key]
+
+
+def record(browser, labels, result):
+    cookie = None
+    for k, v in result["headers"]:
+        if k == "set-cookie":
+            name, _, rest = v.partition("=")
+            attrs = rest.split(";", 1)[1].strip() if ";" in rest else ""
+            session = browser.session() if name == "_web_session" else None
+            if isinstance(session, dict):
+                session = {k2: labels(k2, v2) if k2 in ("session_id", "_csrf_token") and isinstance(v2, str) else v2 for k2, v2 in session.items()}
+                session = list(session.items())  # key order is part of the contract
+            cookie = {"name": name, "attributes": attrs, "session": session}
+    session = browser.session()
+    stored = session.get("_csrf_token") if isinstance(session, dict) else None
+    headers = sorted((k, v) for k, v in result["headers"] if k not in SKIP_HEADERS)
+    ctype = dict(result["headers"]).get("content-type", "")
+    body = canonical_html(result["body"], stored) if "html" in ctype and result["body"] else result["body"].decode("utf-8", "replace")
+    if "last_seen_at" in json.dumps(cookie):
+        cookie["session"] = [(k, "<time>" if k == "last_seen_at" else v) for k, v in cookie["session"]]
+    return {"status": result["status"], "headers": headers, "cookie": cookie, "body": body,
+            "etag": any(k == "etag" for k, _ in result["headers"])}
+
+
+def run(flow, sides):
+    browser = Browser(flow.get("user_agent", MODERN))
+    labels = Labels()
+    out = []
+    for i, step in enumerate(flow["steps"]):
+        side = sides[i % len(sides)]
+        if step.get("cookie"):
+            browser.jar["_web_session"] = COOKIES.seal(json.dumps(step["cookie"](browser)))
+        form = step.get("form")
+        form = form(browser) if callable(form) else form
+        headers = step.get("headers")
+        headers = headers(browser) if callable(headers) else headers
+        result = browser.request(side, step.get("method", "GET"), step["path"], form, headers)
+        out.append(record(browser, labels, result))
+    return out
+
+
+def diff(a, b):
+    problems = []
+    for key in ("status", "headers", "cookie", "etag"):
+        if a[key] != b[key]:
+            problems.append(f"{key}: Reference {json.dumps(a[key])[:600]}, other {json.dumps(b[key])[:600]}")
+    if a["body"] != b["body"]:
+        la, lb = a["body"].splitlines(), b["body"].splitlines()
+        n = next((i for i, (x, y) in enumerate(zip(la, lb)) if x != y), min(len(la), len(lb)))
+        problems.append("body differs at line {}: Reference {!r}, other {!r}".format(n + 1, "\n".join(la[max(0, n - 2): n + 3])[:500], "\n".join(lb[max(0, n - 2): n + 3])[:500]))
+    return problems
+
+
+def main(argv):
+    global COOKIES
+    from browser_flows import FLOWS
+    wanted = argv[1:]
+    COOKIES = Cookies()
+    results, failed = [], 0
+    for name, flow in FLOWS.items():
+        if wanted and name not in wanted:
+            continue
+        variants = {"reference": ["reference"], "candidate": ["candidate"],
+                    "alternating from the Reference": ["reference", "candidate"],
+                    "alternating from the Port": ["candidate", "reference"]}
+        runs = {label: run(flow, sides) for label, sides in variants.items()}
+        for label in list(variants)[1:]:
+            for i, (a, b) in enumerate(zip(runs["reference"], runs[label])):
+                step = flow["steps"][i]
+                problems = diff(a, b)
+                passed = not problems
+                failed += not passed
+                results.append({"flow": name, "variant": label, "step": i + 1, "request": f"{step.get('method', 'GET')} {step['path']}",
+                                "status": [a["status"], b["status"]], "passed": passed, "problems": problems})
+                if not passed:
+                    print(f"FAIL {name} [{label}] step {i + 1} {step.get('method', 'GET')} {step['path']}")
+                    for p in problems:
+                        print(f"    {p}")
+    out = PROJECT / "parity/results/browser.json"
+    out.parent.mkdir(exist_ok=True)
+    out.write_text(json.dumps({"cases": results}, indent=1))
+    print(f"HTML Parity: {len(results) - failed} of {len(results)} steps pass ({len({r['flow'] for r in results})} flows, 3 variants each)")
+    return 1 if failed or not results else 0
+
+
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    sys.exit(main(sys.argv))

@@ -86,30 +86,49 @@ impl Flash {
 }
 
 /// One request's session.
-pub struct Session<'a> {
-    cipher: &'a CookieCipher,
+pub struct Session {
+    cipher: CookieCipher,
     cookie_header: Option<Vec<u8>>,
-    /// The cookie's data after a reset (`unsigned_session_cookie`).
-    reset_to: Option<Map<String, Value>>,
+    /// The cookie's data, once read (`unsigned_session_cookie`); replaced
+    /// by a reset.
+    unpacked: Option<Map<String, Value>>,
     data: Option<Map<String, Value>>,
     /// `request.env[CSRF_TOKEN]`: the stored token this request uses.
     csrf: Option<String>,
     flash: Option<Flash>,
 }
 
-impl<'a> Session<'a> {
-    pub fn new(cipher: &'a CookieCipher, cookie_header: Option<&str>) -> Session<'a> {
-        Session { cipher, cookie_header: cookie_header.map(|h| h.as_bytes().to_vec()), reset_to: None, data: None, csrf: None, flash: None }
+impl Session {
+    pub fn new(cipher: &CookieCipher, cookie_header: Option<&str>) -> Session {
+        Session {
+            cipher: cipher.clone(),
+            cookie_header: cookie_header.map(|h| h.as_bytes().to_vec()),
+            unpacked: None,
+            data: None,
+            csrf: None,
+            flash: None,
+        }
+    }
+
+    /// `unpacked_cookie_data`, read once.
+    fn unpacked(&mut self) -> Result<&Map<String, Value>, Failure> {
+        if self.unpacked.is_none() {
+            self.unpacked = Some(self.unpacked_cookie_data()?);
+        }
+        Ok(self.unpacked.as_ref().expect("read above"))
+    }
+
+    /// `exists?`: the cookie names a session id. Reading a session that does
+    /// not exist gives nil without loading it; writing loads it.
+    fn exists(&mut self) -> Result<bool, Failure> {
+        Ok(!matches!(self.unpacked()?.get("session_id"), None | Some(Value::Null) | Some(Value::Bool(false))))
     }
 
     /// `load_session`: the cookie's data with a session id, raising (500)
     /// where Rails does.
     fn load(&mut self) -> Result<&mut Map<String, Value>, Failure> {
         if self.data.is_none() {
-            let mut data = match self.reset_to.take() {
-                Some(data) => data,
-                None => self.unpacked_cookie_data()?,
-            };
+            let mut data = self.unpacked()?.clone();
             if matches!(data.get("session_id"), None | Some(Value::Null) | Some(Value::Bool(false))) {
                 data.insert("session_id".into(), Value::String(generate_sid()));
             }
@@ -129,7 +148,11 @@ impl<'a> Session<'a> {
         }
     }
 
+    /// `session[key]` (`load_for_read!`).
     pub fn get(&mut self, key: &str) -> Result<Option<Value>, Failure> {
+        if self.data.is_none() && !self.exists()? {
+            return Ok(None);
+        }
         Ok(self.load()?.get(key).cloned())
     }
 
@@ -144,7 +167,7 @@ impl<'a> Session<'a> {
         self.load()?;
         let mut data = Map::new();
         data.insert("session_id".into(), Value::String(generate_sid()));
-        self.reset_to = Some(data);
+        self.unpacked = Some(data);
         self.data = None;
         self.load()?;
         self.csrf = None;
@@ -198,7 +221,7 @@ impl<'a> Session<'a> {
     /// was loaded.
     pub fn commit(mut self) -> Result<Option<String>, Failure> {
         if let Some(flash) = self.flash.take() {
-            let has_key = self.data.as_ref().is_some_and(|d| d.contains_key("flash"));
+            let has_key = self.get("flash")?.is_some() || self.data.as_ref().is_some_and(|d| d.contains_key("flash"));
             if !flash.flashes.is_empty() || has_key {
                 let value = flash.to_session_value();
                 self.load()?.insert("flash".into(), value);

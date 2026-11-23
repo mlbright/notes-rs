@@ -19,6 +19,9 @@ pub struct Config {
     pub models: PathBuf,
     /// The ONNX Runtime shared library (vendor/onnxruntime).
     pub onnxruntime: PathBuf,
+    /// The Rails app's `public` directory: static files and precompiled
+    /// assets.
+    pub public: PathBuf,
     /// APP_HOST: the only Host accepted, when set.
     pub app_host: Option<String>,
     /// SECRET_KEY_BASE: the Rails app's, so sessions carry over both ways.
@@ -34,12 +37,14 @@ impl Config {
         let storage = var("NOTES_STORAGE").ok_or("NOTES_STORAGE must name the Rails app's storage directory")?;
         let models = var("NOTES_MODELS").ok_or("NOTES_MODELS must name the Rails app's vendor/models directory")?;
         let onnxruntime = var("ORT_DYLIB_PATH").ok_or("ORT_DYLIB_PATH must name libonnxruntime.so")?;
+        let public = var("NOTES_PUBLIC").ok_or("NOTES_PUBLIC must name the Rails app's public directory")?;
         let secret_key_base = var("SECRET_KEY_BASE").ok_or("SECRET_KEY_BASE must be the Rails app's secret_key_base")?;
         let port = var("PORT").unwrap_or_else(|| "7070".into()).parse().map_err(|_| "PORT must be a number")?;
         Ok(Config {
             storage: storage.into(),
             models: models.into(),
             onnxruntime: onnxruntime.into(),
+            public: public.into(),
             app_host: var("APP_HOST"),
             secret_key_base,
             bind: var("BIND").unwrap_or_else(|| "127.0.0.1".into()),
@@ -55,6 +60,8 @@ pub struct State {
     pub limiter: Limiter,
     /// The `_web_session` cookie's cipher.
     pub cookies: rails_compat::message::CookieCipher,
+    /// The precompiled assets' digests.
+    pub assets: crate::html::Assets,
     /// `RetrievalSweepJob.last_run_at`, kept in memory (decision 6).
     pub last_sweep_at: Mutex<Option<rails_compat::time::Timestamp>>,
     query_embedder: Mutex<Option<Result<std::sync::Arc<Embedder>, String>>>,
@@ -65,12 +72,14 @@ impl State {
         let db = std::sync::Arc::new(db::Database::open(&config.storage, 4).map_err(|e| format!("could not open the database: {e}"))?);
         let embedding = crate::embedding::Worker::start(db.clone(), config.models.clone(), config.onnxruntime.clone());
         let cookies = rails_compat::message::CookieCipher::new(&config.secret_key_base);
+        let assets = crate::html::Assets::load(&config.public)?;
         Ok(State {
             config,
             db,
             embedding,
             limiter: Limiter::default(),
             cookies,
+            assets,
             last_sweep_at: Mutex::new(None),
             query_embedder: Mutex::new(None),
         })

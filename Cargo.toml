@@ -16,6 +16,8 @@ sha2 = "0.10"
 hmac = "0.12"
 aes-gcm = "=0.10.3"
 base64 = "0.22"
+bcrypt = "=0.17.1"
+askama = { version = "=0.16.1", default-features = false, features = ["config", "derive", "std"] }
 ort = { version = "=2.0.0-rc.15", default-features = false, features = ["load-dynamic", "api-31"] }
 # rusqlite 0.40 bundles SQLite 3.53.2 (libsqlite3-sys =0.38.2), the version the Reference runs.
 rusqlite = { version = "=0.40.2", features = ["bundled"] }
