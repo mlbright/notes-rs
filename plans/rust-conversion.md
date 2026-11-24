@@ -426,8 +426,8 @@ rollback (decision 15).
 | Graceful shutdown | fixed (`926d5e3`), rehearsed | SIGTERM drains requests in flight; background work is rebuilt from database state |
 | Performance and concurrency | pass | `parity/bench` (p95 ratios 0.06 to 0.24), `parity/concurrency` (16 clients, no failures, 783/s against 78/s) |
 | Logs and errors | done (operator's choice) | one journal line per request (method, path without query string, status, duration, request id) and every 500's cause under its request id; no parameters or search terms |
-| Switch mechanics (decision 14) | **open** | `deploy/notes-port.service.tmpl` and the make targets are not written yet |
-| Jobs across the Switch | **open** | Solid Queue jobs pending at the Switch (blob purges, analysis) are not run by the Port; drain the queue before switching |
+| Switch mechanics (decision 14) | written, not installed | notes branch `port-switch` (`bf925ec`, worktree `~/notes-switch`, not pushed): `notes-port.service.tmpl`, `install-port`, `switch-to-port`, `switch-to-rails`, `check-port-pin`, live-unit `update`/`restart`/`status`/`logs`, runbook in `deploy/DEPLOYMENT.md`; units pass `systemd-analyze verify`; the sandboxing first runs at `install-port` (a failure to answer `/up` switches back by itself) |
+| Jobs across the Switch | handled | `switch-to-port` refuses while Solid Queue has ready, claimed, scheduled or blocked jobs (production now: none; one failed RetrievalSweepJob from 2026-11-12, which never reruns); on the way back Rails' sweep embeds what the Port left, but images the Port attached and had not analyzed stay without dimensions |
 | Known differences | **operator to accept** | listed under "Step 6, second part" |
 | Reference findings 1 to 13 | **operator to schedule** | "Findings in the Reference" |
 | Security review of the Port | **proposed** | not run |
