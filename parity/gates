@@ -28,6 +28,9 @@ gate() {
 }
 
 gate verify bash -c 'bin/rails-to-rust verify --partial --force >parity/.seed/logs/verify.log 2>&1'
+# The toolkit's mutation parity leaves each side in the state it wrote, at
+# different moments; the read-only flows expect the seed.
+parity/reset reference >/dev/null && parity/reset candidate >/dev/null
 gate browser python3 parity/browser.py
 gate real-browser parity/real-browser
 gate switch-rehearsal parity/switch-rehearsal

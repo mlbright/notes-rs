@@ -411,6 +411,34 @@ as Latin-1; invalid UTF-8 anywhere in a POST body stops the Port's `_method` ove
 Rack would still apply it; an upload's object `inspect` as a direct-upload filename is
 refused; Thruster's deflate bytes and padding are not reproduced, only its decisions.
 
+## Review before the Switch (started 2026-11-24)
+
+Following the toolkit's rails-cutover checklist. Evidence is local: fixture copies and the local
+snapshot tier. There is no staging environment; the Switch goes to production with a guarded
+rollback (decision 15).
+
+| Item | Status | Evidence |
+|---|---|---|
+| Contract ledger | all implemented with evidence; `verified` awaits the operator | `plans/contracts.json`, `bin/rails-to-rust doctor` |
+| Configured gates | pass | `parity/gates`: verify (format, lint, tests, rollback, HTTP and mutation parity), Browser Parity 748, real browser 82, switch rehearsal 21 |
+| Local tier (real notes) | pass | `parity/local-check` 1,570 + rollback 785, `parity/local-html` 2,745 |
+| Rails → Port → Rails on copies | pass | `parity/switch-rehearsal`: sessions, open forms (edit, upload) and API tokens cross both ways; Rails reads every row and file |
+| Graceful shutdown | fixed (`926d5e3`), rehearsed | SIGTERM drains requests in flight; background work is rebuilt from database state |
+| Performance and concurrency | pass | `parity/bench` (p95 ratios 0.06 to 0.24), `parity/concurrency` (16 clients, no failures, 783/s against 78/s) |
+| Logs and errors | **open** | the Port logs no requests, and a 500 leaves no cause; Rails logs both |
+| Switch mechanics (decision 14) | **open** | `deploy/notes-port.service.tmpl` and the make targets are not written yet |
+| Jobs across the Switch | **open** | Solid Queue jobs pending at the Switch (blob purges, analysis) are not run by the Port; drain the queue before switching |
+| Known differences | **operator to accept** | listed under "Step 6, second part" |
+| Reference findings 1 to 13 | **operator to schedule** | "Findings in the Reference" |
+| Security review of the Port | **proposed** | not run |
+
+Deployment facts gathered (read-only): notes-web runs Thruster on :3002 and Puma on :3001 with
+`ProtectSystem=strict`, `PrivateTmp`, write access to `storage`, `log` and `tmp`,
+`TimeoutStopSec=30`, and a PATH of Ruby plus the system directories, so production Rails finds no
+`ffprobe` (in `~/.local/bin`) and would record no video or audio metadata. Production holds no video
+or audio yet (39 images, 5 application files, 2 texts). The Port's unit should copy that PATH so the
+two behave alike.
+
 ## Work order
 
 1. Reference fixes in notes. Done, deployed 2026-11-22 (`21b47f0`, `d087cb0`).
