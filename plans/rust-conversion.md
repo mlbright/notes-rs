@@ -423,7 +423,7 @@ rollback (decision 15).
 
 | Item | Status | Evidence |
 |---|---|---|
-| Contract ledger | all implemented with evidence; `verified` awaits the operator | `plans/contracts.json`, `bin/rails-to-rust doctor` |
+| Contract ledger | seven verified by the operator (2026-11-24): sessions, routing, data, mutations, views, storage, jobs; `realtime` not applicable; `operations` implemented, to verify once the deployment has run (`install-port` first exercises the unit's sandboxing) | `plans/contracts.json`; `bin/rails-to-rust doctor` passes but for operations |
 | Configured gates | pass | `parity/gates`: verify (format, lint, tests, rollback, HTTP and mutation parity), Browser Parity 748, real browser 82, switch rehearsal 21 |
 | Local tier (real notes) | pass | `parity/local-check` 1,570 + rollback 785, `parity/local-html` 2,745 |
 | Rails → Port → Rails on copies | pass | `parity/switch-rehearsal`: sessions, open forms (edit, upload) and API tokens cross both ways; Rails reads every row and file |

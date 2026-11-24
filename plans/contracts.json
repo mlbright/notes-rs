@@ -5,7 +5,7 @@
     {
       "id": "sessions",
       "description": "Cookies, signing, encryption, CSRF, authentication and old browser tabs",
-      "status": "implemented",
+      "status": "verified",
       "evidence": [
         "vectors/session.json",
         "vectors/browsers.json",
@@ -17,7 +17,7 @@
     {
       "id": "routing",
       "description": "Ordered recognition, URL generation, verbs, formats and nested params",
-      "status": "implemented",
+      "status": "verified",
       "evidence": [
         "vectors/routes.json",
         "vectors/routing.json",
@@ -30,7 +30,7 @@
     {
       "id": "data",
       "description": "Schema, encodings, nullability, typecasting and bidirectional writes",
-      "status": "implemented",
+      "status": "verified",
       "evidence": [
         "vectors/schema.json",
         "vectors/json-encoding.json",
@@ -43,7 +43,7 @@
     {
       "id": "mutations",
       "description": "Callbacks, transactions, cancellation, outbox and post-commit effects",
-      "status": "implemented",
+      "status": "verified",
       "evidence": [
         "parity/mutations.py",
         "parity/snapshot.py"
@@ -53,7 +53,7 @@
     {
       "id": "views",
       "description": "Templates, helper escaping, frontend assets and browser interactions",
-      "status": "implemented",
+      "status": "verified",
       "evidence": [
         "vectors/markdown.json",
         "vectors/helpers.json",
@@ -68,7 +68,7 @@
     {
       "id": "storage",
       "description": "Existing keys, checksums, signatures, variants, ranges and downloads",
-      "status": "implemented",
+      "status": "verified",
       "evidence": [
         "vectors/blobs.json",
         "vectors/storage.json",
@@ -82,7 +82,7 @@
     {
       "id": "jobs",
       "description": "Claims, retry, schedules, shutdown, mail and external integrations",
-      "status": "implemented",
+      "status": "verified",
       "evidence": [
         "vectors/schedule.json",
         "vectors/passages.json",
@@ -101,14 +101,18 @@
     {
       "id": "operations",
       "description": "Environment, readiness, deployment, metrics and rollback rehearsal",
-      "status": "pending",
+      "status": "implemented",
       "evidence": [
         "vectors/runtime.json",
         "parity/rollback",
         "reference-tools/load-all.rb",
         "vectors/rack_mime.json",
         "parity/browser_flows.py",
-        "parity/bench"
+        "parity/bench",
+        "parity/switch-rehearsal",
+        "parity/concurrency",
+        "parity/gates",
+        "crates/app/src/log.rs"
       ],
       "notes": "Rollback rehearsal configured and passing: Rails reads the Port-written scenario state through Active Record exactly as its own (rows, files, checksums, migrations, FTS integrity) and read-side Parity passes on it. Readiness, drain, deployment units and metrics are pending."
     }

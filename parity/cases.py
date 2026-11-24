@@ -203,5 +203,10 @@ case("request-id-echo", "/api/v1/notes/3", headers={"X-Request-Id": "abc"})
 
 ids = [c["id"] for c in cases]
 assert len(ids) == len(set(ids)), "duplicate case ids"
-Path(__file__).with_name("cases.json").write_text(json.dumps({"version": 1, "cases": cases}, indent=1, ensure_ascii=False) + "\n")
+# The pinned Reference the cases were written for, as the contract ledger's
+# evidence must name it.
+import tomllib
+pin = tomllib.loads(Path(__file__).resolve().parent.parent.joinpath("migration.toml").read_text())["project"]["reference_sha"]
+Path(__file__).with_name("cases.json").write_text(
+    json.dumps({"version": 1, "reference_sha": pin, "cases": cases}, indent=1, ensure_ascii=False) + "\n")
 print(f"wrote {len(cases)} cases")
