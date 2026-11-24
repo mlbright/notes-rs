@@ -490,6 +490,14 @@ fn bulk_export(state: &State, ctx: &Context<'_>, user: &UsersRow) -> Result<Resp
     struct Files {
         files: Vec<ExportJson>,
     }
+    let files = export_files(state, ctx, user)?.into_iter().map(|(filename, content)| ExportJson { filename, content }).collect();
+    Ok(render_json(ctx, 200, rjson::render_vec(&Files { files })))
+}
+
+/// Both bulk exports' files: the user's untrashed notes (those in
+/// `note_ids` when present), each as "<title or note-ID>.md" and its
+/// Markdown, in id order.
+pub(crate) fn export_files(state: &State, ctx: &Context<'_>, user: &UsersRow) -> Result<Vec<(String, String)>, Failure> {
     let params = ctx.params()?;
     let mut sql = r#"SELECT "notes".* FROM "notes" WHERE "notes"."user_id" = ? AND "notes"."trashed" = ?"#.to_string();
     let mut binds = vec![Value::Integer(user.id), Value::Integer(0)];
@@ -502,14 +510,13 @@ fn bulk_export(state: &State, ctx: &Context<'_>, user: &UsersRow) -> Result<Resp
         binds.extend(ids);
     }
     let notes = state.db.read(|c| query_rows(c, &sql, &binds, rows::note))?;
-    let files = notes
+    Ok(notes
         .iter()
         .map(|note| {
             let name = note.title.as_deref().filter(|t| !ruby::is_blank(t)).map(str::to_string).unwrap_or(format!("note-{}", note.id));
-            ExportJson { filename: format!("{name}.md"), content: to_markdown(note) }
+            (format!("{name}.md"), to_markdown(note))
         })
-        .collect();
-    Ok(render_json(ctx, 200, rjson::render_vec(&Files { files })))
+        .collect())
 }
 
 /// An ID as Active Record binds it in `where(id: value)`.

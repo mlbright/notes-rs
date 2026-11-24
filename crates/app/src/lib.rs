@@ -29,3 +29,4 @@ pub mod static_files;
 pub mod uploads;
 pub mod views;
 pub mod web;
+pub mod zip;

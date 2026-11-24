@@ -296,6 +296,8 @@ def record(browser, labels, result):
     headers = sorted((k, DISK_TOKEN.sub(disk_token, v) if k == "location" else v) for k, v in result["headers"] if k not in SKIP_HEADERS)
     ctype = dict(result["headers"]).get("content-type", "")
     body = canonical_html(result["body"], stored) if "html" in ctype and result["body"] else result["body"].decode("utf-8", "replace")
+    if ctype.startswith("application/zip"):
+        body = canonical_zip(result["body"])
     if "json" in ctype:
         # Blob keys made during the run are random, their times the run's.
         import snapshot as snap
@@ -304,6 +306,30 @@ def record(browser, labels, result):
         cookie["session"] = [(k, "<time>" if k == "last_seen_at" else v) for k, v in cookie["session"]]
     return {"status": result["status"], "headers": headers, "cookie": cookie, "body": body,
             "etag": any(k == "etag" for k, _ in result["headers"])}
+
+
+def canonical_zip(data):
+    """A zip as hex with its entries' DOS times zeroed (each side stamps
+    the moment it zips), each checked to be within ten minutes of now, in
+    local time; local and central headers are found by signature."""
+    import datetime
+    import struct
+    b = bytearray(data)
+    stale = []
+    now = datetime.datetime.now()
+    for signature, at in ((b"PK\x03\x04", 10), (b"PK\x01\x02", 12)):
+        i = b.find(signature)
+        while i != -1:
+            t, d = struct.unpack_from("<HH", b, i + at)
+            try:
+                when = datetime.datetime(1980 + (d >> 9), (d >> 5) & 15, d & 31, t >> 11, (t >> 5) & 63, (t & 31) * 2)
+                if abs((when - now).total_seconds()) > 600:
+                    stale.append(when.isoformat())
+            except ValueError:
+                stale.append(f"{t:#x}/{d:#x}")
+            b[i + at:i + at + 4] = b"\0\0\0\0"
+            i = b.find(signature, i + 4)
+    return f"zip {bytes(b).hex()} times {'now' if not stale else stale}"
 
 
 BOUNDARY = "----ParityFormBoundary7MA4YWxkTrZu0gW"

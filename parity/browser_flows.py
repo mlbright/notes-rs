@@ -261,6 +261,17 @@ FLOWS["direct uploads"] = {"mutating": True, "steps": [
      "form": lambda b: token("/notes/17/attachments", "post")(b, {"files[]": [b.saved["never"]["signed_id"]]})},
 ]}
 
+# The HTML bulk export (no page links to it): a zip of the user's
+# untrashed notes, or of those in note_ids, sent as an attachment.
+FLOWS["bulk export"] = {"steps": signin_as(ADA) + [
+    {"path": "/notes"},
+    {"method": "POST", "path": "/notes/bulk_export", "form": with_form("/notes", "post")},
+    {"method": "POST", "path": "/notes/bulk_export", "form": with_form("/notes", "post", **{"note_ids[]": ["3", "1", "999", "24"]})},
+    {"method": "POST", "path": "/notes/bulk_export", "form": with_form("/notes", "post", note_ids="2")},
+    {"method": "POST", "path": "/notes/bulk_export", "form": with_form("/notes", "post", **{"note_ids[]": ["16"]})},
+    {"method": "POST", "path": "/notes/bulk_export"},
+]}
+
 FLOWS["Bo writes notes"] = {"mutating": True, "steps": signin_as(BO) + [
     {"path": "/notes/new"},
     {"method": "POST", "path": "/notes", "form": with_form("/notes", "post", **{"note[title]": "Fresh", "note[body]": "hello\nworld", "note[tag_ids][]": ["5", ""]})},

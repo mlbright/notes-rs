@@ -323,6 +323,7 @@ pub fn notes(state: &State, ctx: &Context<'_>, action: &str) -> Result<Response,
             }
             ("show", Some(note)) => show(&mut c, &user, &note),
             ("export", Some(note)) => Ok(export(&c, &note)),
+            ("bulk_export", _) => bulk_export(&c, &user),
             (action, note) => write(&mut c, &user, action, note),
         }
     })())
@@ -602,6 +603,22 @@ fn export(c: &Controller<'_>, note: &NotesRow) -> Response {
     response.set("content-disposition", rails_compat::message::content_disposition("attachment", &format!("{title}.md")));
     response.set("content-transfer-encoding", "binary");
     response
+}
+
+/// `bulk_export`: the notes zipped as rubyzip zips them, sent as
+/// `notes-export-<Date.current>.zip` (the app's zone is UTC). A title that
+/// starts with "/" makes rubyzip raise.
+fn bulk_export(c: &Controller<'_>, user: &UsersRow) -> Action {
+    let files: Vec<(String, Vec<u8>)> =
+        crate::controllers::export_files(c.state, c.ctx, user)?.into_iter().map(|(name, content)| (name, content.into_bytes())).collect();
+    let zip = crate::zip::write(&files, crate::zip::DosTime::now).map_err(|_| Failure::Internal)?;
+    let today = rails_compat::time::Timestamp::now().civil();
+    let filename = format!("notes-export-{:04}-{:02}-{:02}.zip", today.year, today.month, today.day);
+    let mut response = Response::new(200, "application/zip", zip);
+    c.headers(&mut response);
+    response.set("content-disposition", rails_compat::message::content_disposition("attachment", &filename));
+    response.set("content-transfer-encoding", "binary");
+    Ok(response)
 }
 
 /// The HTML form's `note_params`: `params.require(:note).permit(:title,
