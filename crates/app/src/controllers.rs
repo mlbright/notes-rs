@@ -18,8 +18,8 @@ use crate::state::State;
 use crate::web::{Context, DEFAULT_HEADERS, Failure, Response};
 
 impl From<db::rusqlite::Error> for Failure {
-    fn from(_: db::rusqlite::Error) -> Failure {
-        Failure::Internal
+    fn from(error: db::rusqlite::Error) -> Failure {
+        crate::log::internal(error)
     }
 }
 

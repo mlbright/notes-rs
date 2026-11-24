@@ -439,7 +439,7 @@ impl<'r> Controller<'r> {
             };
             crate::views::layout(&view, &page.body, flash)
         }
-        .map_err(|_| Failure::Internal)?;
+        .map_err(crate::log::internal)?;
         let mut response = Response::new(page.status, "text/html; charset=utf-8", html.into_bytes());
         self.headers(&mut response);
         if !frame && !bare {

@@ -42,6 +42,12 @@ impl DosTime {
 #[derive(Debug, PartialEq, Eq)]
 pub struct EntryNameError;
 
+impl std::fmt::Display for EntryNameError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Zip::EntryNameError: a note's title makes an entry name starting with / or over 65,535 characters")
+    }
+}
+
 unsafe extern "C" fn zalloc(_: libz_sys::voidpf, items: libz_sys::uInt, size: libz_sys::uInt) -> libz_sys::voidpf {
     // SAFETY: plain allocation for zlib, freed by `zfree`.
     unsafe { libc::calloc(items as usize, size as usize) }

@@ -611,7 +611,7 @@ fn export(c: &Controller<'_>, note: &NotesRow) -> Response {
 fn bulk_export(c: &Controller<'_>, user: &UsersRow) -> Action {
     let files: Vec<(String, Vec<u8>)> =
         crate::controllers::export_files(c.state, c.ctx, user)?.into_iter().map(|(name, content)| (name, content.into_bytes())).collect();
-    let zip = crate::zip::write(&files, crate::zip::DosTime::now).map_err(|_| Failure::Internal)?;
+    let zip = crate::zip::write(&files, crate::zip::DosTime::now).map_err(crate::log::internal)?;
     let today = rails_compat::time::Timestamp::now().civil();
     let filename = format!("notes-export-{:04}-{:02}-{:02}.zip", today.year, today.month, today.day);
     let mut response = Response::new(200, "application/zip", zip);

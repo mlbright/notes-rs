@@ -260,11 +260,15 @@ impl ThrusterCache {
 
 /// Handles one request through the whole pipeline.
 pub fn handle(state: &State, request: Request) -> Response {
+    let started = Instant::now();
+    let (method, path) = (request.method.clone(), request.path.clone());
     // Thruster's gzip stage wraps the rest, its cache included.
     let head = request.method == "HEAD";
     let accepts = crate::gzip::accepts_gzip(request.header("accept-encoding"));
     let mut response = thruster(state, request);
     crate::gzip::apply(head, accepts, &mut response);
+    crate::log::request(&method, &path, response.status, started.elapsed(), response.header("x-request-id"));
+    crate::log::set_request_id(None);
     response
 }
 
@@ -355,6 +359,7 @@ fn error_page(request: &Request, failure: Failure, format: Option<&str>) -> Resp
 fn inside_ssl(state: &State, request: &mut Request, started: Instant, host: String, host_with_port: String) -> Result<Response, Response> {
     method_override(request)?;
     let request_id = request_id(request);
+    crate::log::set_request_id(Some(&request_id));
     let mut response = show_exceptions(state, request, host, host_with_port);
     response.set("x-request-id", request_id);
     response.set("x-runtime", format!("{:.6}", started.elapsed().as_secs_f64()));

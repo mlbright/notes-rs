@@ -211,9 +211,9 @@ pub fn update(state: &State, ctx: &Context<'_>) -> Result<Response, Failure> {
     let data: &[u8] = if consumed { &[] } else { &ctx.request.body };
     let path = uploads::path_for(state, key);
     if let Some(dir) = path.parent() {
-        std::fs::create_dir_all(dir).map_err(|_| Failure::Internal)?;
+        std::fs::create_dir_all(dir).map_err(crate::log::internal)?;
     }
-    std::fs::write(&path, data).map_err(|_| Failure::Internal)?;
+    std::fs::write(&path, data).map_err(crate::log::internal)?;
     if let Some(checksum) = token.get("checksum").and_then(Value::as_str) {
         use base64::Engine;
         use md5::Digest;

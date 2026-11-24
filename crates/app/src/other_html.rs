@@ -707,7 +707,7 @@ pub fn passwords(state: &State, ctx: &Context<'_>, action: &str) -> Result<Respo
                                     return Err(Failure::Internal.into());
                                 }
                                 let digest = bcrypt::hash_with_result(secret, 12)
-                                    .map_err(|_| Failure::Internal)?
+                                    .map_err(crate::log::internal)?
                                     .format_for_version(bcrypt::Version::TwoA);
                                 after.password_digest = Some(digest);
                                 password = Some(text);

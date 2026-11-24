@@ -40,10 +40,9 @@ async fn handle(
         remote_ip: peer.ip().to_string(),
         original_method: None,
     };
-    let response = tokio::task::spawn_blocking(move || web::handle(&state, request)).await.unwrap_or_else(|_| web::Response {
-        status: 500,
-        headers: vec![("content-type".into(), "text/html; charset=UTF-8".into())],
-        body: vec![],
+    let response = tokio::task::spawn_blocking(move || web::handle(&state, request)).await.unwrap_or_else(|error| {
+        notes::log::error(format!("the request handler panicked: {error}"));
+        web::Response { status: 500, headers: vec![("content-type".into(), "text/html; charset=UTF-8".into())], body: vec![] }
     });
     let chunked = response.headers.iter().any(|(k, v)| k == "transfer-encoding" && v == "chunked");
     let body = if chunked {
@@ -104,6 +103,7 @@ async fn serve() -> Result<(), Box<dyn std::error::Error>> {
     notes::analysis::Worker::start(state.clone());
     let app = Router::new().fallback(handle).with_state(state);
     let listener = tokio::net::TcpListener::bind(&address).await?;
+    eprintln!("notes: listening on {address}");
     axum::serve(listener, app.into_make_service_with_connect_info::<SocketAddr>()).with_graceful_shutdown(shutdown()).await?;
     Ok(())
 }

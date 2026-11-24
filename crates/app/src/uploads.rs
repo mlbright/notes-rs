@@ -81,9 +81,9 @@ impl Blob {
         }
         let chunk = if self.byte_size > 0 {
             use std::io::Read;
-            let mut file = std::fs::File::open(path_for(state, &self.key)).map_err(|_| Failure::Internal)?;
+            let mut file = std::fs::File::open(path_for(state, &self.key)).map_err(crate::log::internal)?;
             let mut chunk = Vec::with_capacity(4096);
-            file.by_ref().take(4096).read_to_end(&mut chunk).map_err(|_| Failure::Internal)?;
+            file.by_ref().take(4096).read_to_end(&mut chunk).map_err(crate::log::internal)?;
             chunk
         } else {
             Vec::new()
@@ -341,9 +341,9 @@ pub fn attach(state: &State, note: &NotesRow, attachables: Vec<Attachable>) -> R
         if let Some(upload) = &new.data {
             let path = path_for(state, &new.blob.key);
             if let Some(dir) = path.parent() {
-                std::fs::create_dir_all(dir).map_err(|_| Failure::Internal)?;
+                std::fs::create_dir_all(dir).map_err(crate::log::internal)?;
             }
-            std::fs::write(&path, &upload.data).map_err(|_| Failure::Internal)?;
+            std::fs::write(&path, &upload.data).map_err(crate::log::internal)?;
         }
     }
     // Then each attachment's analyze_blob_later.

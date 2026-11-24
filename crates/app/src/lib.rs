@@ -13,6 +13,7 @@ pub mod embedding;
 pub mod gzip;
 pub mod html;
 pub mod jobs;
+pub mod log;
 pub mod marcel;
 pub mod marcel_tables;
 pub mod mime;
