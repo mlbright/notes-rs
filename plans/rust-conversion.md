@@ -412,7 +412,8 @@ none, since none writes data Rails cannot read): AES-CBC cookies (Rails before 5
 read as no cookie; multipart text in charsets other than UTF-8, US-ASCII and Latin-1 is read
 as Latin-1; invalid UTF-8 anywhere in a POST body stops the Port's `_method` override, where
 Rack would still apply it; an upload's object `inspect` as a direct-upload filename is
-refused; Thruster's deflate bytes and padding are not reproduced, only its decisions.
+refused; Thruster's deflate bytes and padding are not reproduced, only its decisions; request
+bodies over 256 MiB are refused with 413 (Rails accepts any size onto disk; the security review).
 
 ## Review before the Switch (started 2026-11-24)
 
@@ -431,9 +432,9 @@ rollback (decision 15).
 | Logs and errors | done (operator's choice) | one journal line per request (method, path without query string, status, duration, request id) and every 500's cause under its request id; no parameters or search terms |
 | Switch mechanics (decision 14) | written, not installed | notes branch `port-switch` (`bf925ec`, worktree `~/notes-switch`, not pushed): `notes-port.service.tmpl`, `install-port`, `switch-to-port`, `switch-to-rails`, `check-port-pin`, live-unit `update`/`restart`/`status`/`logs`, runbook in `deploy/DEPLOYMENT.md`; units pass `systemd-analyze verify`; the sandboxing first runs at `install-port` (a failure to answer `/up` switches back by itself) |
 | Jobs across the Switch | handled | `switch-to-port` refuses while Solid Queue has ready, claimed, scheduled or blocked jobs (production now: none; one failed RetrievalSweepJob from 2026-11-12, which never reruns); on the way back Rails' sweep embeds what the Port left, but images the Port attached and had not analyzed stay without dimensions |
-| Known differences | accepted by the operator (2026-11-24) | the five listed under "Step 6, second part"; none writes data Rails cannot read |
+| Known differences | accepted by the operator (2026-11-24) | the six listed under "Step 6, second part"; none writes data Rails cannot read |
 | Reference findings 1 to 13 | scheduled by the operator (2026-11-24) | switch with them open; after the Switch, fix 6, 7, 9, 10 and 12 in the Port as rollback-safe changes, and build double-click editing or drop its promise from AGENTS.md (13) |
-| Security review of the Port | done (focused, in session) | see "Security review" below: two weaknesses found and fixed; a 256 MiB body limit awaits the operator's acceptance as a difference |
+| Security review of the Port | done (focused, in session) | see "Security review" below: two weaknesses found and fixed; the 256 MiB body limit accepted by the operator as difference 6 |
 
 ### Security review (2026-11-24)
 
@@ -445,8 +446,8 @@ Found and fixed:
   multi-gigabyte upload could exhaust the machine's memory (7.8 GB, about 4.8 GB free), where Puma
   spools to disk. Bodies are now limited to 256 MiB (ten 25 MB attachments and their form): a
   larger declared length is refused with 413 before reading, a chunked body at the limit, and a
-  body cut short is a 400 instead of silently empty. Rails accepts any size; **the limit is a sixth
-  known difference for the operator to accept**.
+  body cut short is a 400 instead of silently empty. Rails accepts any size; the operator accepted
+  the limit as the sixth known difference on 2026-11-24.
 - **A panicking read leaked its connection.** The reader pool (four connections) lost one per
   panic inside a read, so four panics would have hung every later read. A lease now returns the
   connection while unwinding (`crates/db/tests/open.rs`).
