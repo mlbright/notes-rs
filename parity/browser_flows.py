@@ -6,6 +6,7 @@ A step is {"method", "path", "form", "headers", "cookie"}; "form" and
 synthetic seed users appear here (parity/build-seed).
 """
 from html import unescape
+from pathlib import Path
 
 BO = {"email": "bo@example.com", "password": "fixture-bo-password"}
 JSON = "application/json"
@@ -208,6 +209,56 @@ FLOWS["attachments written"] = {"mutating": True, "steps": signin_as(ADA) + [
     {"path": "@location"},
     {"method": "POST", "path": "/notes/17/attachments/99", "form": with_form("/notes/17", "delete")},
     {"method": "POST", "path": "/notes/99/attachments", "form": with_form("/notes/17/attachments", "post", **{"files[]": ["", NO_FILE]})},
+]}
+
+# Direct uploads (Active Storage's engine routes; the app's pages do not
+# use them): a blob made with only a CSRF token, its file PUT to the signed
+# disk URL, then attached by signed id, which identifies and analyzes it.
+def md5_b64(data):
+    import base64
+    import hashlib
+    return base64.b64encode(hashlib.md5(data).digest()).decode()
+
+
+PNG = (Path(__file__).resolve().parent.parent / "reference/web/public/icon.png").read_bytes()
+CSRF = lambda b: {"X-CSRF-Token": b.meta_token(), "Accept": "application/json"}
+DIRECT = "/rails/active_storage/direct_uploads"
+url_of = lambda name: lambda b: b.saved[name]["direct_upload"]["url"].replace("https://notes.test", "")
+FLOWS["direct uploads"] = {"mutating": True, "steps": [
+    {"path": "/login"},
+    {"method": "POST", "path": DIRECT, "json": {"blob": {"filename": "a.txt", "byte_size": 6, "checksum": md5_b64(b"hello\n")}}},
+    {"method": "POST", "path": DIRECT, "headers": CSRF, "save": "text", "json": {"blob": {
+        "filename": "  direct:one.txt ", "byte_size": 6, "checksum": md5_b64(b"hello\n"), "content_type": "text/plain",
+        "metadata": {"custom": "x", "analyzed": True, "identified": True, "nested": {"a": [1, None]}}}}},
+    {"method": "PUT", "path": url_of("text"), "raw": (b"hello\n", "text/plain")},
+    {"method": "PUT", "path": url_of("text"), "raw": (b"hello\n", "text/html")},
+    {"method": "PUT", "path": url_of("text"), "raw": (b"hello", "text/plain")},
+    {"method": "PUT", "path": url_of("text"), "raw": (b"HELLO\n", "text/plain")},
+    {"method": "PUT", "path": url_of("text"), "raw": (b"hello\n", "text/plain; charset=utf-8")},
+    {"method": "PUT", "path": "/rails/active_storage/disk/nope", "raw": (b"hello\n", "text/plain")},
+    {"method": "POST", "path": DIRECT, "headers": CSRF, "save": "png", "json": {"blob": {
+        "filename": "shot.png", "byte_size": len(PNG), "checksum": md5_b64(PNG), "content_type": "application/octet-stream"}}},
+    {"method": "PUT", "path": url_of("png"), "raw": (PNG, "application/octet-stream")},
+    {"method": "POST", "path": DIRECT, "headers": CSRF, "save": "never", "json": {"blob": {
+        "filename": "never.txt", "byte_size": 3, "checksum": md5_b64(b"abc"), "content_type": "text/plain"}}},
+    {"method": "POST", "path": DIRECT, "headers": CSRF, "json": {}},
+    {"method": "POST", "path": DIRECT, "headers": CSRF, "json": {"blob": []}},
+    {"method": "POST", "path": DIRECT, "headers": CSRF, "json": {"blob": {}}},
+    {"method": "POST", "path": DIRECT, "headers": CSRF, "json": {"blob": {"other": 1}}},
+    {"method": "POST", "path": DIRECT, "headers": CSRF, "json": {"blob": {"filename": "x"}}},
+    {"method": "POST", "path": DIRECT, "headers": CSRF, "json": {"blob": {"filename": "x", "byte_size": 1, "checksum": " "}}},
+    {"method": "POST", "path": DIRECT, "headers": CSRF, "json": {"blob": {"filename": None, "byte_size": 1, "checksum": "c"}}},
+    {"method": "POST", "path": DIRECT, "headers": CSRF, "json": {"blob": {"filename": 5, "byte_size": "12abc", "checksum": True, "metadata": "flat"}}},
+    {"method": "POST", "path": DIRECT, "headers": CSRF, "json": {"blob": {"filename": 1.5, "byte_size": 2.9, "checksum": "c", "content_type": "Image/PNG"}}},
+    {"method": "POST", "path": DIRECT, "headers": CSRF, "json": {"blob": {"filename": "big", "byte_size": "", "checksum": "c"}}},
+    {"method": "POST", "path": DIRECT, "form": lambda b: {"authenticity_token": b.meta_token(), "blob[filename]": "form.txt", "blob[byte_size]": "4", "blob[checksum]": "c"}},
+] + signin_as(ADA) + [
+    {"path": "/notes/17"},
+    {"method": "POST", "path": "/notes/17/attachments",
+     "form": lambda b: token("/notes/17/attachments", "post")(b, {"files[]": ["", b.saved["text"]["signed_id"], b.saved["png"]["signed_id"]]})},
+    {"path": "@location"},
+    {"method": "POST", "path": "/notes/17/attachments",
+     "form": lambda b: token("/notes/17/attachments", "post")(b, {"files[]": [b.saved["never"]["signed_id"]]})},
 ]}
 
 FLOWS["Bo writes notes"] = {"mutating": True, "steps": signin_as(BO) + [

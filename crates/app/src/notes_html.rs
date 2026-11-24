@@ -549,11 +549,18 @@ fn attachments(
         .collect::<Result<_, _>>()?;
     let mut out = Vec::new();
     for (id, blob_id) in list {
-        let filename: Option<String> = db
+        // The stored filename may be any bytes; `attachment.filename` shows
+        // ActiveStorage::Filename#to_s, the sanitized form.
+        let filename: Option<Vec<u8>> = db
             .prepare_cached(r#"SELECT "active_storage_blobs".* FROM "active_storage_blobs" WHERE "active_storage_blobs"."id" = ? LIMIT ?"#)?
-            .query_row((blob_id, 1), |r| r.get("filename"))
+            .query_row((blob_id, 1), |r| {
+                Ok(match r.get_ref("filename")? {
+                    db::rusqlite::types::ValueRef::Text(t) | db::rusqlite::types::ValueRef::Blob(t) => t.to_vec(),
+                    _ => Vec::new(),
+                })
+            })
             .optional()?;
-        let filename = filename.unwrap_or_default();
+        let filename = rails_compat::message::sanitize_filename(&String::from_utf8_lossy(&filename.unwrap_or_default()));
         out.push(AttachmentView { id, href: rails_compat::message::blob_path(verifier, blob_id, &filename), filename });
     }
     Ok(out)

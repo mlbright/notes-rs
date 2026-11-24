@@ -183,8 +183,9 @@ class Browser:
         self.user_agent = user_agent
         self.page = None  # the last HTML body
         self.last_location = ""
+        self.saved = {}  # JSON responses steps saved by name
 
-    def request(self, side, method, path, form=None, headers=None):
+    def request(self, side, method, path, form=None, headers=None, raw=None):
         conn = http.client.HTTPConnection(*SIDES[side], timeout=30)
         h = {"Host": HOST, "User-Agent": self.user_agent, "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"}
         h.update(headers or {})
@@ -193,6 +194,9 @@ class Browser:
         body = None
         if form is not None:
             body, h["Content-Type"] = encode_form(form)
+        elif raw is not None:
+            body, content_type = raw
+            h.setdefault("Content-Type", content_type)
         h = {k: v for k, v in h.items() if v is not None}
         conn.request(method, path, body=body, headers=h)
         r = conn.getresponse()
@@ -264,6 +268,9 @@ def disk_token(m):
     valid = hmac.compare_digest(hmac.new(STORAGE_KEY, data.encode(), hashlib.sha1).hexdigest(), digest)
     try:
         envelope = json.loads(base64.b64decode(data))["_rails"]
+        payload = envelope.get("data")
+        if isinstance(payload, dict) and re.fullmatch(r"[0-9a-z]{28}", str(payload.get("key", ""))):
+            payload["key"] = "<random key>"  # SecureRandom.base36(28), made during the run
         exp = envelope.get("exp", "")
         import datetime
         ahead = (datetime.datetime.fromisoformat(exp.replace("Z", "+00:00")) - datetime.datetime.now(datetime.timezone.utc)).total_seconds()
@@ -289,6 +296,10 @@ def record(browser, labels, result):
     headers = sorted((k, DISK_TOKEN.sub(disk_token, v) if k == "location" else v) for k, v in result["headers"] if k not in SKIP_HEADERS)
     ctype = dict(result["headers"]).get("content-type", "")
     body = canonical_html(result["body"], stored) if "html" in ctype and result["body"] else result["body"].decode("utf-8", "replace")
+    if "json" in ctype:
+        # Blob keys made during the run are random, their times the run's.
+        import snapshot as snap
+        body = snap.mask(re.sub(r'"key":"[0-9a-z]{28}"', '"key":"<random key>"', DISK_TOKEN.sub(disk_token, body)))
     if "last_seen_at" in json.dumps(cookie):
         cookie["session"] = [(k, "<time>" if k == "last_seen_at" else v) for k, v in cookie["session"]]
     return {"status": result["status"], "headers": headers, "cookie": cookie, "body": body,
@@ -328,10 +339,17 @@ def run(flow, sides, nonce=""):
         form = form(browser) if callable(form) else form
         headers = step.get("headers")
         headers = headers(browser) if callable(headers) else headers
-        path = step["path"].replace("{nonce}", nonce)
+        path = step["path"](browser) if callable(step["path"]) else step["path"].replace("{nonce}", nonce)
         if path == "@location":
             path = browser.last_location.replace("https://notes.test", "")
-        result = browser.request(side, step.get("method", "GET"), path, form, headers)
+        raw = step.get("raw")
+        raw = raw(browser) if callable(raw) else raw
+        if "json" in step:
+            value = step["json"](browser) if callable(step["json"]) else step["json"]
+            raw = (json.dumps(value).encode(), "application/json")
+        result = browser.request(side, step.get("method", "GET"), path, form, headers, raw)
+        if step.get("save") and result["status"] == 200:
+            browser.saved[step["save"]] = json.loads(result["body"])
         loc = dict(result["headers"]).get("location")
         if loc:
             browser.last_location = loc
@@ -431,7 +449,7 @@ def main(argv):
                 problems = diff(a, b)
                 passed = not problems
                 failed += not passed
-                results.append({"flow": name, "variant": label, "step": i + 1, "request": f"{step.get('method', 'GET')} {step['path']}",
+                results.append({"flow": name, "variant": label, "step": i + 1, "request": f"{step.get('method', 'GET')} {step['path'] if isinstance(step['path'], str) else step.get('label', '(computed path)')}",
                                 "status": [a["status"], b["status"]], "passed": passed, "problems": problems})
                 if not passed:
                     print(f"FAIL {name} [{label}] step {i + 1} {step.get('method', 'GET')} {step['path']}")

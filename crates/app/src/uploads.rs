@@ -34,6 +34,7 @@ pub struct Blob {
     pub filename: Vec<u8>,
     pub content_type: Option<String>,
     pub metadata: Option<String>,
+    pub byte_size: i64,
     pub checksum: Option<String>,
 }
 
@@ -48,6 +49,7 @@ pub fn blob_row(r: &db::rusqlite::Row<'_>) -> db::rusqlite::Result<Blob> {
         filename,
         content_type: r.get("content_type")?,
         metadata: r.get("metadata")?,
+        byte_size: r.get("byte_size")?,
         checksum: r.get("checksum")?,
     })
 }
@@ -58,11 +60,39 @@ impl Blob {
         rails_compat::message::sanitize_filename(&String::from_utf8_lossy(&self.filename))
     }
 
-    fn analyzed(&self) -> bool {
+    fn flag(&self, name: &str) -> bool {
         self.metadata
             .as_deref()
             .and_then(|m| serde_json::from_str::<Map<String, Value>>(m).ok())
-            .is_some_and(|m| m.get("analyzed").is_some_and(|v| *v != Value::Null && *v != Value::Bool(false)))
+            .is_some_and(|m| m.get(name).is_some_and(|v| *v != Value::Null && *v != Value::Bool(false)))
+    }
+
+    fn analyzed(&self) -> bool {
+        self.flag("analyzed")
+    }
+
+    /// `identify_without_saving` for a blob made before its file arrived
+    /// (a direct upload): Marcel's type from its first 4 KB, the sanitized
+    /// filename and its declared type, and `identified: true`. A missing
+    /// file raises (FileNotFoundError).
+    fn identify(&mut self, state: &State) -> Result<bool, Failure> {
+        if self.flag("identified") {
+            return Ok(false);
+        }
+        let chunk = if self.byte_size > 0 {
+            use std::io::Read;
+            let mut file = std::fs::File::open(path_for(state, &self.key)).map_err(|_| Failure::Internal)?;
+            let mut chunk = Vec::with_capacity(4096);
+            file.by_ref().take(4096).read_to_end(&mut chunk).map_err(|_| Failure::Internal)?;
+            chunk
+        } else {
+            Vec::new()
+        };
+        self.content_type = Some(crate::marcel::for_(Some(&chunk), Some(&self.sanitized_filename()), self.content_type.as_deref()));
+        let mut extra = Map::new();
+        extra.insert("identified".into(), Value::Bool(true));
+        self.metadata = Some(merged_metadata(self.metadata.as_deref(), extra));
+        Ok(true)
     }
 }
 
@@ -211,9 +241,6 @@ pub fn analyzed_later(content_type: Option<&str>) -> bool {
 /// `note.attachments.attach(attachables)` on a persisted note: nothing is
 /// saved when the note is invalid.
 pub fn attach(state: &State, note: &NotesRow, attachables: Vec<Attachable>) -> Result<(), Failure> {
-    if !crate::note_write::Draft::edit(note.clone()).errors().is_empty() {
-        return Ok(());
-    }
     struct New {
         blob: Blob,
         data: Option<Arc<Upload>>,
@@ -225,6 +252,19 @@ pub fn attach(state: &State, note: &NotesRow, attachables: Vec<Attachable>) -> R
         .query_map((note.id, "Note", "attachments"), |r| r.get(0))?
         .collect()
     })?;
+    // CreateOne#initialize identifies a blob before the note is saved.
+    let mut attachables = attachables;
+    let mut identified = Vec::new();
+    for attachable in &mut attachables {
+        if let Attachable::Blob(blob) = attachable
+            && blob.identify(state)?
+        {
+            identified.push(blob.clone());
+        }
+    }
+    if !crate::note_write::Draft::edit(note.clone()).errors().is_empty() {
+        return Ok(());
+    }
     let mut planned = Vec::new();
     for attachable in attachables {
         match attachable {
@@ -238,6 +278,7 @@ pub fn attach(state: &State, note: &NotesRow, attachables: Vec<Attachable>) -> R
                     filename: upload.filename.clone(),
                     content_type: Some(content_type),
                     metadata: Some(r#"{"identified":true}"#.into()),
+                    byte_size: upload.data.len() as i64,
                     checksum: Some(checksum),
                 };
                 planned.push(New { blob, data: Some(upload) });
@@ -246,10 +287,24 @@ pub fn attach(state: &State, note: &NotesRow, attachables: Vec<Attachable>) -> R
             Attachable::Blob(blob) => planned.push(New { blob, data: None }),
         }
     }
-    if planned.is_empty() {
+    if planned.is_empty() && identified.is_empty() {
         return Ok(());
     }
     let planned = state.db.write(|tx| -> db::rusqlite::Result<Vec<New>> {
+        // An identified blob is autosaved before its attachment, and its
+        // update touches the records it is already attached to.
+        for blob in &identified {
+            tx.prepare_cached(r#"UPDATE "active_storage_blobs" SET "content_type" = ?, "metadata" = ? WHERE "active_storage_blobs"."id" = ?"#)?
+                .execute((&blob.content_type, &blob.metadata, blob.id))?;
+            let notes: Vec<i64> = tx
+                .prepare_cached(r#"SELECT "active_storage_attachments"."record_id" FROM "active_storage_attachments" WHERE "active_storage_attachments"."blob_id" = ? AND "active_storage_attachments"."record_type" = ?"#)?
+                .query_map((blob.id, "Note"), |r| r.get(0))?
+                .collect::<Result<_, _>>()?;
+            for id in notes {
+                let stamp = crate::note_write::now().to_db();
+                tx.prepare_cached(r#"UPDATE "notes" SET "updated_at" = ? WHERE "notes"."id" = ?"#)?.execute((&stamp, id))?;
+            }
+        }
         let mut saved = Vec::with_capacity(planned.len());
         for mut new in planned {
             if let Some(upload) = &new.data {
@@ -275,8 +330,10 @@ pub fn attach(state: &State, note: &NotesRow, attachables: Vec<Attachable>) -> R
                 .query_row(("attachments", "Note", note.id, new.blob.id, &stamp), |r| r.get::<_, i64>(0))?;
             saved.push(new);
         }
-        let stamp = crate::note_write::now().to_db();
-        tx.prepare_cached(r#"UPDATE "notes" SET "updated_at" = ? WHERE "notes"."id" = ?"#)?.execute((&stamp, note.id))?;
+        if !saved.is_empty() {
+            let stamp = crate::note_write::now().to_db();
+            tx.prepare_cached(r#"UPDATE "notes" SET "updated_at" = ? WHERE "notes"."id" = ?"#)?.execute((&stamp, note.id))?;
+        }
         Ok(saved)
     })?;
     // After commit: the uploads, as DiskService#upload writes them.
@@ -307,6 +364,34 @@ pub fn attach(state: &State, note: &NotesRow, attachables: Vec<Attachable>) -> R
         state.analysis.notify();
     }
     Ok(())
+}
+
+/// `Blob.create_before_direct_upload!`'s INSERT: the blob and its
+/// `created_at`.
+pub fn create_blob(
+    state: &State,
+    filename: &str,
+    content_type: Option<&str>,
+    metadata: Option<&str>,
+    byte_size: i64,
+    checksum: Option<&str>,
+) -> Result<(Blob, db::generated::Timestamp), Failure> {
+    let key = base36_key();
+    let stamp = crate::note_write::now().to_db();
+    let id = state.db.write(|tx| {
+        tx.prepare_cached(r#"INSERT INTO "active_storage_blobs" ("key", "filename", "content_type", "metadata", "service_name", "byte_size", "checksum", "created_at") VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING "id""#)?
+            .query_row((&key, filename, content_type, metadata, "local", byte_size, checksum, &stamp), |r| r.get::<_, i64>(0))
+    })?;
+    let blob = Blob {
+        id,
+        key,
+        filename: filename.as_bytes().to_vec(),
+        content_type: content_type.map(str::to_string),
+        metadata: metadata.map(str::to_string),
+        byte_size,
+        checksum: checksum.map(str::to_string),
+    };
+    Ok((blob, db::generated::Timestamp(stamp)))
 }
 
 /// An attachment of the note, by id (`note.attachments.find(id)`).

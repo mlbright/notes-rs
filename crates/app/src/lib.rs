@@ -8,6 +8,7 @@ pub mod api_more;
 pub mod api_write;
 pub mod attachments;
 pub mod controllers;
+pub mod direct_uploads;
 pub mod embedding;
 pub mod html;
 pub mod jobs;

@@ -75,8 +75,13 @@ fn headers(response: &mut Response) {
     }
 }
 
+/// A controller's default headers, for a response nothing rendered.
+pub(crate) fn default_headers(response: &mut Response) {
+    headers(response);
+}
+
 /// `head`'s content type: the request's first format, else HTML.
-fn head_type(ctx: &Context<'_>) -> String {
+pub(crate) fn head_type(ctx: &Context<'_>) -> String {
     match crate::mime::request_formats(ctx).ok().and_then(|f| f.first().copied()) {
         Some(crate::mime::Format::Type(symbol)) => crate::mime::Format::Type(symbol).string().to_string(),
         _ => "text/html".into(),
@@ -268,6 +273,8 @@ pub fn dispatch(state: &State, ctx: &Context<'_>) -> Result<Response, Failure> {
         ("active_storage/blobs/redirect", "show") => redirect(state, ctx),
         ("active_storage/blobs/proxy", "show") => proxy(state, ctx),
         ("active_storage/disk", "show") => disk(state, ctx),
+        ("active_storage/disk", "update") => crate::direct_uploads::update(state, ctx),
+        ("active_storage/direct_uploads", "create") => crate::direct_uploads::create(state, ctx),
         ("active_storage/representations/redirect" | "active_storage/representations/proxy", "show") => match set_blob(state, ctx)? {
             Ok(_) => Err(Failure::NotImplemented),
             Err(response) => Ok(response),
