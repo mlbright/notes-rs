@@ -24,8 +24,11 @@ impl From<db::rusqlite::Error> for Failure {
 }
 
 impl From<BadRequest> for Failure {
-    fn from(_: BadRequest) -> Failure {
-        Failure::BadRequest
+    fn from(error: BadRequest) -> Failure {
+        match error {
+            BadRequest::Raise => Failure::Internal,
+            BadRequest::Invalid | BadRequest::Parse => Failure::BadRequest,
+        }
     }
 }
 

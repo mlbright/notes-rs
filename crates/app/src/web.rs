@@ -128,6 +128,7 @@ impl Context<'_> {
             |e| match e {
                 BadRequest::Invalid => BadRequest::Invalid,
                 BadRequest::Parse => BadRequest::Parse,
+                BadRequest::Raise => BadRequest::Raise,
             },
         )?;
         let mut all = body.clone();
@@ -291,14 +292,45 @@ fn rails(state: &State, request: &mut Request, started: Instant) -> Response {
     // ActionDispatch::Static sits inside SSL and before the request id.
     let mut response = match crate::static_files::serve(&state.config.public, request) {
         Some(response) => response,
-        None => inside_ssl(state, request, started, host, host_with_port),
+        None => match inside_ssl(state, request, started, host, host_with_port) {
+            Ok(response) => response,
+            Err(lowlevel) => return lowlevel,
+        },
     };
     response.set("strict-transport-security", HSTS);
     response
 }
 
-fn inside_ssl(state: &State, request: &mut Request, started: Instant, host: String, host_with_port: String) -> Response {
-    method_override(request);
+/// Puma's answer to an error that escapes the Rails app (its
+/// lowlevel_error, without a handler or leaked stack): an empty 500.
+fn lowlevel_error() -> Response {
+    let mut response = Response::new(500, "", vec![]);
+    response.headers.clear();
+    response.set("content-length", "0");
+    response
+}
+
+/// ShowExceptions' failsafe, for an error page that itself raises.
+fn failsafe() -> Response {
+    let body = "500 Internal Server Error\nIf you are the administrator of this website, then please read this web application's log file and/or the web server's log file to find out what went wrong.";
+    let mut response = Response::new(500, "text/plain; charset=utf-8", body.as_bytes().to_vec());
+    response.headers.retain(|(k, _)| k == "content-type");
+    response
+}
+
+/// ShowExceptions' error page. PublicExceptions reads `request.formats`, so
+/// the parameters: a body Rack's parser raises on (one Rails does not
+/// rescue as a bad request) raises again there, and the failsafe answers.
+fn error_page(request: &Request, failure: Failure, format: Option<&str>) -> Response {
+    if matches!(params::parse_body(request.header("content-type"), &request.body), Err(BadRequest::Raise)) {
+        return failsafe();
+    }
+    crate::pages::error(failure, format, request.header("accept"), &request.path)
+}
+
+/// Inside ActionDispatch::SSL; Err for an error that escapes the app.
+fn inside_ssl(state: &State, request: &mut Request, started: Instant, host: String, host_with_port: String) -> Result<Response, Response> {
+    method_override(request)?;
     let request_id = request_id(request);
     let mut response = show_exceptions(state, request, host, host_with_port);
     response.set("x-request-id", request_id);
@@ -310,7 +342,7 @@ fn inside_ssl(state: &State, request: &mut Request, started: Instant, host: Stri
     if response.header("transfer-encoding") != Some("chunked") {
         response.set("content-length", response.body.len().to_string());
     }
-    response
+    Ok(response)
 }
 
 /// `request.host` and `host_with_port`: the last X-Forwarded-Host if given,
@@ -340,19 +372,18 @@ fn request_host(request: &Request) -> (String, String) {
 }
 
 /// Rack::MethodOverride: a POST form may ask for another method in `_method`.
-fn method_override(request: &mut Request) {
-    if request.method != "POST" {
-        return;
+/// It reads the body before the request id and outside ShowExceptions, and
+/// rescues only bad parameters and an early end: any other error Rack's
+/// multipart parser raises escapes the app (Err).
+fn method_override(request: &mut Request) -> Result<(), Response> {
+    if request.method != "POST" || !params::rack_form(request.header("content-type")) {
+        return Ok(());
     }
-    let form = request.header("content-type").is_none_or(|t| {
-        let media = t.split(';').next().unwrap_or("").trim().to_ascii_lowercase();
-        media == "application/x-www-form-urlencoded" || media == "multipart/form-data"
-    });
-    if !form {
-        return;
-    }
-    let overridden = params::parse_body(request.header("content-type"), &request.body)
-        .ok()
+    let body = match params::parse_body(request.header("content-type"), &request.body) {
+        Err(BadRequest::Raise) => return Err(lowlevel_error()),
+        other => other.ok(),
+    };
+    let overridden = body
         .and_then(|p| p.str("_method").map(str::to_ascii_uppercase))
         .or_else(|| request.header("x-http-method-override").map(str::to_ascii_uppercase));
     if let Some(method) = overridden
@@ -360,6 +391,7 @@ fn method_override(request: &mut Request) {
     {
         request.method = method;
     }
+    Ok(())
 }
 
 /// ActionDispatch::RequestId: the client's X-Request-Id with characters
@@ -405,15 +437,14 @@ fn show_exceptions(state: &State, request: &mut Request, host: String, host_with
     // request counts, and a throttled one is answered 429 whatever its
     // route or query.
     if let Some(throttled) = state.limiter.check(request) {
-        return conditional_get(request, etag(Ok(throttled)))
-            .unwrap_or_else(|failure| crate::pages::error(failure, None, request.header("accept"), &request.path));
+        return conditional_get(request, etag(Ok(throttled))).unwrap_or_else(|failure| error_page(request, failure, None));
     }
     let Some(route) = routes::recognize(&request.method, &request.path) else {
-        return crate::pages::error(Failure::NotFound, None, request.header("accept"), &request.path);
+        return error_page(request, Failure::NotFound, None);
     };
     let mut query = match params::parse_query(&request.query) {
         Ok(query) => query,
-        Err(_) => return crate::pages::error(Failure::BadRequest, None, request.header("accept"), &request.path),
+        Err(_) => return error_page(request, Failure::BadRequest, None),
     };
     let path_params = Params(route.params.iter().map(|(k, v)| (k.clone(), params::Param::Str(v.clone()))).collect());
     query.merge(path_params);
@@ -432,7 +463,7 @@ fn show_exceptions(state: &State, request: &mut Request, host: String, host_with
         Ok(response)
     }) {
         Ok(response) => response,
-        Err(failure) => crate::pages::error(failure, format.as_deref(), request.header("accept"), &request.path),
+        Err(failure) => error_page(request, failure, format.as_deref()),
     }
 }
 

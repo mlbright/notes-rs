@@ -25,6 +25,26 @@ pub enum Param {
     Bool(bool),
     Arr(Vec<Param>),
     Hash(Vec<(String, Param)>),
+    /// A multipart file part (ActionDispatch::Http::UploadedFile).
+    File(std::sync::Arc<Upload>),
+}
+
+/// An uploaded file: the part's filename (its last path segment, as raw
+/// bytes, which Rails tags UTF-8 whether or not they are), declared type and
+/// data.
+#[derive(Debug, PartialEq)]
+pub struct Upload {
+    pub filename: Vec<u8>,
+    pub content_type: Option<String>,
+    pub data: Vec<u8>,
+}
+
+impl Upload {
+    /// `ActiveStorage::Filename#sanitized`: invalid UTF-8 replaced, then
+    /// stripped and unsafe characters replaced.
+    pub fn sanitized_filename(&self) -> String {
+        rails_compat::message::sanitize_filename(&String::from_utf8_lossy(&self.filename))
+    }
 }
 
 impl Param {
@@ -42,7 +62,7 @@ impl Param {
             Param::Str(s) => rails_compat::ruby::is_blank(s),
             Param::Arr(a) => a.is_empty(),
             Param::Hash(h) => h.is_empty(),
-            Param::Int(_) | Param::BigInt(_) | Param::Float(_) | Param::Bool(true) => false,
+            Param::Int(_) | Param::BigInt(_) | Param::Float(_) | Param::Bool(true) | Param::File(_) => false,
         }
     }
 
@@ -65,6 +85,7 @@ impl Param {
             Param::Float(f) => ruby_float(*f),
             Param::Bool(b) => b.to_string(),
             Param::Arr(items) => format!("[{}]", items.iter().map(Param::inspect).collect::<Vec<_>>().join(", ")),
+            Param::File(_) => "#<ActionDispatch::Http::UploadedFile>".into(),
             Param::Hash(pairs) if pairs.is_empty() => "{}".into(),
             Param::Hash(pairs) => {
                 let inner: Vec<String> = pairs.iter().map(|(k, v)| format!("{} => {}", inspect_string(k), v.inspect())).collect();
@@ -181,7 +202,16 @@ pub enum BadRequest {
     Invalid,
     /// ActionDispatch::Http::Parameters::ParseError (a body that does not parse).
     Parse,
+    /// An error Rails does not rescue as a bad request (a multipart body
+    /// Rack's parser raises on): 500.
+    Raise,
 }
+
+/// Rack's `param_depth_limit`, which binds form bodies: Rails expands them
+/// with Rack's parser before its own (whose limit is 100).
+const BODY_DEPTH_LIMIT: usize = 32;
+/// ActionDispatch::ParamBuilder's limit, for query strings.
+const QUERY_DEPTH_LIMIT: usize = 100;
 
 fn hex(b: u8) -> Option<u8> {
     (b as char).to_digit(16).map(|d| d as u8)
@@ -273,6 +303,17 @@ pub fn clean_query(query: &str) -> String {
 
 /// Rack::QueryParser#parse_nested_query with `&` separators.
 pub fn parse_query(query: &str) -> Result<Params, BadRequest> {
+    parse_pairs(query, QUERY_DEPTH_LIMIT)
+}
+
+/// A URL-encoded form body: Rack drops one trailing NUL (for Safari).
+fn parse_form(body: &[u8]) -> Result<Params, BadRequest> {
+    let body = body.strip_suffix(b"\0").unwrap_or(body);
+    let text = std::str::from_utf8(body).map_err(|_| BadRequest::Invalid)?;
+    parse_pairs(text, BODY_DEPTH_LIMIT)
+}
+
+fn parse_pairs(query: &str, limit: usize) -> Result<Params, BadRequest> {
     let mut params: Vec<(String, Param)> = Vec::new();
     for pair in query.split('&') {
         if pair.is_empty() {
@@ -282,13 +323,22 @@ pub fn parse_query(query: &str) -> Result<Params, BadRequest> {
             Some((k, v)) => (unescape(k)?, Param::Str(unescape(v)?)),
             None => (unescape(pair)?, Param::Nil),
         };
-        normalize(&mut params, Some(&key), value, 0)?;
+        normalize(&mut params, Some(&key), value, 0, limit)?;
     }
     Ok(Params(params.into_iter().map(|(k, v)| (k, munge(v))).collect()))
 }
 
 /// Rack 3.2's `_normalize_params`.
-fn normalize(params: &mut Vec<(String, Param)>, name: Option<&str>, value: Param, depth: usize) -> Result<Option<Param>, BadRequest> {
+fn normalize(
+    params: &mut Vec<(String, Param)>,
+    name: Option<&str>,
+    value: Param,
+    depth: usize,
+    limit: usize,
+) -> Result<Option<Param>, BadRequest> {
+    if depth >= limit {
+        return Err(BadRequest::Invalid);
+    }
     let name = name.unwrap_or("");
     let (k, after): (String, String) = if depth == 0 {
         match name.get(1..).and_then(|rest| rest.find('[')).map(|i| i + 1) {
@@ -328,16 +378,16 @@ fn normalize(params: &mut Vec<(String, Param)>, name: Option<&str>, value: Param
         let reuse = matches!(items.last(), Some(Param::Hash(_))) && !has_key(items.last().expect("checked"), &child_key);
         if reuse {
             let Some(Param::Hash(last)) = items.last_mut() else { unreachable!() };
-            normalize(last, Some(&child_key), value, depth + 1)?;
+            normalize(last, Some(&child_key), value, depth + 1, limit)?;
         } else {
             let mut fresh = Vec::new();
-            let made = normalize(&mut fresh, Some(&child_key), value, depth + 1)?;
+            let made = normalize(&mut fresh, Some(&child_key), value, depth + 1, limit)?;
             items.push(made.unwrap_or(Param::Hash(fresh)));
         }
     } else {
         let slot = slot(params, &k, Param::Hash(vec![]));
         let Param::Hash(inner) = slot else { return Err(BadRequest::Invalid) };
-        normalize(inner, Some(&after), value, depth + 1)?;
+        normalize(inner, Some(&after), value, depth + 1, limit)?;
     }
     Ok(None)
 }
@@ -381,14 +431,62 @@ fn munge(value: Param) -> Param {
 /// no type) through Rack, JSON through Rails' JSON parser, anything else none.
 pub fn parse_body(content_type: Option<&str>, body: &[u8]) -> Result<Params, BadRequest> {
     let media = content_type.map(|t| t.split(';').next().unwrap_or("").trim().to_ascii_lowercase());
-    match media.as_deref() {
-        None | Some("application/x-www-form-urlencoded") => {
-            let text = std::str::from_utf8(body).map_err(|_| BadRequest::Invalid)?;
-            parse_query(text)
-        }
-        Some("application/json") => parse_json(body),
-        _ => Ok(Params::default()),
+    if media.as_deref() == Some("application/json") {
+        return parse_json(body);
     }
+    if !rack_form(content_type) {
+        return Ok(Params::default());
+    }
+    match crate::multipart::parse(content_type, body) {
+        Ok(Some(parts)) => multipart_params(parts),
+        Ok(None) => parse_form(body),
+        Err(crate::multipart::Error::Eof) => Err(BadRequest::Invalid),
+        Err(crate::multipart::Error::Raise) => Err(BadRequest::Raise),
+    }
+}
+
+/// Rack's `media_type`: the type before the first `;` or `,`, lowercased.
+pub fn rack_media_type(content_type: &str) -> String {
+    match content_type.find([';', ',']) {
+        Some(i) => content_type[..i].trim_end_matches([' ', '\t', '\r', '\n', '\x0b', '\x0c']).to_ascii_lowercase(),
+        None => content_type.to_ascii_lowercase(),
+    }
+}
+
+/// Rack's `form_data? || parseable_data?` for a body Rack parses (the
+/// method is checked by the caller): no type, a form type, or
+/// multipart/related or mixed.
+pub fn rack_form(content_type: Option<&str>) -> bool {
+    content_type.is_none_or(|t| {
+        matches!(
+            rack_media_type(t).as_str(),
+            "application/x-www-form-urlencoded" | "multipart/form-data" | "multipart/related" | "multipart/mixed"
+        )
+    })
+}
+
+/// Rack's parts as Rails' parameters: a file part (with a filename) is an
+/// upload, a text part a string in its charset, which must be valid there.
+fn multipart_params(parts: Vec<crate::multipart::Part>) -> Result<Params, BadRequest> {
+    use crate::multipart::{Charset, charset, decode};
+    let mut params: Vec<(String, Param)> = Vec::new();
+    for part in parts {
+        let (name, value) = match part.filename {
+            Some(filename) if filename.is_empty() => continue,
+            Some(filename) => {
+                let upload =
+                    Upload { filename, content_type: part.content_type.map(|t| String::from_utf8_lossy(&t).into_owned()), data: part.body };
+                (decode(&part.name, Charset::Utf8), Param::File(std::sync::Arc::new(upload)))
+            }
+            None => {
+                let charset = charset(part.content_type.as_deref()).map_err(|_| BadRequest::Raise)?;
+                let value = decode(&part.body, charset).ok_or(BadRequest::Invalid)?;
+                (decode(&part.name, charset), Param::Str(value))
+            }
+        };
+        normalize(&mut params, Some(&name.ok_or(BadRequest::Invalid)?), value, 0, BODY_DEPTH_LIMIT)?;
+    }
+    Ok(Params(params.into_iter().map(|(k, v)| (k, munge(v))).collect()))
 }
 
 /// Rails' JSON parameter parser: an object's keys become parameters, any

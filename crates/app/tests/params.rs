@@ -15,6 +15,7 @@ fn typed(value: &Param) -> Value {
         Param::Bool(b) => json!({ "bool": b }),
         Param::Arr(items) => json!({ "arr": items.iter().map(typed).collect::<Vec<_>>() }),
         Param::Hash(pairs) => json!({ "hash": pairs.iter().map(|(k, v)| json!([k, typed(v)])).collect::<Vec<_>>() }),
+        Param::File(upload) => json!({ "file": String::from_utf8_lossy(&upload.filename) }),
     }
 }
 
@@ -23,6 +24,7 @@ fn outcome(result: Result<Params, BadRequest>) -> Value {
         Ok(params) => json!({ "value": typed(&Param::Hash(params.0)) }),
         Err(BadRequest::Invalid) => json!({ "error": "ActionController::BadRequest" }),
         Err(BadRequest::Parse) => json!({ "error": "ActionDispatch::Http::Parameters::ParseError" }),
+        Err(BadRequest::Raise) => json!({ "error": "unrescued" }),
     }
 }
 

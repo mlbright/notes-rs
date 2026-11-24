@@ -4763,6 +4763,438 @@
    ]
   },
   {
+   "id": "multipart-raise-post",
+   "method": "POST",
+   "path": "/api/v1/notes",
+   "expected_status": 500,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001",
+    "Content-Type": "multipart/form-data; boundary=XyZ"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ],
+   "body": "--XyZ\r\nContent-Disposition: form-data\r\n\r\nq\r\n--XyZ--\r\n"
+  },
+  {
+   "id": "multipart-raise-post-unrouted",
+   "method": "POST",
+   "path": "/nowhere",
+   "expected_status": 500,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001",
+    "Content-Type": "multipart/form-data; boundary=XyZ"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ],
+   "body": "--XyZ\r\nContent-Disposition: form-data\r\n\r\nq\r\n--XyZ--\r\n"
+  },
+  {
+   "id": "multipart-space-before-boundary-equals",
+   "method": "POST",
+   "path": "/api/v1/notes",
+   "expected_status": 500,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001",
+    "Content-Type": "multipart/form-data; boundary =XyZ"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ],
+   "body": "--XyZ\r\nContent-Disposition: form-data; name=\"_method\"\r\n\r\ndelete\r\n--XyZ--\r\n"
+  },
+  {
+   "id": "multipart-two-boundaries",
+   "method": "POST",
+   "path": "/api/v1/notes",
+   "expected_status": 500,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001",
+    "Content-Type": "multipart/form-data; boundary=XyZ; boundary=XyZ"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ],
+   "body": "--XyZ\r\nContent-Disposition: form-data; name=\"_method\"\r\n\r\ndelete\r\n--XyZ--\r\n"
+  },
+  {
+   "id": "multipart-raise-patch",
+   "method": "PATCH",
+   "path": "/api/v1/notes/1",
+   "expected_status": 500,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001",
+    "Content-Type": "multipart/form-data; boundary=XyZ"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ],
+   "body": "--XyZ\r\nContent-Disposition: form-data\r\n\r\nq\r\n--XyZ--\r\n"
+  },
+  {
+   "id": "multipart-raise-get",
+   "method": "GET",
+   "path": "/api/v1/notes",
+   "expected_status": 500,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001",
+    "Content-Type": "multipart/form-data; boundary=XyZ"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ],
+   "body": "--XyZ\r\nContent-Disposition: form-data\r\n\r\nq\r\n--XyZ--\r\n"
+  },
+  {
+   "id": "multipart-raise-patch-unrouted",
+   "method": "PATCH",
+   "path": "/nowhere",
+   "expected_status": 500,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001",
+    "Content-Type": "multipart/form-data; boundary=XyZ"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ],
+   "body": "--XyZ\r\nContent-Disposition: form-data\r\n\r\nq\r\n--XyZ--\r\n"
+  },
+  {
+   "id": "multipart-eof-patch",
+   "method": "PATCH",
+   "path": "/api/v1/notes/1",
+   "expected_status": 400,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001",
+    "Content-Type": "multipart/form-data; boundary=XyZ"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ],
+   "body": "--XyZ\r\nContent-Disposition: form-data; name=\"_method\"\r\n\r\ndelete\r\n"
+  },
+  {
+   "id": "multipart-method-override",
+   "method": "POST",
+   "path": "/api/v1/notes/999999",
+   "expected_status": 404,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001",
+    "Content-Type": "multipart/form-data; boundary=XyZ"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ],
+   "body": "--XyZ\r\nContent-Disposition: form-data; name=\"_method\"\r\n\r\ndelete\r\n--XyZ--\r\n"
+  },
+  {
+   "id": "multipart-method-override-eof",
+   "method": "POST",
+   "path": "/api/v1/notes/999999",
+   "expected_status": 404,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001",
+    "Content-Type": "multipart/form-data; boundary=XyZ"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ],
+   "body": "--XyZ\r\nContent-Disposition: form-data; name=\"_method\"\r\n\r\ndelete\r\n"
+  },
+  {
+   "id": "multipart-without-boundary-as-form",
+   "method": "POST",
+   "path": "/api/v1/notes/999999",
+   "expected_status": 404,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001",
+    "Content-Type": "multipart/form-data"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ],
+   "body": "_method=delete"
+  },
+  {
+   "id": "multipart-mixed-override",
+   "method": "POST",
+   "path": "/api/v1/notes/999999",
+   "expected_status": 404,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001",
+    "Content-Type": "multipart/mixed; boundary=XyZ"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ],
+   "body": "--XyZ\r\nContent-Disposition: form-data; name=\"_method\"\r\n\r\ndelete\r\n--XyZ--\r\n"
+  },
+  {
+   "id": "multipart-alternative-not-parsed",
+   "method": "POST",
+   "path": "/api/v1/notes/999999",
+   "expected_status": 404,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001",
+    "Content-Type": "multipart/alternative; boundary=XyZ"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ],
+   "body": "--XyZ\r\nContent-Disposition: form-data; name=\"_method\"\r\n\r\ndelete\r\n--XyZ--\r\n"
+  },
+  {
+   "id": "multipart-too-deep-no-override",
+   "method": "POST",
+   "path": "/api/v1/notes/999999",
+   "expected_status": 404,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001",
+    "Content-Type": "multipart/form-data; boundary=XyZ"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ],
+   "body": "--XyZ\r\nContent-Disposition: form-data; name=\"_method\"\r\n\r\ndelete\r\n--XyZ\r\nContent-Disposition: form-data; name=\"a[b][b][b][b][b][b][b][b][b][b][b][b][b][b][b][b][b][b][b][b][b][b][b][b][b][b][b][b][b][b][b][b]\"\r\n\r\nv\r\n--XyZ--\r\n"
+  },
+  {
+   "id": "form-too-deep-no-override",
+   "method": "POST",
+   "path": "/api/v1/notes/999999",
+   "expected_status": 404,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001",
+    "Content-Type": "application/x-www-form-urlencoded"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ],
+   "body": "_method=delete&a%5Bb%5D%5Bb%5D%5Bb%5D%5Bb%5D%5Bb%5D%5Bb%5D%5Bb%5D%5Bb%5D%5Bb%5D%5Bb%5D%5Bb%5D%5Bb%5D%5Bb%5D%5Bb%5D%5Bb%5D%5Bb%5D%5Bb%5D%5Bb%5D%5Bb%5D%5Bb%5D%5Bb%5D%5Bb%5D%5Bb%5D%5Bb%5D%5Bb%5D%5Bb%5D%5Bb%5D%5Bb%5D%5Bb%5D%5Bb%5D%5Bb%5D%5Bb%5D=v"
+  },
+  {
+   "id": "form-trailing-nul-override",
+   "method": "POST",
+   "path": "/api/v1/notes/999999",
+   "expected_status": 404,
+   "headers": {
+    "Host": "notes.test",
+    "Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001",
+    "Content-Type": "application/x-www-form-urlencoded"
+   },
+   "comparison": "bytes",
+   "compare_headers": [
+    "content-type",
+    "cache-control",
+    "etag",
+    "vary",
+    "location",
+    "x-cache",
+    "strict-transport-security",
+    "x-frame-options",
+    "x-xss-protection",
+    "x-content-type-options",
+    "x-permitted-cross-domain-policies",
+    "referrer-policy"
+   ],
+   "body": "_method=delete\u0000"
+  },
+  {
    "id": "blocked-host",
    "method": "GET",
    "path": "/api/v1/notes",

@@ -12,6 +12,7 @@ pub mod jobs;
 pub mod marcel;
 pub mod marcel_tables;
 pub mod mime;
+pub mod multipart;
 pub mod note_write;
 pub mod notes_html;
 pub mod other_html;

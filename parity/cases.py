@@ -169,6 +169,33 @@ case("route-missing-accept-browser", "/api/v1/nope", 404, auth=None,
 case("route-missing-json-ext", "/api/v1/nope.json", 404, auth=None)
 case("route-wrong-verb", "/api/v1/passages", 404, method="DELETE")
 case("route-case-sensitive", "/API/v1/notes", 404)
+# Multipart bodies: Rack::MethodOverride parses a POST's body outside
+# ShowExceptions (an error it does not rescue escapes to Puma), and an error
+# page reads the parameters again (the failsafe answers when they raise).
+MP = "multipart/form-data; boundary=XyZ"
+def mp(*parts, close=True):
+    return "".join(f"--XyZ\r\n{p}\r\n" for p in parts) + ("--XyZ--\r\n" if close else "")
+NO_PARAMS = mp('Content-Disposition: form-data\r\n\r\nq')
+DELETE = 'Content-Disposition: form-data; name="_method"\r\n\r\ndelete'
+case("multipart-raise-post", "/api/v1/notes", 500, method="POST", content_type=MP, body=NO_PARAMS)
+case("multipart-raise-post-unrouted", "/nowhere", 500, method="POST", content_type=MP, body=NO_PARAMS)
+case("multipart-space-before-boundary-equals", "/api/v1/notes", 500, method="POST", content_type="multipart/form-data; boundary =XyZ", body=mp(DELETE))
+case("multipart-two-boundaries", "/api/v1/notes", 500, method="POST", content_type="multipart/form-data; boundary=XyZ; boundary=XyZ", body=mp(DELETE))
+case("multipart-raise-patch", "/api/v1/notes/1", 500, method="PATCH", content_type=MP, body=NO_PARAMS)
+case("multipart-raise-get", "/api/v1/notes", 500, content_type=MP, body=NO_PARAMS)
+case("multipart-raise-patch-unrouted", "/nowhere", 500, method="PATCH", content_type=MP, body=NO_PARAMS)
+case("multipart-eof-patch", "/api/v1/notes/1", 400, method="PATCH", content_type=MP, body=mp(DELETE, close=False))
+case("multipart-method-override", "/api/v1/notes/999999", 404, method="POST", content_type=MP, body=mp(DELETE))
+case("multipart-method-override-eof", "/api/v1/notes/999999", 404, method="POST", content_type=MP, body=mp(DELETE, close=False))
+case("multipart-without-boundary-as-form", "/api/v1/notes/999999", 404, method="POST", content_type="multipart/form-data", body="_method=delete")
+case("multipart-mixed-override", "/api/v1/notes/999999", 404, method="POST", content_type="multipart/mixed; boundary=XyZ", body=mp(DELETE))
+case("multipart-alternative-not-parsed", "/api/v1/notes/999999", 404, method="POST", content_type="multipart/alternative; boundary=XyZ", body=mp(DELETE))
+case("multipart-too-deep-no-override", "/api/v1/notes/999999", 404, method="POST", content_type=MP,
+     body=mp(DELETE, 'Content-Disposition: form-data; name="a' + "[b]" * 32 + '"\r\n\r\nv'))
+case("form-too-deep-no-override", "/api/v1/notes/999999", 404, method="POST", content_type="application/x-www-form-urlencoded",
+     body="_method=delete&a" + "%5Bb%5D" * 32 + "=v")
+case("form-trailing-nul-override", "/api/v1/notes/999999", 404, method="POST", content_type="application/x-www-form-urlencoded", body="_method=delete\u0000")
+
 case("blocked-host", "/api/v1/notes", 403, headers={"Host": "evil.test"})
 case("health", "/up", auth=None)
 case("health-any-host", "/up", auth=None, headers={"Host": "evil.test"})
