@@ -9,6 +9,8 @@ pub mod controllers;
 pub mod embedding;
 pub mod html;
 pub mod jobs;
+pub mod marcel;
+pub mod marcel_tables;
 pub mod mime;
 pub mod note_write;
 pub mod notes_html;
