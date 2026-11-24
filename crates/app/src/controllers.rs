@@ -39,6 +39,7 @@ pub fn dispatch(state: &State, ctx: &Context<'_>) -> Result<Response, Failure> {
         ("notes", action) => crate::notes_html::notes(state, ctx, action),
         ("tags", action) => crate::other_html::tags(state, ctx, action),
         ("shares", action) => crate::other_html::shares(state, ctx, action),
+        ("attachments", action) => crate::attachments::html(state, ctx, action),
         ("note_versions", action) => crate::other_html::note_versions(state, ctx, action),
         ("admin", action) => crate::other_html::admin(state, ctx, action),
         ("passwords", action) => crate::other_html::passwords(state, ctx, action),
@@ -48,6 +49,7 @@ pub fn dispatch(state: &State, ctx: &Context<'_>) -> Result<Response, Failure> {
         ("api/v1/notes", action) => notes(state, ctx, action),
         ("api/v1/tags", action) => crate::api_more::tags(state, ctx, action),
         ("api/v1/shares", action) => crate::api_more::shares(state, ctx, action),
+        ("api/v1/attachments", action) => crate::attachments::api(state, ctx, action),
         ("api/v1/note_versions", action) => crate::api_more::versions(state, ctx, action),
         ("api/v1/auth", action) => crate::api_more::auth(state, ctx, action),
         ("api/v1/passages", "index") => {

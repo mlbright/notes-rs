@@ -99,6 +99,8 @@ async fn serve() -> Result<(), Box<dyn std::error::Error>> {
     // Port's requests do not, so it catches up on starting.
     state.embedding.notify();
     jobs::start(state.clone());
+    // AnalyzeJob too: blobs attached but not analyzed are picked up.
+    notes::analysis::Worker::start(state.clone());
     let app = Router::new().fallback(handle).with_state(state);
     let listener = tokio::net::TcpListener::bind(&address).await?;
     axum::serve(listener, app.into_make_service_with_connect_info::<SocketAddr>())

@@ -192,6 +192,24 @@ def with_form(path, method, **fields):
     return lambda b: token(path, method)(b, fields)
 
 
+# Uploads and removals from a note's page: the form's hidden empty
+# files[] field is counted in the notice; no file chosen still "attaches".
+NO_FILE = ("", "application/octet-stream", b"")
+FLOWS["attachments written"] = {"mutating": True, "steps": signin_as(ADA) + [
+    {"path": "/notes/17"},
+    {"method": "POST", "path": "/notes/17/attachments",
+     "form": with_form("/notes/17/attachments", "post", **{"files[]": ["", ("hello.txt", "text/plain", b"hello\n"), ("dot.svg", "image/svg+xml", b'<svg xmlns="http://www.w3.org/2000/svg" width="4" height="3"/>')]})},
+    {"path": "@location"},
+    {"method": "POST", "path": "/notes/17/attachments", "form": with_form("/notes/17/attachments", "post", **{"files[]": ["", NO_FILE]})},
+    {"path": "@location"},
+    {"method": "POST", "path": "/notes/17/attachments", "form": with_form("/notes/17/attachments", "post")},
+    {"path": "@location"},
+    {"method": "POST", "path": "/notes/17/attachments/1", "form": with_form("/notes/17/attachments/1", "delete")},
+    {"path": "@location"},
+    {"method": "POST", "path": "/notes/17/attachments/99", "form": with_form("/notes/17", "delete")},
+    {"method": "POST", "path": "/notes/99/attachments", "form": with_form("/notes/17/attachments", "post", **{"files[]": ["", NO_FILE]})},
+]}
+
 FLOWS["Bo writes notes"] = {"mutating": True, "steps": signin_as(BO) + [
     {"path": "/notes/new"},
     {"method": "POST", "path": "/notes", "form": with_form("/notes", "post", **{"note[title]": "Fresh", "note[body]": "hello\nworld", "note[tag_ids][]": ["5", ""]})},

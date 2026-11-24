@@ -18,7 +18,8 @@ Usage:
 record as evidence for the local snapshot tier.
 
 --mutation is the snapshot for `bin/rails-to-rust mutation-diff`: it waits
-until every Passage is embedded, includes sqlite_sequence (the next ids),
+until every Passage is embedded and every attached image, video and audio
+blob analyzed, includes sqlite_sequence (the next ids),
 masks the digits of times written during the run, keeping their shape (the seed's, all before
 2026-01-08, stay exact) and adds the responses parity/mutations.py logged.
 """
@@ -87,6 +88,25 @@ def wait_for_embeddings(database, timeout=120):
     raise SystemExit("snapshot: Passages were not embedded in time")
 
 
+def wait_for_analysis(database, timeout=120):
+    """Until every attached image, video and audio blob is analyzed (the
+    Reference's AnalyzeJob runs in Solid Queue, the Port's in its task)."""
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        db = sqlite3.connect(f"file:{database}?mode=ro", uri=True)
+        try:
+            pending = db.execute(
+                "SELECT count(*) FROM active_storage_blobs b WHERE substr(b.content_type, 1, 5) IN ('image', 'video', 'audio') "
+                "AND json_extract(b.metadata, '$.analyzed') IS NULL "
+                "AND EXISTS (SELECT 1 FROM active_storage_attachments a WHERE a.blob_id = b.id)").fetchone()[0]
+        finally:
+            db.close()
+        if pending == 0:
+            return
+        time.sleep(0.2)
+    raise SystemExit("snapshot: blobs were not analyzed in time")
+
+
 def tables(db, with_sequence=False):
     fts = {name for (name,) in db.execute(
         "SELECT name FROM sqlite_master WHERE type = 'table' AND sql LIKE 'CREATE VIRTUAL TABLE%'")}
@@ -124,7 +144,9 @@ def snapshot(storage, mutation=False):
         raise SystemExit(f"snapshot: no database at {database}")
     if mutation:
         wait_for_embeddings(database)
+        wait_for_analysis(database)
     db = sqlite3.connect(f"file:{database}?mode=ro", uri=True)
+    run_keys = {}
     try:
         data = {}
         for table in tables(db, with_sequence=mutation):
@@ -133,6 +155,13 @@ def snapshot(storage, mutation=False):
             columns, table_rows = rows(db, table)
             if mutation:
                 table_rows = [[mask(v) for v in row] for row in table_rows]
+                if table == "active_storage_blobs":
+                    # Keys made during the run are random (SecureRandom.base36(28)).
+                    k, c = columns.index("key"), columns.index("created_at")
+                    for row, raw in zip(table_rows, rows(db, table)[1]):
+                        if isinstance(raw[k], str) and re.fullmatch(r"[0-9a-z]{28}", raw[k]) and written_during_run(str(raw[c])):
+                            run_keys[raw[k]] = f"<key of blob {raw[0]}>"
+                            row[k] = run_keys[raw[k]]
                 if table == "users" and "api_token" in columns:
                     # Tokens issued during the run are random (SecureRandom.hex(32)).
                     i = columns.index("api_token")
@@ -142,7 +171,19 @@ def snapshot(storage, mutation=False):
             data[table] = {"columns": columns, "rows": table_rows}
     finally:
         db.close()
-    return {"tables": data, "storage": files(storage)}
+    stored = files(storage)
+    if run_keys:
+        # A random key's file, under its xx/yy folders, by the blob's id.
+        renamed = {}
+        for path, sha in stored.items():
+            parts = path.split("/")
+            key = parts[2]
+            if key in run_keys and parts[0] == key[0:2] and parts[1] == key[2:4]:
+                renamed[run_keys[key]] = sha
+            else:
+                renamed[path] = sha
+        stored = dict(sorted(renamed.items()))
+    return {"tables": data, "storage": stored}
 
 
 def digest(obj):

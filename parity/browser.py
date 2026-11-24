@@ -192,8 +192,7 @@ class Browser:
             h["Cookie"] = "; ".join(f"{k}={v}" for k, v in self.jar.items())
         body = None
         if form is not None:
-            body = urlencode(form, doseq=True).encode()
-            h["Content-Type"] = "application/x-www-form-urlencoded"
+            body, h["Content-Type"] = encode_form(form)
         h = {k: v for k, v in h.items() if v is not None}
         conn.request(method, path, body=body, headers=h)
         r = conn.getresponse()
@@ -294,6 +293,27 @@ def record(browser, labels, result):
         cookie["session"] = [(k, "<time>" if k == "last_seen_at" else v) for k, v in cookie["session"]]
     return {"status": result["status"], "headers": headers, "cookie": cookie, "body": body,
             "etag": any(k == "etag" for k, _ in result["headers"])}
+
+
+BOUNDARY = "----ParityFormBoundary7MA4YWxkTrZu0gW"
+
+
+def encode_form(form):
+    """A form body: URL-encoded, or multipart/form-data as a browser sends it
+    when a value is a file, given as (filename, type, bytes)."""
+    pairs = [(k, item) for k, v in form.items() for item in (v if isinstance(v, list) else [v])]
+    if not any(isinstance(v, tuple) for _, v in pairs):
+        return urlencode(pairs).encode(), "application/x-www-form-urlencoded"
+    body = b""
+    for k, v in pairs:
+        body += f"--{BOUNDARY}\r\n".encode()
+        if isinstance(v, tuple):
+            filename, content_type, data = v
+            body += f'Content-Disposition: form-data; name="{k}"; filename="{filename}"\r\nContent-Type: {content_type}\r\n\r\n'.encode() + data
+        else:
+            body += f'Content-Disposition: form-data; name="{k}"\r\n\r\n'.encode() + str(v).encode()
+        body += b"\r\n"
+    return body + f"--{BOUNDARY}--\r\n".encode(), f"multipart/form-data; boundary={BOUNDARY}"
 
 
 def run(flow, sides, nonce=""):

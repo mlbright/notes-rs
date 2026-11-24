@@ -57,6 +57,9 @@ pub struct State {
     pub config: Config,
     pub db: std::sync::Arc<db::Database>,
     pub embedding: crate::embedding::Worker,
+    /// Blob analysis (ActiveStorage::AnalyzeJob); its thread starts with
+    /// the server.
+    pub analysis: crate::analysis::Worker,
     pub limiter: Limiter,
     /// The `_web_session` cookie's cipher.
     pub cookies: rails_compat::message::CookieCipher,
@@ -82,6 +85,7 @@ impl State {
             config,
             db,
             embedding,
+            analysis: crate::analysis::Worker::new(),
             limiter: Limiter::default(),
             cookies,
             assets,

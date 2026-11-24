@@ -329,7 +329,7 @@ fn cast_time(value: &Param) -> Option<time::Timestamp> {
 
 /// Ruby's `Float(s)` for decimal text, as numericality validation reads a
 /// raw String (surrounding whitespace allowed).
-fn ruby_float(s: &str) -> Option<f64> {
+pub(crate) fn ruby_float(s: &str) -> Option<f64> {
     let t = s.trim_matches(ruby::is_space);
     let ok = !t.is_empty()
         && t.chars().all(|c| c.is_ascii_digit() || matches!(c, '+' | '-' | '.' | 'e' | 'E' | '_'))

@@ -292,7 +292,7 @@ pub fn destroy_note(state: &State, note: &NotesRow) -> Result<(), Failure> {
 /// ActiveStorage::Blob#purge for a blob no other attachment uses: its
 /// variant records and row, then the file in the Disk service's
 /// `xx/yy/key` layout.
-fn purge_blob(state: &State, blob: i64, key: &str) -> Result<(), Failure> {
+pub(crate) fn purge_blob(state: &State, blob: i64, key: &str) -> Result<(), Failure> {
     let still_used = state.db.read(|c| {
         c.prepare_cached(r#"SELECT 1 FROM "active_storage_attachments" WHERE "active_storage_attachments"."blob_id" = ? LIMIT 1"#)?
             .query_row([blob], |_| Ok(()))

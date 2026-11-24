@@ -3,8 +3,10 @@
 
 pub mod accounts;
 pub mod active_storage;
+pub mod analysis;
 pub mod api_more;
 pub mod api_write;
+pub mod attachments;
 pub mod controllers;
 pub mod embedding;
 pub mod html;
@@ -23,5 +25,6 @@ pub mod rack_mime;
 pub mod session;
 pub mod state;
 pub mod static_files;
+pub mod uploads;
 pub mod views;
 pub mod web;

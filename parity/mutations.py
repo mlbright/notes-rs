@@ -92,6 +92,52 @@ def wait_for_jobs(storage, timeout=120):
     raise SystemExit("mutations: Solid Queue jobs did not finish in time")
 
 
+def wait_for_analysis(storage, timeout=120):
+    """Until every attached image, video and audio blob is analyzed (the
+    Reference's AnalyzeJob, the Port's analysis task)."""
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        db = sqlite3.connect(f"file:{storage / 'production.sqlite3'}?mode=ro", uri=True)
+        try:
+            pending = db.execute(
+                "SELECT count(*) FROM active_storage_blobs b WHERE substr(b.content_type, 1, 5) IN ('image', 'video', 'audio') "
+                "AND json_extract(b.metadata, '$.analyzed') IS NULL "
+                "AND EXISTS (SELECT 1 FROM active_storage_attachments a WHERE a.blob_id = b.id)").fetchone()[0]
+        finally:
+            db.close()
+        if pending == 0:
+            return
+        time.sleep(0.2)
+    raise SystemExit("mutations: blobs were not analyzed in time")
+
+
+BOUNDARY = "ParityBoundary7MA4YWxkTrZu0gW"
+
+
+def multipart_body(parts):
+    """A multipart/form-data body: (name, text) fields and (name, (filename,
+    type or None, bytes)) files, written as a browser writes them."""
+    out = b""
+    for name, value in parts:
+        out += f"--{BOUNDARY}\r\n".encode()
+        if isinstance(value, tuple):
+            filename, content_type, data = value
+            out += f'Content-Disposition: form-data; name="{name}"; filename="{filename}"\r\n'.encode()
+            if content_type:
+                out += f"Content-Type: {content_type}\r\n".encode()
+            out += b"\r\n" + data + b"\r\n"
+        else:
+            out += f'Content-Disposition: form-data; name="{name}"\r\n\r\n'.encode() + value.encode() + b"\r\n"
+    return out + f"--{BOUNDARY}--\r\n".encode()
+
+
+FIXTURES = PROJECT / "parity" / "fixtures"
+# Signed ids made with the fixture runtime's secret (test-only): blob 1, and
+# a blob that does not exist.
+SIGNED_BLOB_1 = "eyJfcmFpbHMiOnsiZGF0YSI6MSwicHVyIjoiYmxvYl9pZCJ9fQ==--677c231a062e81837c28b1420385af8f4e7411f1"
+SIGNED_BLOB_9999 = "eyJfcmFpbHMiOnsiZGF0YSI6OTk5OSwicHVyIjoiYmxvYl9pZCJ9fQ==--bfdd687ea470e3ec332fa0f89b1543bd4252cc83"
+
+
 def db_time(moment):
     """A time as Active Record writes it (UTC, microseconds when non-zero)."""
     text = moment.strftime("%Y-%m-%d %H:%M:%S")
@@ -130,14 +176,17 @@ def main(side):
             wait_for_embeddings(storage)
         log.append({"step": f"task-{name}", "status": "ran"})
 
-    def step(name, method, path, body=None, auth=ADA, form=False, settle=False):
+    def step(name, method, path, body=None, auth=ADA, form=False, settle=False, multipart=None):
         if settle:
             wait_for_embeddings(storage)
         headers = {"Host": "notes.test"}
         if auth:
             headers["Authorization"] = auth
         data = None
-        if body is not None:
+        if multipart is not None:
+            headers["Content-Type"] = f"multipart/form-data; boundary={BOUNDARY}"
+            data = multipart_body(multipart)
+        elif body is not None:
             if form:
                 headers["Content-Type"] = "application/x-www-form-urlencoded"
                 data = urllib.parse.urlencode(body, doseq=True).encode()
@@ -264,6 +313,52 @@ def main(side):
     step("version-restore", "POST", "/api/v1/notes/48/versions/4/restore")
     step("version-restore-missing", "POST", "/api/v1/notes/48/versions/999/restore")
     step("version-restore-shared", "POST", "/api/v1/notes/16/versions/3/restore", auth=BO)
+
+    # Attachments through the API: uploads (with the hidden empty field a
+    # browser form sends, odd filenames, media for each analyzer), an
+    # existing blob by its signed id, the controller's checks and Ruby's
+    # errors, then listing and removing.
+    png = (PROJECT / "reference/web/public/icon.png").read_bytes()
+    step("attach-text", "POST", "/api/v1/notes/48/attachments", multipart=[("files[]", ("notes.txt", "text/plain", b"hello\n"))])
+    step("attach-image", "POST", "/api/v1/notes/48/attachments", multipart=[("files[]", ("icon.png", "image/png", png))])
+    step("attach-with-hidden-field", "POST", "/api/v1/notes/48/attachments",
+         multipart=[("files[]", ""), ("files[]", ("b.bin", "application/octet-stream", b"\x00\x01\xff"))])
+    step("attach-odd-names", "POST", "/api/v1/notes/48/attachments", multipart=[
+        ("files[]", ("  spaced.txt  ", "text/plain", b"spaces")),
+        ("files[]", ("a:b<c>.txt", None, b"colon")),
+        ("files[]", ("C:\\Users\\me\\photo.png", "image/png", b"not really a png")),
+        ("files[]", ("caf\u00e9 \u2615.md", "text/markdown", "# Caf\u00e9\n".encode())),
+    ])
+    step("attach-media", "POST", "/api/v1/notes/48/attachments", multipart=[
+        ("files[]", ("rotated.mp4", "video/mp4", (FIXTURES / "rotated.mp4").read_bytes())),
+        ("files[]", ("tone.wav", "audio/wav", (FIXTURES / "tone.wav").read_bytes())),
+        ("files[]", ("tone.m4a", None, (FIXTURES / "tone.m4a").read_bytes())),
+    ])
+    step("attach-signed-id", "POST", "/api/v1/notes/48/attachments", {"files": [SIGNED_BLOB_1]})
+    step("attach-signed-id-again", "POST", "/api/v1/notes/48/attachments", {"files": [SIGNED_BLOB_1, ""]})
+    step("attach-signed-missing", "POST", "/api/v1/notes/48/attachments", {"files": [SIGNED_BLOB_9999]})
+    step("attach-bad-signature", "POST", "/api/v1/notes/48/attachments", {"files": ["nope"]})
+    step("attach-string", "POST", "/api/v1/notes/48/attachments", {"files": "x"})
+    step("attach-hash", "POST", "/api/v1/notes/48/attachments", {"files": {"a": 1}})
+    step("attach-integer", "POST", "/api/v1/notes/48/attachments", {"files": [1]})
+    step("attach-float", "POST", "/api/v1/notes/48/attachments", {"files": [1.5]})
+    step("attach-empty-list", "POST", "/api/v1/notes/48/attachments", {"files": []})
+    step("attach-nulls", "POST", "/api/v1/notes/48/attachments", {"files": [None]})
+    step("attach-no-files", "POST", "/api/v1/notes/48/attachments", {})
+    step("attach-oversized", "POST", "/api/v1/notes/48/attachments",
+         multipart=[("files[]", ("big.bin", "application/octet-stream", b"\0" * (25 * 1024 * 1024 + 1)))])
+    step("attach-unshared", "POST", "/api/v1/notes/48/attachments", multipart=[("files[]", ("x.txt", "text/plain", b"x"))], auth=BO)
+    step("attach-shared", "POST", "/api/v1/notes/3/attachments", multipart=[("files[]", ("from-bo.txt", "text/plain", b"bo"))], auth=BO)
+    wait_for_jobs(storage) if side == "reference" else None
+    wait_for_analysis(storage)
+    step("attachments-index", "GET", "/api/v1/notes/48/attachments")
+    step("attachments-index-unshared", "GET", "/api/v1/notes/48/attachments", auth=BO)
+    step("attachment-destroy", "DELETE", "/api/v1/notes/48/attachments/5")
+    step("attachment-destroy-shared-blob", "DELETE", "/api/v1/notes/48/attachments/15")
+    step("attachment-destroy-missing", "DELETE", "/api/v1/notes/48/attachments/9999")
+    step("attachment-destroy-other-note", "DELETE", "/api/v1/notes/48/attachments/4")
+    step("attachment-destroy-unshared", "DELETE", "/api/v1/notes/48/attachments/6", auth=BO)
+    step("attachments-after", "GET", "/api/v1/notes/48/attachments")
 
     # Reading back, once every new Passage is embedded.
     step("index", "GET", "/api/v1/notes", settle=True)
