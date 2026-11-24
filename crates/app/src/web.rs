@@ -163,9 +163,18 @@ pub fn handle(state: &State, mut request: Request) -> Response {
     request.query = params::clean_query(&request.query);
     let method = request.method.clone();
     let mut response = rails(state, &mut request, started);
-    response.set("x-cache", if matches!(method.as_str(), "GET" | "HEAD") { "miss" } else { "bypass" });
-    if response.header("vary").is_none() {
+    let cached = matches!(method.as_str(), "GET" | "HEAD");
+    response.set("x-cache", if cached { "miss" } else { "bypass" });
+    // Thruster's gzip layer adds `Vary: Accept-Encoding`. On a GET its cache
+    // copies Rails' headers over it, so a Vary from Rails replaces it; on
+    // other methods both reach the client, Thruster's first.
+    let rails_vary: Vec<String> = response.headers.iter().filter(|(k, _)| k == "vary").map(|(_, v)| v.clone()).collect();
+    if rails_vary.is_empty() {
         response.set("vary", "Accept-Encoding");
+    } else if !cached {
+        response.headers.retain(|(k, _)| k != "vary");
+        response.headers.push(("vary".into(), "Accept-Encoding".into()));
+        response.headers.extend(rails_vary.into_iter().map(|v| ("vary".to_string(), v)));
     }
     response
 }

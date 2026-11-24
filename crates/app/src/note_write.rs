@@ -124,7 +124,12 @@ impl Draft {
     /// column type, in that order (permit builds its result in filter
     /// order). Arrays and hashes are not permitted scalars and are dropped.
     pub fn assign(&mut self, params: &Params) {
-        for key in ["title", "body", "pinned", "checklist", "max_size", "created_at", "updated_at"] {
+        self.assign_permitted(params, &["title", "body", "pinned", "checklist", "max_size", "created_at", "updated_at"]);
+    }
+
+    /// Assigns the permitted scalar keys, in filter order.
+    pub fn assign_permitted(&mut self, params: &Params, keys: &[&'static str]) {
+        for &key in keys {
             let Some(value) = params.get(key) else { continue };
             if matches!(value, Param::Arr(_) | Param::Hash(_)) {
                 continue;
@@ -200,7 +205,17 @@ impl Draft {
 
     /// Saves inside the caller's transaction: INSERT or UPDATE, then the
     /// callbacks. `Err` carries validation messages (nothing written).
-    pub fn save(mut self, tx: &Transaction<'_>) -> Result<Result<Saved, Vec<String>>, db::rusqlite::Error> {
+    pub fn save(self, tx: &Transaction<'_>) -> Result<Result<Saved, Vec<String>>, db::rusqlite::Error> {
+        self.save_with(tx, |_, _| Ok(()))
+    }
+
+    /// `save`, with `after_insert` run right after a new record's INSERT
+    /// (autosaved associations come before the model's after_save).
+    pub fn save_with(
+        mut self,
+        tx: &Transaction<'_>,
+        after_insert: impl FnOnce(&Transaction<'_>, i64) -> db::rusqlite::Result<()>,
+    ) -> Result<Result<Saved, Vec<String>>, db::rusqlite::Error> {
         let errors = self.errors();
         if !errors.is_empty() {
             return Ok(Err(errors));
@@ -222,6 +237,7 @@ impl Draft {
                 );
                 let binds: Vec<Value> = values.iter().map(|(_, c)| c.into()).collect();
                 self.note.id = tx.prepare_cached(&sql)?.query_row(params_from_iter(binds.iter()), |r| r.get(0))?;
+                after_insert(tx, self.note.id)?;
                 cut_passages(tx, &mut self.note)?;
                 Ok(Ok(Saved { note: self.note, recut: true, key_order: None }))
             }

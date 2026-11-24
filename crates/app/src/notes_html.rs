@@ -323,7 +323,7 @@ pub fn notes(state: &State, ctx: &Context<'_>, action: &str) -> Result<Response,
             }
             ("show", Some(note)) => show(&mut c, &user, &note),
             ("export", Some(note)) => Ok(export(&c, &note)),
-            _ => Err(Failure::NotImplemented.into()),
+            (action, note) => write(&mut c, &user, action, note),
         }
     })())
 }
@@ -612,4 +612,342 @@ pub fn content_disposition(disposition: &str, filename: &str) -> String {
         }
     }
     format!("{disposition}; filename=\"{ascii}\"; filename*=UTF-8''{utf8}")
+}
+
+/// The HTML form's `note_params`: `params.require(:note).permit(:title,
+/// :body, :pinned, :checklist, :max_size, attachments: [], tag_ids: [])`.
+pub struct NoteParams {
+    pub scalars: Params,
+    /// `tag_ids` when it was given as an Array.
+    pub tag_ids: Option<Vec<Param>>,
+    /// `params[:note]` itself, for apply_tags.
+    pub raw: Vec<(String, Param)>,
+}
+
+const PERMITTED: &[&str] = &["title", "body", "pinned", "checklist", "max_size"];
+
+fn note_params(ctx: &Context<'_>) -> Result<NoteParams, Halt> {
+    let params = ctx.params().map_err(Failure::from)?;
+    match params.get("note") {
+        Some(Param::Hash(pairs)) if !pairs.is_empty() => {
+            if let Some(Param::Arr(items)) = pairs.iter().find(|(k, _)| k == "attachments").map(|(_, v)| v)
+                && items.iter().any(|i| !i.is_blank())
+            {
+                // Attaching files from the note form is not ported yet.
+                return Err(Failure::NotImplemented.into());
+            }
+            let tag_ids = pairs.iter().find(|(k, _)| k == "tag_ids").and_then(|(_, v)| match v {
+                Param::Arr(items) => Some(items.iter().filter(|i| !matches!(i, Param::Arr(_) | Param::Hash(_))).cloned().collect()),
+                _ => None,
+            });
+            Ok(NoteParams { scalars: Params(pairs.clone()), tag_ids, raw: pairs.clone() })
+        }
+        // ParameterMissing: absent or blank.
+        None | Some(Param::Nil) | Some(Param::Hash(_)) => Err(Failure::BadRequest.into()),
+        Some(Param::Str(s)) if ruby::is_blank(s) => Err(Failure::BadRequest.into()),
+        Some(Param::Arr(a)) if a.is_empty() => Err(Failure::BadRequest.into()),
+        // `.permit` on a String or Array raises NoMethodError.
+        Some(_) => Err(Failure::Internal.into()),
+    }
+}
+
+/// `tag_ids=`'s lookup (`ids_writer`): blank ids dropped, each cast, the
+/// records found in the given order; a missing one raises RecordNotFound.
+fn find_tags(c: &Connection, ids: &[Param]) -> Result<Vec<TagsRow>, Halt> {
+    let ids: Vec<i64> = ids
+        .iter()
+        .filter(|p| !p.is_blank())
+        .map(|p| match p {
+            Param::Int(n) => Ok(*n),
+            other => match ruby::to_i(&other.to_ruby_s()) {
+                ruby::Integer::Small(n) => Ok(n),
+                ruby::Integer::Huge { .. } => Err(Halt::Failure(Failure::NotFound)),
+            },
+        })
+        .collect::<Result<_, _>>()?;
+    if ids.is_empty() {
+        return Ok(vec![]);
+    }
+    let sql = format!(r#"SELECT "tags".* FROM "tags" WHERE {}"#, db::in_list(r#""tags"."id""#, ids.len()));
+    let found: Vec<TagsRow> = tags_of(c, &sql, &ids.iter().map(|i| Value::Integer(*i)).collect::<Vec<_>>())?;
+    let records: Vec<TagsRow> = ids.iter().filter_map(|id| found.iter().find(|t| t.id == *id).cloned()).collect();
+    if records.len() != ids.len() {
+        return Err(Failure::NotFound.into());
+    }
+    Ok(records)
+}
+
+/// The association's `replace`: rows for tags no longer wanted deleted in
+/// one statement, then the new ones inserted, in the wanted order.
+fn replace_tags(tx: &db::rusqlite::Transaction<'_>, note_id: i64, current: &[TagsRow], wanted: &[TagsRow]) -> db::rusqlite::Result<()> {
+    let removed: Vec<i64> = current.iter().filter(|t| !wanted.iter().any(|w| w.id == t.id)).map(|t| t.id).collect();
+    if !removed.is_empty() {
+        let sql = format!(
+            r#"DELETE FROM "note_tags" WHERE "note_tags"."note_id" = ? AND {}"#,
+            db::in_list(r#""note_tags"."tag_id""#, removed.len())
+        );
+        let mut binds = vec![Value::Integer(note_id)];
+        binds.extend(removed.iter().map(|i| Value::Integer(*i)));
+        tx.prepare_cached(&sql)?.execute(params_from_iter(binds.iter()))?;
+    }
+    let mut added: Vec<i64> = Vec::new();
+    for tag in wanted {
+        if !current.iter().any(|c| c.id == tag.id) && !added.contains(&tag.id) {
+            crate::api_write::insert_note_tag(tx, note_id, tag.id)?;
+            added.push(tag.id);
+        }
+    }
+    Ok(())
+}
+
+fn current_tags(c: &Connection, note_id: i64) -> db::rusqlite::Result<Vec<TagsRow>> {
+    crate::controllers::note_tags(c, note_id)
+}
+
+/// A failed save inside a write: validation messages, or an error.
+enum Unsaved {
+    Invalid(Vec<String>),
+    Halt(Halt),
+}
+
+impl From<db::rusqlite::Error> for Unsaved {
+    fn from(e: db::rusqlite::Error) -> Unsaved {
+        Unsaved::Halt(e.into())
+    }
+}
+
+/// NotesController#apply_tags: when the form sent `tag_ids`, the note's
+/// tags become those of the user's tags it names. `loaded` is the
+/// association as the action left it (None when not loaded yet).
+fn apply_tags(state: &State, user: &UsersRow, raw: &[(String, Param)], note_id: i64, loaded: Option<Vec<TagsRow>>) -> Result<(), Halt> {
+    let Some((_, value)) = raw.iter().find(|(k, _)| k == "tag_ids") else { return Ok(()) };
+    let items: Vec<Param> = match value {
+        Param::Arr(items) => items.clone(),
+        Param::Hash(_) => return Err(Failure::Internal.into()),
+        Param::Nil => vec![],
+        other => vec![other.clone()],
+    };
+    let mut ids = Vec::new();
+    for item in items.iter().filter(|i| !i.is_blank()) {
+        ids.push(crate::api_write::to_i(Some(item))?);
+    }
+    let mine: Vec<i64> = state.db.read(|c| {
+        c.prepare_cached(r#"SELECT "tags"."id" FROM "tags" WHERE "tags"."user_id" = ?"#)?.query_map([user.id], |r| r.get(0))?.collect()
+    })?;
+    let mut wanted: Vec<Param> = Vec::new();
+    for id in ids {
+        if mine.contains(&id) && !wanted.contains(&Param::Int(id)) {
+            wanted.push(Param::Int(id));
+        }
+    }
+    let records = state.db.read(|c| Ok::<_, db::rusqlite::Error>(find_tags(c, &wanted)))??;
+    let current = match loaded {
+        Some(tags) => tags,
+        None => state.db.read(|c| current_tags(c, note_id))?,
+    };
+    if records.iter().map(|t| t.id).ne(current.iter().map(|t| t.id)) {
+        state.db.write(|tx| replace_tags(tx, note_id, &current, &records))?;
+    }
+    Ok(())
+}
+
+fn create(c: &mut Controller<'_>, user: &UsersRow) -> Action {
+    let state = c.state;
+    let params = note_params(c.ctx)?;
+    let mut draft = crate::note_write::Draft::new(crate::api_write::blank_note(user));
+    draft.assign_permitted(&params.scalars, PERMITTED);
+    let assigned = match &params.tag_ids {
+        Some(ids) => Some(state.db.read(|db| Ok::<_, db::rusqlite::Error>(find_tags(db, ids)))??),
+        None => None,
+    };
+    let errors = draft.errors();
+    if !errors.is_empty() {
+        let note = draft.note.clone();
+        let tags = state.db.read(|db| user_tags(db, user))?;
+        let checked: Vec<i64> = assigned.unwrap_or_default().iter().map(|t| t.id).collect();
+        return c.render(true, |view| views::note_form(view, &note, false, &tags, &checked, &errors, 422));
+    }
+    let join = assigned.clone().unwrap_or_default();
+    let saved = state.db.write(|tx| -> Result<crate::note_write::Saved, Unsaved> {
+        match draft.save_with(tx, |tx, id| {
+            for tag in &join {
+                crate::api_write::insert_note_tag(tx, id, tag.id)?;
+            }
+            Ok(())
+        })? {
+            Ok(saved) => Ok(saved),
+            Err(errors) => Err(Unsaved::Invalid(errors)),
+        }
+    });
+    let saved = match saved {
+        Ok(saved) => saved,
+        Err(Unsaved::Halt(h)) => return Err(h),
+        Err(Unsaved::Invalid(_)) => return Err(Failure::Internal.into()),
+    };
+    if saved.recut {
+        state.embedding.notify();
+    }
+    apply_tags(state, user, &params.raw, saved.note.id, Some(assigned.unwrap_or_default()))?;
+    c.redirect_to(&format!("/notes/{}", saved.note.id), Some(("notice", "Note created.")))
+}
+
+fn update(c: &mut Controller<'_>, user: &UsersRow, note: NotesRow) -> Action {
+    let state = c.state;
+    let params = note_params(c.ctx)?;
+    let mut draft = crate::note_write::Draft::edit(note.clone());
+    draft.assign_permitted(&params.scalars, PERMITTED);
+    let mut loaded: Option<Vec<TagsRow>> = None;
+    let outcome = state.db.write(|tx| -> Result<crate::note_write::Saved, Unsaved> {
+        if let Some(ids) = &params.tag_ids {
+            let wanted = find_tags(tx, ids).map_err(Unsaved::Halt)?;
+            let current = current_tags(tx, note.id)?;
+            if wanted.iter().map(|t| t.id).ne(current.iter().map(|t| t.id)) {
+                replace_tags(tx, note.id, &current, &wanted)?;
+            }
+            loaded = Some(wanted);
+        }
+        match draft.save(tx)? {
+            Ok(saved) => Ok(saved),
+            Err(errors) => Err(Unsaved::Invalid(errors)),
+        }
+    });
+    match outcome {
+        Ok(saved) => {
+            if saved.recut {
+                state.embedding.notify();
+            }
+            apply_tags(state, user, &params.raw, note.id, loaded)?;
+            c.redirect_to(&format!("/notes/{}", note.id), Some(("notice", "Note updated.")))
+        }
+        Err(Unsaved::Halt(h)) => Err(h),
+        Err(Unsaved::Invalid(errors)) => {
+            let mut shown = note.clone();
+            let mut d = crate::note_write::Draft::edit(note.clone());
+            d.assign_permitted(&params.scalars, PERMITTED);
+            shown.title = d.note.title;
+            shown.body = d.note.body;
+            shown.max_size = d.note.max_size;
+            let (tags, checked) = match &loaded {
+                Some(assigned) => (state.db.read(|db| user_tags(db, user))?, assigned.iter().map(|t| t.id).collect()),
+                None => state.db.read(|db| form_tags(db, &note, user))?,
+            };
+            c.render(true, |view| views::note_form(view, &shown, true, &tags, &checked, &errors, 422))
+        }
+    }
+}
+
+/// `redirect_back(fallback_location:)`: the Referer when it is on this host
+/// (or a path), else the fallback.
+fn redirect_back(c: &Controller<'_>, fallback: &str) -> Action {
+    let referer = c.ctx.request.header("referer").filter(|r| !r.is_empty());
+    let allowed = referer.filter(|r| match r.split_once("://") {
+        Some((scheme, rest)) if !scheme.is_empty() && scheme.chars().all(|ch| ch.is_ascii_alphanumeric() || "+-.".contains(ch)) => {
+            let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
+            let host = authority.rsplit_once('@').map_or(authority, |(_, h)| h);
+            let host = host.rsplit_once(':').filter(|(_, p)| p.chars().all(|ch| ch.is_ascii_digit())).map_or(host, |(h, _)| h);
+            host.eq_ignore_ascii_case(&c.ctx.host)
+        }
+        _ => r.starts_with('/') && !r.starts_with("//"),
+    });
+    match allowed {
+        Some(r) if r.contains("://") => {
+            let mut response = c.redirect_to(fallback, None)?;
+            response.set("location", r);
+            Ok(response)
+        }
+        Some(path) => c.redirect_to(path, None),
+        None => c.redirect_to(fallback, None),
+    }
+}
+
+/// The write actions: create, update and the member ones.
+pub fn write(c: &mut Controller<'_>, user: &UsersRow, action: &str, note: Option<NotesRow>) -> Action {
+    let state = c.state;
+    match (action, note) {
+        ("create", _) => create(c, user),
+        ("update", Some(note)) => update(c, user, note),
+        ("destroy", Some(note)) => {
+            if note.user_id != user.id {
+                return c.redirect_to("/notes", Some(("alert", "Only the owner can delete this note.")));
+            }
+            if note.trashed {
+                crate::api_write::destroy_note(state, &note)?;
+                c.redirect_to("/notes?filter=trash", Some(("notice", "Note permanently deleted.")))
+            } else {
+                crate::api_write::soft_delete(state, note)?;
+                c.redirect_to("/notes", Some(("notice", "Note moved to trash.")))
+            }
+        }
+        (action @ ("restore" | "archive" | "unarchive"), Some(note)) => {
+            crate::api_write::member_op(state, note, action, 0)?;
+            let notice = match action {
+                "restore" => "Note restored.",
+                "archive" => "Note archived.",
+                _ => "Note unarchived.",
+            };
+            c.redirect_to("/notes", Some(("notice", notice)))
+        }
+        ("toggle_pin", Some(note)) => {
+            crate::api_write::member_op(state, note, "toggle_pin", 0)?;
+            redirect_back(c, "/notes")
+        }
+        ("toggle_checklist", Some(note)) => {
+            let id = note.id;
+            crate::api_write::member_op(state, note, "toggle_checklist", 0)?;
+            redirect_back(c, &format!("/notes/{id}"))
+        }
+        ("toggle_checklist_item", Some(note)) => {
+            let index = crate::api_write::to_i(c.ctx.params().map_err(Failure::from)?.get("line_index"))?;
+            let id = note.id;
+            let held = crate::api_write::member_op(state, note, "toggle_checklist_item", index)?;
+            let formats = mime::request_formats(c.ctx).map_err(|_| Halt::Failure(Failure::NotAcceptable))?;
+            match mime::negotiate(&formats, &["turbo_stream", "html"]) {
+                Some("turbo_stream") => {
+                    let note = held.note;
+                    let lines: Vec<(usize, Line)> = lines_chomp(note.body.as_deref().unwrap_or(""))
+                        .into_iter()
+                        .map(|l| if ruby::strip(l).is_empty() { Line::Blank } else { checklist_line(l) })
+                        .enumerate()
+                        .collect();
+                    let view = c.view()?;
+                    let partial = views::checklist_body(&view, note.id, &lines)?;
+                    let body =
+                        format!("<turbo-stream action=\"replace\" target=\"checklist_body\"><template>{partial}</template></turbo-stream>");
+                    let mut response = Response::new(200, "text/vnd.turbo-stream.html; charset=utf-8", body.into_bytes());
+                    c.headers(&mut response);
+                    Ok(response)
+                }
+                Some(_) => redirect_back(c, &format!("/notes/{id}")),
+                None => Err(Failure::NotAcceptable.into()),
+            }
+        }
+        ("duplicate", Some(note)) => {
+            let held = crate::api_write::duplicate_note(state, user, note)?;
+            c.redirect_to(&format!("/notes/{}", held.note.id), Some(("notice", "Note duplicated.")))
+        }
+        ("merge", Some(note)) => {
+            let params = c.ctx.params().map_err(Failure::from)?;
+            let other_id = match params.get("merge_with_id") {
+                Some(Param::Str(s)) => ruby::cast_integer(s),
+                Some(Param::Int(n)) => Some(ruby::Integer::Small(*n)),
+                _ => None,
+            };
+            let other = match other_id {
+                Some(ruby::Integer::Small(id)) => {
+                    let sql = format!(r#"SELECT "notes".* FROM "notes" WHERE {ACCESSIBLE} AND "notes"."id" = ? LIMIT ?"#);
+                    state.db.read(|db| db.prepare_cached(&sql)?.query_row((user.id, user.id, id, 1), rows::note).optional())?
+                }
+                _ => None,
+            };
+            let id = note.id;
+            match other {
+                Some(other) => {
+                    crate::api_write::merge_notes(state, note, other)?;
+                    c.redirect_to(&format!("/notes/{id}"), Some(("notice", "Notes merged.")))
+                }
+                None => c.redirect_to(&format!("/notes/{id}"), Some(("alert", "Could not find the note to merge with."))),
+            }
+        }
+        _ => Err(Failure::NotImplemented.into()),
+    }
 }

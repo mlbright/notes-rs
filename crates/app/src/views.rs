@@ -98,6 +98,8 @@ struct NoteForm<'a, 'r> {
     errors: &'a [String],
     action: String,
     method: &'static str,
+    /// ActionView's field_error_proc wraps the body field when it has errors.
+    body_error: bool,
 }
 
 /// notes/new and notes/edit (both render the form partial).
@@ -111,5 +113,19 @@ pub fn note_form(
     status: u16,
 ) -> Result<Page, crate::web::Failure> {
     let (action, method) = if persisted { (format!("/notes/{}", note.id), "patch") } else { ("/notes".to_string(), "post") };
-    paged(status, NoteForm { view, note, persisted, tags, checked, errors, action, method }.render())
+    let body_error = errors.iter().any(|e| e.starts_with("Body "));
+    paged(status, NoteForm { view, note, persisted, tags, checked, errors, action, method, body_error }.render())
+}
+
+#[derive(Template)]
+#[template(path = "notes/_checklist_stream.html")]
+struct ChecklistStream<'a, 'r> {
+    view: &'a View<'r>,
+    note_id: i64,
+    lines: &'a [(usize, crate::notes_html::Line)],
+}
+
+/// notes/_checklist_body.html.erb on its own (the Turbo Stream replace).
+pub fn checklist_body(view: &View<'_>, note_id: i64, lines: &[(usize, crate::notes_html::Line)]) -> Result<String, crate::web::Failure> {
+    ChecklistStream { view, note_id, lines }.render().map(|html| html + "\n").map_err(|_| crate::web::Failure::Internal)
 }

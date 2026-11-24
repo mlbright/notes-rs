@@ -168,3 +168,62 @@ FLOWS["redirects and Accept"] = {"steps": [
     {"path": "/notes/46/export", "headers": {"Accept": JSON}},
     {"path": "/login", "headers": {"Accept": "*/*"}},
 ]}
+
+STREAM = "text/vnd.turbo-stream.html, text/html, application/xhtml+xml"
+
+
+def token(path, method="post"):
+    """The page's form token for a form, falling back to the meta tag's."""
+    def form(browser, extra=None):
+        try:
+            t = browser.form_token(path, method)
+        except LookupError:
+            t = browser.meta_token()
+        data = {"authenticity_token": t}
+        if method not in ("post", "get"):
+            data["_method"] = method
+        data.update(extra or {})
+        return data
+    return form
+
+
+def with_form(path, method, **fields):
+    return lambda b: token(path, method)(b, fields)
+
+
+FLOWS["Bo writes notes"] = {"mutating": True, "steps": signin_as(BO) + [
+    {"path": "/notes/new"},
+    {"method": "POST", "path": "/notes", "form": with_form("/notes", "post", **{"note[title]": "Fresh", "note[body]": "hello\nworld", "note[tag_ids][]": ["5", ""]})},
+    {"path": "/notes/48"},
+    {"path": "/notes/46/edit"},
+    {"method": "POST", "path": "/notes/46", "form": with_form("/notes/46", "patch", **{"note[title]": "Team retro 2", "note[body]": "- [ ] one\n- [x] two", "note[tag_ids][]": ["6", ""]})},
+    {"method": "POST", "path": "/notes/46", "form": with_form("/notes/46", "patch", **{"note[tag_ids][]": ["1", ""]})},
+    {"method": "POST", "path": "/notes/46", "form": with_form("/notes/46", "patch", **{"note[tag_ids][]": ["999", ""]})},
+    {"method": "POST", "path": "/notes/46", "form": with_form("/notes/46", "patch", other="1")},
+    {"path": "/notes/46/edit"},
+    {"method": "POST", "path": "/notes/46", "form": with_form("/notes/46", "patch", **{"note[body]": "x" * 40000, "note[tag_ids][]": ["5", ""]})},
+    {"method": "POST", "path": "/notes/46", "form": with_form("/notes/46", "patch", **{"note[max_size]": "abc"})},
+    {"path": "/notes/46"},
+    {"method": "POST", "path": "/notes/46/toggle_pin", "form": with_form("/notes/46/toggle_pin", "patch")},
+    {"method": "POST", "path": "/notes/46/toggle_pin", "form": with_form("/notes/46/toggle_pin", "patch"), "headers": {"Referer": "https://notes.test/notes?filter=pinned"}},
+    {"method": "POST", "path": "/notes/46/toggle_pin", "form": with_form("/notes/46/toggle_pin", "patch"), "headers": {"Referer": "https://evil.test/x"}},
+    {"method": "POST", "path": "/notes/46/toggle_checklist", "form": with_form("/notes/46/toggle_checklist", "patch")},
+    {"path": "/notes/46"},
+    {"method": "POST", "path": "/notes/46/toggle_checklist_item?line_index=0", "form": with_form("/notes/46/toggle_checklist_item", "patch"), "headers": {"Accept": STREAM}},
+    {"method": "POST", "path": "/notes/46/toggle_checklist_item?line_index=1", "form": with_form("/notes/46/toggle_checklist_item", "patch"), "headers": {"Referer": "/notes/46"}},
+    {"method": "POST", "path": "/notes/46/toggle_checklist_item?line_index=9", "form": with_form("/notes/46/toggle_checklist_item", "patch"), "headers": {"Accept": STREAM}},
+    {"method": "POST", "path": "/notes/46/duplicate", "form": with_form("/notes/46/duplicate", "post")},
+    {"method": "POST", "path": "/notes/46/merge", "form": with_form("/notes/46/merge", "post", merge_with_id="45")},
+    {"method": "POST", "path": "/notes/46/merge", "form": with_form("/notes/46/merge", "post", merge_with_id="99999")},
+    {"method": "POST", "path": "/notes/46/archive", "form": with_form("/notes/46/archive", "patch")},
+    {"method": "POST", "path": "/notes/46/unarchive", "form": with_form("/notes/46/unarchive", "patch")},
+    {"method": "POST", "path": "/notes/16/archive", "form": with_form("/notes/16/archive", "patch")},
+    {"method": "POST", "path": "/notes/16", "form": with_form("/notes/16", "delete")},
+    {"method": "POST", "path": "/notes/46", "form": with_form("/notes/46", "delete")},
+    {"path": "/notes?filter=trash"},
+    {"method": "POST", "path": "/notes/46/restore", "form": with_form("/notes/46/restore", "patch")},
+    {"method": "POST", "path": "/notes/44", "form": with_form("/notes/44", "delete")},
+    {"method": "POST", "path": "/notes/44", "form": with_form("/notes/44", "delete")},
+    {"method": "POST", "path": "/notes", "form": with_form("/notes", "post", **{"note[title]": "", "note[body]": "", "note[max_size]": "0"})},
+    {"path": "/notes"},
+]}

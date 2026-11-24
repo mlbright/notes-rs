@@ -19,6 +19,11 @@ Each step is compared with the Reference's run of the same step:
   replaced by its purpose (global, this form's, the raw token, other,
   invalid) as decoded against the session it came with.
 
+A flow marked "mutating" writes: it runs on each side alone, each from a
+fresh reset to the seed (parity/reset), and the two Production States it
+leaves are compared too (parity/snapshot.py's mutation snapshot, times
+written during the run masked). Both sides end on the seed.
+
 Usage: parity/browser.py [flow ...]   (both fixture servers running)
 Writes parity/results/browser.json.
 """
@@ -28,6 +33,7 @@ import hmac
 import html.parser
 import http.client
 import json
+import os
 import re
 import subprocess
 import sys
@@ -197,7 +203,10 @@ class Browser:
             if k == "set-cookie":
                 name, _, rest = v.partition("=")
                 self.jar[name] = rest.split(";", 1)[0]
-        if result["status"] == 200 and data:
+        ctype = dict(result["headers"]).get("content-type", "")
+        # The page a browser would hold forms from: an HTML page with the
+        # layout (error pages from public/ have none).
+        if data and ctype.startswith("text/html") and b'name="csrf-token"' in data:
             self.page = data.decode("utf-8", "replace")
         return result
 
@@ -278,6 +287,10 @@ def run(flow, sides):
         headers = headers(browser) if callable(headers) else headers
         result = browser.request(side, step.get("method", "GET"), step["path"], form, headers)
         out.append(record(browser, labels, result))
+        if os.environ.get("PARITY_DUMP"):
+            dump = Path(os.environ["PARITY_DUMP"]) / f"{'-'.join(sides)}-{i + 1:02d}.txt"
+            dump.parent.mkdir(parents=True, exist_ok=True)
+            dump.write_text(out[-1]["body"] if isinstance(out[-1]["body"], str) else "")
     return out
 
 
@@ -293,8 +306,33 @@ def diff(a, b):
     return problems
 
 
+def reset(side):
+    subprocess.run([str(PROJECT / "parity/reset"), side], check=True)
+
+
+def state_diff(a, b, limit=12):
+    """Paths where two snapshots differ."""
+    out = []
+
+    def walk(path, x, y):
+        if len(out) >= limit:
+            return
+        if isinstance(x, dict) and isinstance(y, dict):
+            for k in sorted(set(x) | set(y)):
+                walk(f"{path}.{k}", x.get(k, "<missing>"), y.get(k, "<missing>"))
+        elif isinstance(x, list) and isinstance(y, list) and len(x) == len(y):
+            for i, (u, v) in enumerate(zip(x, y)):
+                walk(f"{path}[{i}]", u, v)
+        elif x != y:
+            out.append(f"{path}: Reference {json.dumps(x)[:300]}, Port {json.dumps(y)[:300]}")
+
+    walk("", a, b)
+    return out
+
+
 def main(argv):
     global COOKIES
+    import snapshot as snap
     from browser_flows import FLOWS
     wanted = argv[1:]
     COOKIES = Cookies()
@@ -302,10 +340,28 @@ def main(argv):
     for name, flow in FLOWS.items():
         if wanted and name not in wanted:
             continue
-        variants = {"reference": ["reference"], "candidate": ["candidate"],
-                    "alternating from the Reference": ["reference", "candidate"],
-                    "alternating from the Port": ["candidate", "reference"]}
-        runs = {label: run(flow, sides) for label, sides in variants.items()}
+        if flow.get("mutating"):
+            variants = {"reference": ["reference"], "candidate": ["candidate"]}
+            runs, states = {}, {}
+            for label, sides in variants.items():
+                reset(sides[0])
+                runs[label] = run(flow, sides)
+                states[label] = snap.snapshot(snap.SIDES[sides[0]], mutation=True)
+            problems = state_diff(states["reference"], states["candidate"])
+            failed += bool(problems)
+            results.append({"flow": name, "variant": "Production State", "step": len(flow["steps"]), "request": "state after the flow",
+                            "status": [None, None], "passed": not problems, "problems": problems})
+            if problems:
+                print(f"FAIL {name}: the Production States differ")
+                for p in problems:
+                    print(f"    {p}")
+            reset("reference")
+            reset("candidate")
+        else:
+            variants = {"reference": ["reference"], "candidate": ["candidate"],
+                        "alternating from the Reference": ["reference", "candidate"],
+                        "alternating from the Port": ["candidate", "reference"]}
+            runs = {label: run(flow, sides) for label, sides in variants.items()}
         for label in list(variants)[1:]:
             for i, (a, b) in enumerate(zip(runs["reference"], runs[label])):
                 step = flow["steps"][i]
@@ -321,7 +377,7 @@ def main(argv):
     out = PROJECT / "parity/results/browser.json"
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps({"cases": results}, indent=1))
-    print(f"HTML Parity: {len(results) - failed} of {len(results)} steps pass ({len({r['flow'] for r in results})} flows, 3 variants each)")
+    print(f"HTML Parity: {len(results) - failed} of {len(results)} checks pass ({len({r['flow'] for r in results})} flows)")
     return 1 if failed or not results else 0
 
 

@@ -37,7 +37,7 @@ impl Held {
 }
 
 /// Saves a draft in its own transaction and embeds after commit.
-fn save(state: &State, draft: Draft) -> Result<Result<Held, Vec<String>>, Failure> {
+pub(crate) fn save(state: &State, draft: Draft) -> Result<Result<Held, Vec<String>>, Failure> {
     let outcome = state.db.write(|tx| draft.save(tx))?;
     Ok(outcome.map(|Saved { note, recut, key_order }| {
         if recut {
@@ -49,7 +49,7 @@ fn save(state: &State, draft: Draft) -> Result<Result<Held, Vec<String>>, Failur
 
 /// `update!`: a validation failure raises RecordInvalid, which Rails shows
 /// as the 422 page.
-fn save_bang(state: &State, draft: Draft) -> Result<Held, Failure> {
+pub(crate) fn save_bang(state: &State, draft: Draft) -> Result<Held, Failure> {
     save(state, draft)?.map_err(|_| Failure::Unprocessable)
 }
 
@@ -111,7 +111,7 @@ fn permission_denied(ctx: &Context<'_>) -> Response {
 }
 
 /// `params[:x].to_i` for an element of `tag_ids` or `line_index`.
-fn to_i(param: Option<&Param>) -> Result<i64, Failure> {
+pub(crate) fn to_i(param: Option<&Param>) -> Result<i64, Failure> {
     Ok(match param {
         None | Some(Param::Nil) => 0,
         Some(Param::Str(s)) => match ruby::to_i(s) {
@@ -170,7 +170,7 @@ fn apply_tags(state: &State, params: &Params, user: &UsersRow, note: &NotesRow) 
     Ok(Some(target))
 }
 
-fn insert_note_tag(tx: &Transaction<'_>, note_id: i64, tag_id: i64) -> db::rusqlite::Result<()> {
+pub(crate) fn insert_note_tag(tx: &Transaction<'_>, note_id: i64, tag_id: i64) -> db::rusqlite::Result<()> {
     let stamp = note_write::now().to_db();
     tx.prepare_cached(r#"INSERT INTO "note_tags" ("note_id", "tag_id", "created_at", "updated_at") VALUES (?, ?, ?, ?) RETURNING "id""#)?
         .query_row((note_id, tag_id, &stamp, &stamp), |r| r.get::<_, i64>(0))?;
@@ -225,7 +225,7 @@ pub fn update(state: &State, ctx: &Context<'_>, user: &UsersRow, note: NotesRow)
 }
 
 /// `soft_delete!`: to the trash, unpinned.
-fn soft_delete(state: &State, note: NotesRow) -> Result<Held, Failure> {
+pub(crate) fn soft_delete(state: &State, note: NotesRow) -> Result<Held, Failure> {
     let mut draft = Draft::edit(note);
     draft.note.trashed = true;
     draft.note.trashed_at = Some(db::generated::Timestamp(note_write::now().to_db()));
@@ -317,7 +317,19 @@ fn purge_blob(state: &State, blob: i64, key: &str) -> Result<(), Failure> {
 
 /// A member action that saves with `update!` and answers with the note.
 pub fn member(state: &State, ctx: &Context<'_>, user: &UsersRow, note: NotesRow, action: &str) -> Result<Response, Failure> {
-    let note = match action {
+    if matches!(action, "toggle_checklist" | "toggle_checklist_item") && !editable(state, &note, user)? {
+        return Ok(permission_denied(ctx));
+    }
+    let line_index = if action == "toggle_checklist_item" { to_i(ctx.params()?.get("line_index"))? } else { 0 };
+    let held = member_op(state, note, action, line_index)?;
+    respond(state, ctx, 200, &held, None)
+}
+
+/// The Note model methods behind the member actions: `restore!`,
+/// `archive!`, `unarchive!`, `toggle_pin!`, `toggle_checklist!` and
+/// `toggle_checklist_item!(line_index)`.
+pub(crate) fn member_op(state: &State, note: NotesRow, action: &str, index: i64) -> Result<Held, Failure> {
+    Ok(match action {
         "restore" => {
             let mut draft = Draft::edit(note);
             draft.note.trashed = false;
@@ -351,9 +363,6 @@ pub fn member(state: &State, ctx: &Context<'_>, user: &UsersRow, note: NotesRow,
             }
         }
         "toggle_checklist" => {
-            if !editable(state, &note, user)? {
-                return Ok(permission_denied(ctx));
-            }
             if note.checklist {
                 let mut draft = Draft::edit(note);
                 draft.note.checklist = false;
@@ -373,11 +382,6 @@ pub fn member(state: &State, ctx: &Context<'_>, user: &UsersRow, note: NotesRow,
             }
         }
         "toggle_checklist_item" => {
-            if !editable(state, &note, user)? {
-                return Ok(permission_denied(ctx));
-            }
-            let params = ctx.params()?;
-            let index = to_i(params.get("line_index"))?;
             let toggled = note.checklist && note.body.as_deref().is_some_and(|b| !ruby::is_blank(b)) && {
                 let lines: Vec<&str> = note.body.as_deref().unwrap_or("").lines().collect();
                 index >= 0 && (index as usize) < lines.len()
@@ -394,12 +398,16 @@ pub fn member(state: &State, ctx: &Context<'_>, user: &UsersRow, note: NotesRow,
             }
         }
         _ => return Err(Failure::NotImplemented),
-    };
-    respond(state, ctx, 200, &note, None)
+    })
 }
 
 /// `Note#duplicate!(new_owner: current_user)`.
 pub fn duplicate(state: &State, ctx: &Context<'_>, user: &UsersRow, note: NotesRow) -> Result<Response, Failure> {
+    let held = duplicate_note(state, user, note)?;
+    respond(state, ctx, 201, &held, None)
+}
+
+pub(crate) fn duplicate_note(state: &State, user: &UsersRow, note: NotesRow) -> Result<Held, Failure> {
     let original_tags = state.db.read(|c| controllers::note_tags(c, note.id))?;
     let mut copy = note.clone();
     copy.id = 0;
@@ -414,7 +422,7 @@ pub fn duplicate(state: &State, ctx: &Context<'_>, user: &UsersRow, note: NotesR
         // `new_note.tags << tag rescue nil`: each in its own transaction.
         let _ = state.db.write(|tx| insert_note_tag(tx, held.note.id, tag.id));
     }
-    respond(state, ctx, 201, &held, None)
+    Ok(held)
 }
 
 /// `merge`: the other note's body appended, its tags added, then it is
@@ -434,6 +442,14 @@ pub fn merge(state: &State, ctx: &Context<'_>, user: &UsersRow, note: NotesRow) 
         _ => None,
     };
     let Some(other) = other else { return Ok(error_json(ctx, 404, "Note to merge with not found")) };
+    let (held, tags) = merge_notes(state, note, other)?;
+    respond(state, ctx, 200, &held, Some(tags))
+}
+
+/// `merge_with!(other)` then `other.soft_delete!`: each missing tag added
+/// in its own transaction, the bodies joined and saved, the other note
+/// moved to the trash.
+pub(crate) fn merge_notes(state: &State, note: NotesRow, other: NotesRow) -> Result<(Held, Vec<TagsRow>), Failure> {
     let mut tags = state.db.read(|c| controllers::note_tags(c, note.id))?;
     for tag in state.db.read(|c| controllers::note_tags(c, other.id))? {
         if !tags.iter().any(|t| t.id == tag.id) {
@@ -446,7 +462,7 @@ pub fn merge(state: &State, ctx: &Context<'_>, user: &UsersRow, note: NotesRow) 
     draft.wrote("body");
     let held = save_bang(state, draft)?;
     soft_delete(state, other)?;
-    respond(state, ctx, 200, &held, Some(tags))
+    Ok((held, tags))
 }
 
 /// Loads the note a member action works on.
