@@ -7,7 +7,8 @@
 #
 # PARITY_TIER=seed (default) uses the synthetic seed in parity/.seed/base;
 # PARITY_TIER=local uses the local snapshot in parity/.snapshot;
-# PARITY_TIER=rollback uses the Port-written state parity/rollback keeps.
+# PARITY_TIER=rollback uses the Port-written state parity/rollback keeps;
+# PARITY_TIER=switch, the state parity/switch-rehearsal hands across.
 #
 # Usage: parity/reset reference|candidate
 set -euo pipefail
@@ -17,8 +18,9 @@ case "${PARITY_TIER:-seed}" in
   seed) source_dir="${project}/parity/.seed/base" ;;
   local) source_dir="${project}/parity/.snapshot" ;;
   rollback) source_dir="${project}/parity/.rollback/state" ;;
+  switch) source_dir="${project}/parity/.switch/state" ;;
   *)
-    echo "error: PARITY_TIER must be seed, local or rollback" >&2
+    echo "error: PARITY_TIER must be seed, local, rollback or switch" >&2
     exit 2
     ;;
 esac

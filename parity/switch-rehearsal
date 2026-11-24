@@ -1,0 +1,205 @@
+#!/usr/bin/env python3
+"""The Switch, rehearsed on fixture copies (the rails-cutover checklist):
+Rails to the Port and back, with a person's browser in the middle of its
+work, then the Port's shutdown with a request in flight.
+
+  1. On Rails: sign in, open a note's edit page and its page (holding their
+     forms, CSRF tokens Rails masked), and take an API token Rails issues.
+  2. Switch: Rails' state goes under the Port (database through SQLite's
+     backup API, files alongside), as `make switch-to-port` would leave it.
+  3. On the Port, with the same cookie: still signed in; the forms Rails
+     rendered submit (an edit, an upload); Rails' API token works; a new
+     note, a form the Port renders and an API token the Port issues.
+  4. Switch back: the Port's state goes under Rails.
+  5. On Rails, with the cookie the Port last wrote: still signed in; the
+     Port's edit, note and file are there and download; the Port's form
+     submits; both API tokens work; sign-out ends the session. Then Rails
+     reads every row and file through Active Record
+     (reference-tools/load-all.rb).
+  6. The Port drains: SIGTERM with a request half sent; new connections
+     are refused, the request completes, the process exits.
+
+Both fixture servers running (reference-tools/serve, parity/port start).
+Synthetic seed only. Both sides end on the seed.
+
+Usage: parity/switch-rehearsal
+"""
+
+import json
+import os
+import re
+import socket
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+PROJECT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(PROJECT / "parity"))
+import browser  # noqa: E402
+import snapshot as snap  # noqa: E402
+
+STATE = PROJECT / "parity/.switch/state"
+ADA = {"email": "ada@example.com", "password": "fixture-ada-password"}
+results = []
+
+
+def check(name, ok, detail=""):
+    results.append({"check": name, "passed": bool(ok), "detail": detail})
+    print(f"{'ok  ' if ok else 'FAIL'} {name}{'' if ok else f': {detail}'}")
+
+
+def transfer(source, target):
+    """The source side's state under the target side, as a Switch leaves it
+    (background work finished first)."""
+    storage = snap.SIDES[source]
+    snap.wait_for_embeddings(storage / "production.sqlite3")
+    snap.wait_for_analysis(storage / "production.sqlite3")
+    subprocess.run(["rm", "-rf", str(STATE)], check=True)
+    STATE.mkdir(parents=True)
+    os.chmod(STATE.parent, 0o700)
+    subprocess.run(["sqlite3", f"file:{storage / 'production.sqlite3'}?mode=ro", f".backup '{STATE / 'production.sqlite3'}'"], check=True)
+    subprocess.run(["rsync", "-a", "--exclude", "*.sqlite3*", "--exclude", ".keep", f"{storage}/", f"{STATE}/"], check=True)
+    subprocess.run([str(PROJECT / "parity/reset"), target], check=True, env={**os.environ, "PARITY_TIER": "switch"},
+                   stdout=subprocess.DEVNULL)
+
+
+def location(result):
+    return dict(result["headers"]).get("location", "").replace("https://notes.test", "")
+
+
+def signed_in(b):
+    session = b.session()
+    return isinstance(session, dict) and session.get("user_id") == 1
+
+
+def api(side, method, path, token, body=None):
+    b = browser.Browser()
+    headers = {"Authorization": f"Bearer {token}", "Accept": "application/json"}
+    raw = (json.dumps(body).encode(), "application/json") if body is not None else None
+    return b.request(side, method, path, headers=headers, raw=raw)
+
+
+def drain():
+    """SIGTERM to the Port with a request half sent."""
+    out = subprocess.run(["ss", "-ltnpH", "sport = :7070"], capture_output=True, text=True).stdout
+    pid = int(re.search(r"pid=(\d+)", out).group(1))
+    if not os.readlink(f"/proc/{pid}/exe").startswith(str(PROJECT / "target")):
+        raise SystemExit("switch-rehearsal: the process on :7070 is not this port's build")
+    body = json.dumps({"title": "In flight at shutdown", "body": "x" * 2000}).encode()
+    s = socket.create_connection(("127.0.0.1", 7070))
+    s.sendall(b"POST /api/v1/notes HTTP/1.1\r\nHost: notes.test\r\n"
+              b"Authorization: Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001\r\n"
+              b"Content-Type: application/json\r\nContent-Length: " + str(len(body)).encode() + b"\r\nConnection: close\r\n\r\n" + body[:1000])
+    time.sleep(0.3)
+    os.kill(pid, 15)
+    time.sleep(0.5)
+    try:
+        socket.create_connection(("127.0.0.1", 7070), timeout=1).close()
+        refused = False
+    except OSError:
+        refused = True
+    check("after SIGTERM the Port refuses new connections", refused)
+    s.sendall(body[1000:])
+    s.settimeout(10)
+    data = b""
+    while chunk := s.recv(65536):
+        data += chunk
+    check("the request in flight completes", data.startswith(b"HTTP/1.1 201"), data[:60])
+    for _ in range(40):
+        if not os.path.exists(f"/proc/{pid}"):
+            break
+        time.sleep(0.25)
+    check("the Port exits", not os.path.exists(f"/proc/{pid}"))
+    subprocess.run([str(PROJECT / "parity/reset"), "candidate"], check=True, stdout=subprocess.DEVNULL)
+    subprocess.run([str(PROJECT / "parity/port"), "start"], check=True)
+
+
+def main():
+    browser.COOKIES = browser.Cookies()
+    for side in ("reference", "candidate"):
+        browser.reset(side)
+    R, P = "reference", "candidate"
+    b = browser.Browser()
+
+    # 1. On Rails.
+    b.request(R, "GET", "/login")
+    r = b.request(R, "POST", "/login", {"authenticity_token": b.form_token("/login"), **ADA})
+    check("Rails signs Ada in", r["status"] == 302 and signed_in(b), r["status"])
+    b.request(R, "GET", "/notes/5")
+    attach_token = b.form_token("/notes/5/attachments", "post")
+    b.request(R, "GET", "/notes/5/edit")
+    edit_token = b.form_token("/notes/5", "patch")
+    r = api(R, "POST", "/api/v1/auth/token", "none", {"email": "dee@example.com", "password": "fixture-dee-password"})
+    rails_token = json.loads(r["body"]).get("token", "")
+    check("Rails issues an API token", r["status"] == 200 and len(rails_token) == 64, r["status"])
+
+    # 2. Switch to the Port.
+    transfer(R, P)
+
+    # 3. On the Port.
+    r = b.request(P, "GET", "/notes")
+    check("the Port keeps the Rails session", r["status"] == 200 and signed_in(b), r["status"])
+    r = b.request(P, "POST", "/notes/5", {"authenticity_token": edit_token, "_method": "patch",
+                                          "note[title]": "Growing tomatoes", "note[body]": "Edited on the Port with a form Rails rendered"})
+    check("the Port accepts an edit form Rails rendered", r["status"] == 302 and location(r) == "/notes/5", (r["status"], location(r)))
+    r = b.request(P, "POST", "/notes/5/attachments", {"authenticity_token": attach_token,
+                                                      "files[]": ["", ("switch.txt", "text/plain", b"made on the Port\n")]})
+    check("the Port accepts an upload form Rails rendered", r["status"] == 302, r["status"])
+    r = api(P, "GET", "/api/v1/notes", rails_token)
+    check("the Port accepts Rails' API token", r["status"] == 200, r["status"])
+    b.request(P, "GET", "/notes/new")
+    r = b.request(P, "POST", "/notes", {"authenticity_token": b.form_token("/notes", "post"),
+                                        "note[title]": "Written on the Port", "note[body]": "after the Switch", "note[tag_ids][]": [""]})
+    new_note = location(r)
+    check("the Port creates a note", r["status"] == 302 and re.fullmatch(r"/notes/\d+", new_note), (r["status"], new_note))
+    b.request(P, "GET", "/notes/5/edit")
+    port_edit_token = b.form_token("/notes/5", "patch")
+    r = api(P, "POST", "/api/v1/auth/token", "none", {"email": "bo@example.com", "password": "fixture-bo-password"})
+    port_token = json.loads(r["body"]).get("token", "")
+    check("the Port issues an API token", r["status"] == 200 and len(port_token) == 64, r["status"])
+
+    # 4. Switch back to Rails.
+    transfer(P, R)
+
+    # 5. On Rails.
+    r = b.request(R, "GET", "/notes")
+    check("Rails keeps the session the Port wrote", r["status"] == 200 and signed_in(b), r["status"])
+    r = b.request(R, "GET", "/notes/5")
+    page = r["body"].decode("utf-8", "replace")
+    check("Rails shows the Port's edit", "Edited on the Port with a form Rails rendered" in page)
+    blob = re.search(r'href="(/rails/active_storage/blobs/redirect/[^"]+/switch\.txt[^"]*)"', page)
+    check("Rails lists the Port's upload", bool(blob))
+    if blob:
+        r = b.request(R, "GET", blob.group(1).replace("&amp;", "&"))
+        r = b.request(R, "GET", location(r))
+        check("Rails serves the Port's file", r["status"] == 200 and r["body"] == b"made on the Port\n", r["status"])
+    r = b.request(R, "GET", new_note)
+    check("Rails shows the Port's new note", r["status"] == 200 and b"Written on the Port" in r["body"], r["status"])
+    r = b.request(R, "POST", "/notes/5", {"authenticity_token": port_edit_token, "_method": "patch",
+                                          "note[title]": "Growing tomatoes", "note[body]": "Edited on Rails with a form the Port rendered"})
+    check("Rails accepts a form the Port rendered", r["status"] == 302 and location(r) == "/notes/5", (r["status"], location(r)))
+    check("Rails accepts the Port's API token", api(R, "GET", "/api/v1/tags", port_token)["status"] == 200)
+    check("Rails accepts its own earlier API token", api(R, "GET", "/api/v1/tags", rails_token)["status"] == 200)
+    b.request(R, "GET", "/notes")
+    r = b.request(R, "POST", "/logout", {"authenticity_token": b.form_token("/logout", "delete"), "_method": "delete"})
+    after = b.request(R, "GET", "/notes")
+    check("Rails signs out", r["status"] == 302 and after["status"] == 302 and location(after) == "/login", (r["status"], after["status"]))
+    out = subprocess.run([str(PROJECT / "reference-tools/reference"), "bin/rails", "runner", str(PROJECT / "reference-tools/load-all.rb")],
+                         capture_output=True, text=True, cwd=PROJECT)
+    loaded = json.loads(out.stdout) if out.returncode == 0 else {"problems": [out.stderr[-500:]]}
+    check("Rails reads every row and file", not loaded["problems"], loaded["problems"][:3])
+
+    # 6. The Port drains.
+    drain()
+
+    for side in ("reference", "candidate"):
+        browser.reset(side)
+    failed = [r for r in results if not r["passed"]]
+    (PROJECT / "parity/results/switch-rehearsal.json").write_text(json.dumps({"checks": results}, indent=1, default=str) + "\n")
+    print(f"Switch rehearsal: {len(results) - len(failed)} of {len(results)} checks pass")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

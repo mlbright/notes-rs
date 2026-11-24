@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+"""Both sides under concurrent load, one after the other: 16 clients, each
+sending a fixed mix of the note list, note pages, Search, the API index,
+Retrieval and note saves (about one request in ten writes). Every response
+must succeed (no 5xx, no timeout); p50, p95 and throughput are recorded.
+Synthetic seed (both fixture servers running; the Port best as a release
+build, PORT_PROFILE=release parity/port restart). Both sides end on the seed.
+
+Usage: parity/concurrency [clients] [requests-per-client]
+"""
+
+import http.client
+import json
+import sys
+import threading
+import time
+from pathlib import Path
+
+PROJECT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(PROJECT / "parity"))
+import browser  # noqa: E402
+
+SIDES = {"reference": 7071, "candidate": 7070}
+TOKEN = "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001"
+
+
+def mix(i, n):
+    """The n-th request of client i: (method, path, body, api)."""
+    k = (i * 7 + n) % 10
+    if k == 0:
+        return "PATCH", f"/api/v1/notes/{24 + i % 8}", {"body": f"Saved by client {i}, request {n}"}, True
+    return [
+        ("GET", "/notes", None, False),
+        ("GET", f"/notes/{1 + (i + n) % 12}", None, False),
+        ("GET", "/notes/search?q=notes", None, False),
+        ("GET", "/api/v1/notes", None, True),
+        ("GET", "/api/v1/passages?q=garden+tomatoes", None, True),
+        ("GET", f"/notes/{24 + n % 10}", None, False),
+        ("GET", "/notes?filter=archived", None, False),
+        ("GET", "/api/v1/tags", None, True),
+        ("GET", "/notes?page=2", None, False),
+    ][k - 1]
+
+
+def load(port, cookie, clients, per_client):
+    times, failures = [], []
+    lock = threading.Lock()
+
+    def client(i):
+        for n in range(per_client):
+            method, path, body, is_api = mix(i, n)
+            headers = {"Host": "notes.test", "User-Agent": browser.MODERN}
+            if is_api:
+                headers.update({"Authorization": TOKEN, "Accept": "application/json"})
+            else:
+                headers.update({"Cookie": f"_web_session={cookie}", "Accept": "text/html"})
+            data = None
+            if body is not None:
+                data = json.dumps(body).encode()
+                headers["Content-Type"] = "application/json"
+            start = time.perf_counter()
+            try:
+                conn = http.client.HTTPConnection("127.0.0.1", port, timeout=60)
+                conn.request(method, path, body=data, headers=headers)
+                response = conn.getresponse()
+                response.read()
+                status = response.status
+                conn.close()
+            except OSError as error:
+                status = f"error {error}"
+            elapsed = time.perf_counter() - start
+            with lock:
+                times.append(elapsed)
+                if not (isinstance(status, int) and status < 400):
+                    failures.append(f"{method} {path}: {status}")
+
+    started = time.perf_counter()
+    threads = [threading.Thread(target=client, args=(i,)) for i in range(clients)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    wall = time.perf_counter() - started
+    times.sort()
+    pick = lambda p: times[min(len(times) - 1, round(p / 100 * (len(times) - 1)))] * 1000
+    return {"requests": len(times), "failures": failures, "p50_ms": round(pick(50), 1), "p95_ms": round(pick(95), 1),
+            "max_ms": round(times[-1] * 1000, 1), "per_second": round(len(times) / wall, 1)}
+
+
+def main(argv):
+    clients = int(argv[1]) if len(argv) > 1 else 16
+    per_client = int(argv[2]) if len(argv) > 2 else 40
+    browser.COOKIES = browser.Cookies()
+    cookie = browser.COOKIES.seal(json.dumps({"session_id": "d" * 32, "user_id": 1}))
+    results = {}
+    for side, port in SIDES.items():
+        browser.reset(side)
+        results[side] = load(port, cookie, clients, per_client)
+        browser.reset(side)
+        r = results[side]
+        print(f"{side:9}: {r['requests']} requests, {len(r['failures'])} failed, p50 {r['p50_ms']} ms, p95 {r['p95_ms']} ms, "
+              f"max {r['max_ms']} ms, {r['per_second']}/s")
+        for f in r["failures"][:5]:
+            print(f"    {f}")
+    (PROJECT / "parity/results/concurrency.json").write_text(json.dumps({"clients": clients, "per_client": per_client, **results}, indent=1) + "\n")
+    passed = all(not r["failures"] for r in results.values())
+    print("Concurrency:", "passes" if passed else "fails")
+    return 0 if passed else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

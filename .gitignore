@@ -10,3 +10,4 @@ parity/.snapshot/
 parity/.rollback/
 vendor/
 parity/.browser/
+parity/.switch/

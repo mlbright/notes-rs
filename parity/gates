@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Every gate the Switch rests on that runs on the synthetic fixtures, in one
+# command: the toolkit's verify (format, lint, tests, the rollback rehearsal,
+# HTTP and mutation parity), Browser Parity over HTTP and in a real browser,
+# and the switch rehearsal. Both fixture servers running (reference-tools/serve,
+# parity/port start); both sides end on the seed.
+#
+# The local tier (real notes) is run by hand, with the Reference on loopback:
+# parity/local-check, parity/local-html, then parity/bench and
+# parity/concurrency for performance (see their headers).
+#
+# Usage: parity/gates
+set -uo pipefail
+project="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "${project}"
+
+failed=()
+gate() {
+  local name="$1"
+  shift
+  echo "== ${name}"
+  if "$@"; then
+    echo "== ${name}: passes"
+  else
+    echo "== ${name}: FAILS"
+    failed+=("${name}")
+  fi
+}
+
+gate verify bash -c 'bin/rails-to-rust verify --partial --force >parity/.seed/logs/verify.log 2>&1'
+gate browser python3 parity/browser.py
+gate real-browser parity/real-browser
+gate switch-rehearsal parity/switch-rehearsal
+
+if ((${#failed[@]})); then
+  echo "Gates: ${#failed[@]} failed (${failed[*]})"
+  exit 1
+fi
+echo "Gates: all pass"

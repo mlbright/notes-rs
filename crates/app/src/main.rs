@@ -104,10 +104,26 @@ async fn serve() -> Result<(), Box<dyn std::error::Error>> {
     notes::analysis::Worker::start(state.clone());
     let app = Router::new().fallback(handle).with_state(state);
     let listener = tokio::net::TcpListener::bind(&address).await?;
-    axum::serve(listener, app.into_make_service_with_connect_info::<SocketAddr>())
-        .with_graceful_shutdown(async {
-            let _ = tokio::signal::ctrl_c().await;
-        })
-        .await?;
+    axum::serve(listener, app.into_make_service_with_connect_info::<SocketAddr>()).with_graceful_shutdown(shutdown()).await?;
     Ok(())
+}
+
+/// SIGTERM (systemd's stop) or SIGINT: stop accepting, let in-flight
+/// requests finish, as Puma does. Background work (embedding, analysis, the
+/// recurring tasks) is rebuilt from database state on the next start, so it
+/// may stop between transactions.
+async fn shutdown() {
+    use tokio::signal::unix::{SignalKind, signal};
+    let mut terminate = match signal(SignalKind::terminate()) {
+        Ok(stream) => stream,
+        Err(_) => {
+            let _ = tokio::signal::ctrl_c().await;
+            return;
+        }
+    };
+    tokio::select! {
+        _ = terminate.recv() => {}
+        _ = tokio::signal::ctrl_c() => {}
+    }
+    eprintln!("notes: shutting down, finishing requests in flight");
 }
