@@ -149,6 +149,8 @@ once, the interlock committed (`fdba49a`), and the copy no longer holds live cre
 ## Findings in the Reference
 
 Batched into Reference fixes and re-pins (decision 13). None affected the running production.
+The operator decided on 2026-11-24 that the open ones wait until after the Switch and are then
+fixed in the Port, as rollback-safe changes (decision 15), not in the Reference.
 
 1. **Fresh installs get empty queue and cache databases.** `schema_format = :sql` applies to
    every database, so `db:prepare` looks for `db/queue_structure.sql` and
@@ -430,7 +432,7 @@ rollback (decision 15).
 | Switch mechanics (decision 14) | written, not installed | notes branch `port-switch` (`bf925ec`, worktree `~/notes-switch`, not pushed): `notes-port.service.tmpl`, `install-port`, `switch-to-port`, `switch-to-rails`, `check-port-pin`, live-unit `update`/`restart`/`status`/`logs`, runbook in `deploy/DEPLOYMENT.md`; units pass `systemd-analyze verify`; the sandboxing first runs at `install-port` (a failure to answer `/up` switches back by itself) |
 | Jobs across the Switch | handled | `switch-to-port` refuses while Solid Queue has ready, claimed, scheduled or blocked jobs (production now: none; one failed RetrievalSweepJob from 2026-11-12, which never reruns); on the way back Rails' sweep embeds what the Port left, but images the Port attached and had not analyzed stay without dimensions |
 | Known differences | accepted by the operator (2026-11-24) | the five listed under "Step 6, second part"; none writes data Rails cannot read |
-| Reference findings 1 to 13 | **operator to schedule** | "Findings in the Reference" |
+| Reference findings 1 to 13 | scheduled by the operator (2026-11-24) | switch with them open; after the Switch, fix 6, 7, 9, 10 and 12 in the Port as rollback-safe changes, and build double-click editing or drop its promise from AGENTS.md (13) |
 | Security review of the Port | **proposed** | not run |
 
 Deployment facts gathered (read-only): notes-web runs Thruster on :3002 and Puma on :3001 with
