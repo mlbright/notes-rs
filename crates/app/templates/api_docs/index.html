@@ -1,0 +1,401 @@
+<div class="max-w-4xl mx-auto">
+  <div class="mb-8">
+    <h1 class="text-2xl font-bold text-gray-900">API Documentation</h1>
+    <p class="text-sm text-gray-500 mt-1">RESTful JSON API &mdash; version 1</p>
+  </div>
+
+  <section class="mb-10">
+    <h2 class="text-lg font-semibold text-gray-900 mb-3 flex items-center">
+      <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center text-xs font-bold mr-2">&#x1f511;</span>
+      Authentication
+    </h2>
+    <div class="bg-white rounded-2xl border border-gray-200 divide-y divide-gray-100 overflow-hidden shadow-sm">
+      <div class="p-5">
+        <p class="text-sm text-gray-600 mb-3">All API requests require a Bearer token in the <code class="text-xs bg-gray-100 px-1.5 py-0.5 rounded">Authorization</code> header.</p>
+        <div class="bg-gray-50 rounded-xl p-4 font-mono text-xs text-gray-700 mb-4">Authorization: Bearer &lt;your-token&gt;</div>
+        <h3 class="text-sm font-semibold text-gray-800 mb-2">Obtain a token</h3>
+        <div class="bg-gray-50 rounded-xl p-4 font-mono text-xs text-gray-700 space-y-1">
+          <p><span class="text-green-600 font-semibold">POST</span> /api/v1/auth/token</p>
+          <p>{ "email": "you@example.com", "password": "your-password" }</p>
+        </div>
+        <p class="text-xs text-gray-500 mt-3">Returns <code class="bg-gray-100 px-1 py-0.5 rounded">{ "token": "...", "expires_at": "..." }</code>. Tokens expire after 30 days.</p>
+      </div>
+      <div class="p-5">
+        <h3 class="text-sm font-semibold text-gray-800 mb-2">Refresh a token</h3>
+        <div class="bg-gray-50 rounded-xl p-4 font-mono text-xs text-gray-700">
+          <span class="text-green-600 font-semibold">POST</span> /api/v1/auth/refresh
+        </div>
+        <p class="text-xs text-gray-500 mt-2">Send your current, unexpired token in the Authorization header. Returns it with a new 30-day expiry; expired tokens are rejected.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="text-lg font-semibold text-gray-900 mb-3 flex items-center">
+      <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center text-xs font-bold mr-2">&#x1f4dd;</span>
+      Notes
+    </h2>
+    <div class="bg-white rounded-2xl border border-gray-200 divide-y divide-gray-100 overflow-hidden shadow-sm">
+        <div class="p-4 flex items-start gap-4">
+          <span class="inline-block w-16 text-center text-xs font-bold rounded-md py-1
+            bg-blue-50 text-blue-600
+          ">GET</span>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-gray-900">List notes</p>
+            <p class="font-mono text-xs text-gray-500 truncate">/api/v1/notes</p>
+              <p class="text-xs text-gray-400 mt-1">Supports ?tag=, ?pinned=, ?archived=, ?sort=, ?page=, ?limit= query params</p>
+          </div>
+        </div>
+        <div class="p-4 flex items-start gap-4">
+          <span class="inline-block w-16 text-center text-xs font-bold rounded-md py-1
+            bg-green-50 text-green-600
+          ">POST</span>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-gray-900">Create a note</p>
+            <p class="font-mono text-xs text-gray-500 truncate">/api/v1/notes</p>
+              <p class="text-xs text-gray-400 mt-1">Body: { &quot;note&quot;: { &quot;title&quot;: &quot;...&quot;, &quot;body&quot;: &quot;...&quot; } }</p>
+          </div>
+        </div>
+        <div class="p-4 flex items-start gap-4">
+          <span class="inline-block w-16 text-center text-xs font-bold rounded-md py-1
+            bg-blue-50 text-blue-600
+          ">GET</span>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-gray-900">Get a note</p>
+            <p class="font-mono text-xs text-gray-500 truncate">/api/v1/notes/:id</p>
+          </div>
+        </div>
+        <div class="p-4 flex items-start gap-4">
+          <span class="inline-block w-16 text-center text-xs font-bold rounded-md py-1
+            bg-yellow-50 text-yellow-700
+          ">PATCH</span>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-gray-900">Update a note</p>
+            <p class="font-mono text-xs text-gray-500 truncate">/api/v1/notes/:id</p>
+              <p class="text-xs text-gray-400 mt-1">Body: { &quot;note&quot;: { &quot;title&quot;: &quot;...&quot;, &quot;body&quot;: &quot;...&quot; } }</p>
+          </div>
+        </div>
+        <div class="p-4 flex items-start gap-4">
+          <span class="inline-block w-16 text-center text-xs font-bold rounded-md py-1
+            bg-red-50 text-red-600
+          ">DELETE</span>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-gray-900">Delete / trash a note</p>
+            <p class="font-mono text-xs text-gray-500 truncate">/api/v1/notes/:id</p>
+          </div>
+        </div>
+        <div class="p-4 flex items-start gap-4">
+          <span class="inline-block w-16 text-center text-xs font-bold rounded-md py-1
+            bg-yellow-50 text-yellow-700
+          ">PATCH</span>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-gray-900">Restore from trash</p>
+            <p class="font-mono text-xs text-gray-500 truncate">/api/v1/notes/:id/restore</p>
+          </div>
+        </div>
+        <div class="p-4 flex items-start gap-4">
+          <span class="inline-block w-16 text-center text-xs font-bold rounded-md py-1
+            bg-yellow-50 text-yellow-700
+          ">PATCH</span>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-gray-900">Archive a note</p>
+            <p class="font-mono text-xs text-gray-500 truncate">/api/v1/notes/:id/archive</p>
+          </div>
+        </div>
+        <div class="p-4 flex items-start gap-4">
+          <span class="inline-block w-16 text-center text-xs font-bold rounded-md py-1
+            bg-yellow-50 text-yellow-700
+          ">PATCH</span>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-gray-900">Unarchive</p>
+            <p class="font-mono text-xs text-gray-500 truncate">/api/v1/notes/:id/unarchive</p>
+          </div>
+        </div>
+        <div class="p-4 flex items-start gap-4">
+          <span class="inline-block w-16 text-center text-xs font-bold rounded-md py-1
+            bg-yellow-50 text-yellow-700
+          ">PATCH</span>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-gray-900">Toggle pin</p>
+            <p class="font-mono text-xs text-gray-500 truncate">/api/v1/notes/:id/toggle_pin</p>
+          </div>
+        </div>
+        <div class="p-4 flex items-start gap-4">
+          <span class="inline-block w-16 text-center text-xs font-bold rounded-md py-1
+            bg-green-50 text-green-600
+          ">POST</span>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-gray-900">Duplicate a note</p>
+            <p class="font-mono text-xs text-gray-500 truncate">/api/v1/notes/:id/duplicate</p>
+          </div>
+        </div>
+        <div class="p-4 flex items-start gap-4">
+          <span class="inline-block w-16 text-center text-xs font-bold rounded-md py-1
+            bg-green-50 text-green-600
+          ">POST</span>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-gray-900">Merge notes</p>
+            <p class="font-mono text-xs text-gray-500 truncate">/api/v1/notes/:id/merge</p>
+              <p class="text-xs text-gray-400 mt-1">Body: { &quot;source_id&quot;: 123 }</p>
+          </div>
+        </div>
+        <div class="p-4 flex items-start gap-4">
+          <span class="inline-block w-16 text-center text-xs font-bold rounded-md py-1
+            bg-blue-50 text-blue-600
+          ">GET</span>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-gray-900">Export as markdown</p>
+            <p class="font-mono text-xs text-gray-500 truncate">/api/v1/notes/:id/export</p>
+          </div>
+        </div>
+        <div class="p-4 flex items-start gap-4">
+          <span class="inline-block w-16 text-center text-xs font-bold rounded-md py-1
+            bg-blue-50 text-blue-600
+          ">GET</span>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-gray-900">Full-text search</p>
+            <p class="font-mono text-xs text-gray-500 truncate">/api/v1/notes/search</p>
+              <p class="text-xs text-gray-400 mt-1">?q=query</p>
+          </div>
+        </div>
+        <div class="p-4 flex items-start gap-4">
+          <span class="inline-block w-16 text-center text-xs font-bold rounded-md py-1
+            bg-blue-50 text-blue-600
+          ">GET</span>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-gray-900">List trashed notes</p>
+            <p class="font-mono text-xs text-gray-500 truncate">/api/v1/notes/trash</p>
+          </div>
+        </div>
+        <div class="p-4 flex items-start gap-4">
+          <span class="inline-block w-16 text-center text-xs font-bold rounded-md py-1
+            bg-green-50 text-green-600
+          ">POST</span>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-gray-900">Export all as zip</p>
+            <p class="font-mono text-xs text-gray-500 truncate">/api/v1/notes/bulk_export</p>
+          </div>
+        </div>
+    </div>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="text-lg font-semibold text-gray-900 mb-3 flex items-center">
+      <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center text-xs font-bold mr-2">&#x1f50e;</span>
+      Retrieval
+    </h2>
+    <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-3">
+      <div class="flex items-start gap-4">
+        <span class="inline-block w-16 text-center text-xs font-bold rounded-md py-1 bg-blue-50 text-blue-600">GET</span>
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-medium text-gray-900">Retrieve the most relevant passages</p>
+          <p class="font-mono text-xs text-gray-500">/api/v1/passages?q=query</p>
+        </div>
+      </div>
+      <p class="text-sm text-gray-600">For agents grounding answers in notes. Returns excerpts of notes matched by meaning as well as wording, best first, from notes you own or that are shared with you (archived included, trashed never). <code class="text-xs bg-gray-100 px-1.5 py-0.5 rounded">q</code> is plain text; it is never parsed as search syntax.</p>
+      <ul class="text-xs text-gray-500 space-y-1 list-disc pl-5">
+        <li><code>tag</code>: only notes with this tag name; an unknown tag matches nothing</li>
+        <li><code>archived</code>: <code>include</code> (default), <code>exclude</code> or <code>only</code></li>
+        <li><code>updated_after</code> / <code>updated_before</code>: ISO 8601 date or date-time (after is inclusive, before is exclusive)</li>
+        <li><code>limit</code>: default 8, at most 50; at most 3 passages per note</li>
+      </ul>
+      <div class="bg-gray-50 rounded-xl p-4 font-mono text-xs text-gray-700 whitespace-pre overflow-x-auto">{
+  "ranking": "hybrid",
+  "passages": [
+    {
+      "text": "Retention keeps deleted objects for 30 days.",
+      "heading_trail": ["Backups", "S3 bucket"],
+      "note": {
+        "id": 42, "title": "Server runbook", "tags": ["infra"],
+        "created_at": "…", "updated_at": "…", "archived": false,
+        "owned": true, "url": "https://…/notes/42"
+      }
+    }
+  ]
+}</div>
+      <p class="text-xs text-gray-500"><code>ranking</code> is <code>"keyword"</code> when semantic matching was unavailable for this query; results then match on wording only. Passages have no ids: cite the note and its heading trail.</p>
+    </div>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="text-lg font-semibold text-gray-900 mb-3 flex items-center">
+      <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center text-xs font-bold mr-2">&#x1f3f7;</span>
+      Tags
+    </h2>
+    <div class="bg-white rounded-2xl border border-gray-200 divide-y divide-gray-100 overflow-hidden shadow-sm">
+        <div class="p-4 flex items-start gap-4">
+          <span class="inline-block w-16 text-center text-xs font-bold rounded-md py-1
+            bg-blue-50 text-blue-600
+          ">GET</span>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-gray-900">List tags</p>
+            <p class="font-mono text-xs text-gray-500">/api/v1/tags</p>
+          </div>
+        </div>
+        <div class="p-4 flex items-start gap-4">
+          <span class="inline-block w-16 text-center text-xs font-bold rounded-md py-1
+            bg-green-50 text-green-600
+          ">POST</span>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-gray-900">Create a tag</p>
+            <p class="font-mono text-xs text-gray-500">/api/v1/tags</p>
+              <p class="text-xs text-gray-400 mt-1">Body: { &quot;tag&quot;: { &quot;name&quot;: &quot;...&quot;, &quot;color&quot;: &quot;#hex&quot; } }</p>
+          </div>
+        </div>
+        <div class="p-4 flex items-start gap-4">
+          <span class="inline-block w-16 text-center text-xs font-bold rounded-md py-1
+            bg-yellow-50 text-yellow-700
+          ">PATCH</span>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-gray-900">Update a tag</p>
+            <p class="font-mono text-xs text-gray-500">/api/v1/tags/:id</p>
+          </div>
+        </div>
+        <div class="p-4 flex items-start gap-4">
+          <span class="inline-block w-16 text-center text-xs font-bold rounded-md py-1
+            bg-red-50 text-red-600
+          ">DELETE</span>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-gray-900">Delete a tag</p>
+            <p class="font-mono text-xs text-gray-500">/api/v1/tags/:id</p>
+          </div>
+        </div>
+    </div>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="text-lg font-semibold text-gray-900 mb-3 flex items-center">
+      <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center text-xs font-bold mr-2">&#x1f91d;</span>
+      Shares
+    </h2>
+    <div class="bg-white rounded-2xl border border-gray-200 divide-y divide-gray-100 overflow-hidden shadow-sm">
+        <div class="p-4 flex items-start gap-4">
+          <span class="inline-block w-16 text-center text-xs font-bold rounded-md py-1
+            bg-blue-50 text-blue-600
+          ">GET</span>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-gray-900">List shares</p>
+            <p class="font-mono text-xs text-gray-500">/api/v1/notes/:note_id/shares</p>
+          </div>
+        </div>
+        <div class="p-4 flex items-start gap-4">
+          <span class="inline-block w-16 text-center text-xs font-bold rounded-md py-1
+            bg-green-50 text-green-600
+          ">POST</span>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-gray-900">Share a note</p>
+            <p class="font-mono text-xs text-gray-500">/api/v1/notes/:note_id/shares</p>
+              <p class="text-xs text-gray-400 mt-1">Body: { &quot;email&quot;: &quot;user@example.com&quot; }</p>
+          </div>
+        </div>
+        <div class="p-4 flex items-start gap-4">
+          <span class="inline-block w-16 text-center text-xs font-bold rounded-md py-1
+            bg-red-50 text-red-600
+          ">DELETE</span>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-gray-900">Revoke share</p>
+            <p class="font-mono text-xs text-gray-500">/api/v1/notes/:note_id/shares/:id</p>
+          </div>
+        </div>
+    </div>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="text-lg font-semibold text-gray-900 mb-3 flex items-center">
+      <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center text-xs font-bold mr-2">&#x1f4c3;</span>
+      Versions
+    </h2>
+    <div class="bg-white rounded-2xl border border-gray-200 divide-y divide-gray-100 overflow-hidden shadow-sm">
+        <div class="p-4 flex items-start gap-4">
+          <span class="inline-block w-16 text-center text-xs font-bold rounded-md py-1
+            bg-blue-50 text-blue-600
+          ">GET</span>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-gray-900">List versions</p>
+            <p class="font-mono text-xs text-gray-500">/api/v1/notes/:note_id/versions</p>
+          </div>
+        </div>
+        <div class="p-4 flex items-start gap-4">
+          <span class="inline-block w-16 text-center text-xs font-bold rounded-md py-1
+            bg-blue-50 text-blue-600
+          ">GET</span>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-gray-900">Get a version</p>
+            <p class="font-mono text-xs text-gray-500">/api/v1/notes/:note_id/versions/:id</p>
+          </div>
+        </div>
+        <div class="p-4 flex items-start gap-4">
+          <span class="inline-block w-16 text-center text-xs font-bold rounded-md py-1
+            bg-green-50 text-green-600
+          ">POST</span>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-gray-900">Restore a version</p>
+            <p class="font-mono text-xs text-gray-500">/api/v1/notes/:note_id/versions/:id/restore</p>
+          </div>
+        </div>
+    </div>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="text-lg font-semibold text-gray-900 mb-3 flex items-center">
+      <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center text-xs font-bold mr-2">&#x1f4ce;</span>
+      Attachments
+    </h2>
+    <div class="bg-white rounded-2xl border border-gray-200 divide-y divide-gray-100 overflow-hidden shadow-sm">
+        <div class="p-4 flex items-start gap-4">
+          <span class="inline-block w-16 text-center text-xs font-bold rounded-md py-1
+            bg-blue-50 text-blue-600
+          ">GET</span>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-gray-900">List attachments</p>
+            <p class="font-mono text-xs text-gray-500">/api/v1/notes/:note_id/attachments</p>
+          </div>
+        </div>
+        <div class="p-4 flex items-start gap-4">
+          <span class="inline-block w-16 text-center text-xs font-bold rounded-md py-1
+            bg-green-50 text-green-600
+          ">POST</span>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-gray-900">Upload files</p>
+            <p class="font-mono text-xs text-gray-500">/api/v1/notes/:note_id/attachments</p>
+              <p class="text-xs text-gray-400 mt-1">Multipart form: files[] (max 25 MB each)</p>
+          </div>
+        </div>
+        <div class="p-4 flex items-start gap-4">
+          <span class="inline-block w-16 text-center text-xs font-bold rounded-md py-1
+            bg-red-50 text-red-600
+          ">DELETE</span>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-gray-900">Remove attachment</p>
+            <p class="font-mono text-xs text-gray-500">/api/v1/notes/:note_id/attachments/:id</p>
+          </div>
+        </div>
+    </div>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="text-lg font-semibold text-gray-900 mb-3 flex items-center">
+      <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center text-xs font-bold mr-2">&#x26a0;</span>
+      Rate Limiting
+    </h2>
+    <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
+      <p class="text-sm text-gray-600">API requests are rate-limited to <strong>300 requests per 5 minutes</strong> per IP address and per API token.</p>
+      <p class="text-sm text-gray-600 mt-2">Exceeding the limit returns <code class="text-xs bg-gray-100 px-1.5 py-0.5 rounded">429 Too Many Requests</code>.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="text-lg font-semibold text-gray-900 mb-3 flex items-center">
+      <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center text-xs font-bold mr-2">&#x274c;</span>
+      Error Responses
+    </h2>
+    <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
+      <p class="text-sm text-gray-600 mb-3">All errors return a JSON body with an <code class="text-xs bg-gray-100 px-1.5 py-0.5 rounded">error</code> or <code class="text-xs bg-gray-100 px-1.5 py-0.5 rounded">errors</code> key.</p>
+      <div class="bg-gray-50 rounded-xl p-4 font-mono text-xs text-gray-700 space-y-1">
+        <p>{ "error": "Not found" }&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="text-gray-400"># 404</span></p>
+        <p>{ "error": "Unauthorized" }&nbsp;&nbsp;<span class="text-gray-400"># 401</span></p>
+        <p>{ "errors": ["Title..."] }&nbsp;&nbsp;<span class="text-gray-400"># 422</span></p>
+      </div>
+    </div>
+  </section>
+</div>

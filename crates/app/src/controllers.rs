@@ -34,6 +34,13 @@ pub fn dispatch(state: &State, ctx: &Context<'_>) -> Result<Response, Failure> {
         ("rails/health", "show") => Ok(health(ctx)),
         ("sessions", action) => crate::accounts::sessions(state, ctx, action),
         ("notes", action) => crate::notes_html::notes(state, ctx, action),
+        ("tags", action) => crate::other_html::tags(state, ctx, action),
+        ("shares", action) => crate::other_html::shares(state, ctx, action),
+        ("note_versions", action) => crate::other_html::note_versions(state, ctx, action),
+        ("admin", action) => crate::other_html::admin(state, ctx, action),
+        ("passwords", action) => crate::other_html::passwords(state, ctx, action),
+        ("session_timeouts", action) => crate::other_html::session_timeouts(state, ctx, action),
+        ("api_docs", "index") => crate::other_html::api_docs(state, ctx),
         ("api/v1/notes", action) => notes(state, ctx, action),
         ("api/v1/passages", "index") => {
             let user = authenticate(state, ctx)?;

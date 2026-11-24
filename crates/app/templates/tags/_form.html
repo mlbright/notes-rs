@@ -1,0 +1,9 @@
+<div id="tag_form">
+  <form class="flex items-center gap-2 bg-white rounded-xl border border-gray-200 shadow-sm p-3" action="/tags" accept-charset="UTF-8" method="post"><input type="hidden" name="authenticity_token" value="{{ view.form_token("/tags", "post") }}" />
+    {%- if !tag.errors.is_empty() %}
+      <div class="absolute -mt-16 text-red-600 text-xs">{{ tag.errors.join(", ") }}</div>
+    {%- endif %}
+    {% if tag.name_error %}<div class="field_with_errors">{% endif %}<input placeholder="Create new tag..." class="flex-1 text-sm border-0 p-0 focus:ring-0 bg-transparent placeholder-gray-400" type="text"{% if let Some(name) = tag.name %} value="{{ name }}"{% endif %} name="tag[name]" id="tag_name" />{% if tag.name_error %}</div>{% endif %}
+    {% if tag.color_error %}<div class="field_with_errors">{% endif %}<input value="{{ crate::views::presence_or(tag.color.as_deref(), "#6b7280") }}" class="w-8 h-8 rounded-lg border-gray-200 cursor-pointer flex-shrink-0" type="color" name="tag[color]" id="tag_color" />{% if tag.color_error %}</div>{% endif %}
+    <input type="submit" name="commit" value="Add" class="px-4 py-1.5 bg-amber-500 text-white text-sm font-medium rounded-lg hover:bg-amber-600 transition cursor-pointer" data-disable-with="Add" />
+</form></div>

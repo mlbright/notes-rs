@@ -1,0 +1,32 @@
+<div class="max-w-sm mx-auto">
+  <h1 class="text-sm font-medium text-gray-500 uppercase tracking-wider mb-4">Edit tag</h1>
+
+  <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
+    {%- let id = tag_id %}{%- let action = format!("/tags/{}", id) %}
+    <form class="space-y-4" action="{{ action }}" accept-charset="UTF-8" method="post"><input type="hidden" name="_method" value="patch" /><input type="hidden" name="authenticity_token" value="{{ view.form_token(action.as_str(), "patch") }}" />
+      {%- if !tag.errors.is_empty() %}
+        <div class="p-3 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm">
+          <ul class="list-disc pl-4 space-y-0.5">
+            {%- for msg in tag.errors %}
+              <li>{{ msg }}</li>
+            {%- endfor %}
+          </ul>
+        </div>
+      {%- endif %}
+
+      <div>
+        {% if tag.name_error %}<div class="field_with_errors">{% endif %}<label class="block text-sm font-medium text-gray-600 mb-1" for="tag_name">Name</label>{% if tag.name_error %}</div>{% endif %}
+        {% if tag.name_error %}<div class="field_with_errors">{% endif %}<input class="w-full rounded-lg border-gray-200 bg-gray-50 text-sm px-4 py-2.5 focus:ring-2 focus:ring-amber-400 focus:border-transparent" type="text"{% if let Some(name) = tag.name %} value="{{ name }}"{% endif %} name="tag[name]" id="tag_name" />{% if tag.name_error %}</div>{% endif %}
+      </div>
+
+      <div>
+        {% if tag.color_error %}<div class="field_with_errors">{% endif %}<label class="block text-sm font-medium text-gray-600 mb-1" for="tag_color">Color</label>{% if tag.color_error %}</div>{% endif %}
+        {% if tag.color_error %}<div class="field_with_errors">{% endif %}<input class="w-16 h-10 rounded-lg border-gray-200 cursor-pointer" value="{{ crate::views::color_value(tag.color.as_deref()) }}" type="color" name="tag[color]" id="tag_color" />{% if tag.color_error %}</div>{% endif %}
+      </div>
+
+      <div class="flex items-center gap-3 pt-2">
+        <input type="submit" name="commit" value="Save" class="px-5 py-2 bg-amber-500 text-white text-sm font-medium rounded-lg hover:bg-amber-600 transition cursor-pointer" data-disable-with="Save" />
+        <a class="text-sm text-gray-500 hover:text-gray-700" href="/tags">Cancel</a>
+      </div>
+</form>  </div>
+</div>

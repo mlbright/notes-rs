@@ -287,6 +287,9 @@ def run(flow, sides):
         headers = headers(browser) if callable(headers) else headers
         result = browser.request(side, step.get("method", "GET"), step["path"], form, headers)
         out.append(record(browser, labels, result))
+        # Per-step masks, each with its reason in the flow.
+        for pattern, replacement, _reason in step.get("masks", []):
+            out[-1]["body"] = re.sub(pattern, replacement, out[-1]["body"])
         if os.environ.get("PARITY_DUMP"):
             dump = Path(os.environ["PARITY_DUMP"]) / f"{'-'.join(sides)}-{i + 1:02d}.txt"
             dump.parent.mkdir(parents=True, exist_ok=True)
@@ -306,6 +309,11 @@ def diff(a, b):
     return problems
 
 
+# A bcrypt digest has a random salt: two are compared by version and cost
+# only, and flows prove the password by signing in with it.
+BCRYPT = re.compile(r"^\$2a\$\d\d\$[./A-Za-z0-9]{53}$")
+
+
 def reset(side):
     subprocess.run([str(PROJECT / "parity/reset"), side], check=True)
 
@@ -323,7 +331,7 @@ def state_diff(a, b, limit=12):
         elif isinstance(x, list) and isinstance(y, list) and len(x) == len(y):
             for i, (u, v) in enumerate(zip(x, y)):
                 walk(f"{path}[{i}]", u, v)
-        elif x != y:
+        elif x != y and not (isinstance(x, str) and isinstance(y, str) and BCRYPT.match(x) and BCRYPT.match(y) and x[:7] == y[:7]):
             out.append(f"{path}: Reference {json.dumps(x)[:300]}, Port {json.dumps(y)[:300]}")
 
     walk("", a, b)

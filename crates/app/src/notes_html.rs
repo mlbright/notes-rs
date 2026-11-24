@@ -839,6 +839,11 @@ fn update(c: &mut Controller<'_>, user: &UsersRow, note: NotesRow) -> Action {
 /// `redirect_back(fallback_location:)`: the Referer when it is on this host
 /// (or a path), else the fallback.
 fn redirect_back(c: &Controller<'_>, fallback: &str) -> Action {
+    redirect_back_with(c, fallback, None)
+}
+
+/// `redirect_back` with a flash message.
+pub fn redirect_back_with(c: &Controller<'_>, fallback: &str, flash: Option<(&str, &str)>) -> Action {
     let referer = c.ctx.request.header("referer").filter(|r| !r.is_empty());
     let allowed = referer.filter(|r| match r.split_once("://") {
         Some((scheme, rest)) if !scheme.is_empty() && scheme.chars().all(|ch| ch.is_ascii_alphanumeric() || "+-.".contains(ch)) => {
@@ -851,12 +856,12 @@ fn redirect_back(c: &Controller<'_>, fallback: &str) -> Action {
     });
     match allowed {
         Some(r) if r.contains("://") => {
-            let mut response = c.redirect_to(fallback, None)?;
+            let mut response = c.redirect_to(fallback, flash)?;
             response.set("location", r);
             Ok(response)
         }
-        Some(path) => c.redirect_to(path, None),
-        None => c.redirect_to(fallback, None),
+        Some(path) => c.redirect_to(path, flash),
+        None => c.redirect_to(fallback, flash),
     }
 }
 

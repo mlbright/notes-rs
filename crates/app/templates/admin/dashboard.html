@@ -1,0 +1,89 @@
+<div class=\"max-w-4xl mx-auto\">
+  <h1 class="text-sm font-medium text-gray-500 uppercase tracking-wider mb-6">Admin dashboard</h1>
+
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
+    <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 text-center">
+      <svg class="w-6 h-6 text-amber-400 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      <span class="block text-2xl font-bold text-gray-900">{{ data.total_users }}</span>
+      <span class="text-xs text-gray-400">Users</span>
+    </div>
+    <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 text-center">
+      <svg class="w-6 h-6 text-amber-400 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+      <span class="block text-2xl font-bold text-gray-900">{{ data.total_notes }}</span>
+      <span class="text-xs text-gray-400">Notes</span>
+    </div>
+    <div class="col-span-2 bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
+      <div class="flex items-center gap-2 mb-2">
+        <svg class="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <span class="text-xs text-gray-400">Retrieval</span>
+      </div>
+      <span class="block text-2xl font-bold text-gray-900">
+        {{ data.notes_embedded }} / {{ data.notes_total }}
+      </span>
+      <span class="block text-xs text-gray-400 mb-2">notes embedded</span>
+      <p class="text-xs text-gray-500 truncate" title="{{ data.model }}">
+        Model: <span class="font-mono">{{ data.model }}</span>
+        {%- if data.model_installed %}
+          <span class="text-green-600">installed</span>
+        {%- else %}
+          <span class="text-red-500 font-medium">missing — run make update</span>
+        {%- endif %}
+      </p>
+      <p class="text-xs text-gray-500">
+        Last sweep:
+        {% if let Some(ago) = data.last_sweep %}{{ ago }} ago{% else %}not yet run{% endif %}
+      </p>
+    </div>
+  </div>
+
+  <h2 class="text-sm font-medium text-gray-500 uppercase tracking-wider mb-3">Users</h2>
+  <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="bg-gray-50/80 text-left text-xs text-gray-400 uppercase tracking-wider">
+          <th class="px-4 py-3 font-medium">Name</th>
+          <th class="px-4 py-3 font-medium">Email</th>
+          <th class="px-4 py-3 font-medium">Role</th>
+          <th class="px-4 py-3 font-medium">Timeout</th>
+          <th class="px-4 py-3 font-medium">Notes</th>
+          <th class="px-4 py-3 font-medium"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100">
+        {%- for user in data.users %}
+          <tr class="hover:bg-gray-50/50 transition">
+            <td class="px-4 py-3">
+              <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-xs font-bold">
+                  {{ crate::views::initial(user.name.as_str()) }}
+                </div>
+                <span class="text-gray-900 font-medium">{{ user.name }}</span>
+              </div>
+            </td>
+            <td class="px-4 py-3 text-gray-500">{{ user.email }}</td>
+            <td class="px-4 py-3">
+              {%- let uid = user.id %}{%- let action = format!("/admin/users/{}", uid) %}
+              <form class="inline" action="{{ action }}" accept-charset="UTF-8" method="post"><input type="hidden" name="_method" value="patch" /><input type="hidden" name="authenticity_token" value="{{ view.form_token(action.as_str(), "patch") }}" />
+                <select onchange="this.form.requestSubmit()" class="text-xs border-gray-200 bg-gray-50 rounded-lg py-1.5 px-2 focus:ring-2 focus:ring-amber-400" name="role" id="role"><option{% if user.role == "user" %} selected="selected"{% endif %} value="user">user</option>
+<option{% if user.role == "admin" %} selected="selected"{% endif %} value="admin">admin</option></select>
+</form>
+            </td>
+            <td class="px-4 py-3">
+              <form class="inline" action="{{ action }}" accept-charset="UTF-8" method="post"><input type="hidden" name="_method" value="patch" /><input type="hidden" name="authenticity_token" value="{{ view.form_token(action.as_str(), "patch") }}" />
+                <input value="{{ user.session_timeout }}" min="300" step="300" class="text-xs border-gray-200 bg-gray-50 rounded-lg py-1.5 px-2 w-20 focus:ring-2 focus:ring-amber-400" onchange="this.form.requestSubmit()" type="number" name="session_timeout" id="session_timeout" />
+</form>
+            </td>
+            <td class="px-4 py-3 text-gray-400">{{ user.notes }}</td>
+            <td class="px-4 py-3">
+              {%- if !user.me %}
+                <form class="button_to" method="post" action="{{ action }}"><input type="hidden" name="_method" value="delete" /><button class="p-1.5 rounded-full hover:bg-red-50 transition" data-turbo-confirm="Delete this user and all their notes?" type="submit">
+                  <svg class="w-4 h-4 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+</button><input type="hidden" name="authenticity_token" value="{{ view.form_token(action.as_str(), "delete") }}" /></form>
+              {%- endif %}
+            </td>
+          </tr>
+        {%- endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>

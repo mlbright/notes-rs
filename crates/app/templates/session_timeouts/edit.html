@@ -1,0 +1,22 @@
+<div class="max-w-sm mx-auto">
+  <h1 class="text-sm font-medium text-gray-500 uppercase tracking-wider mb-4">Session timeout</h1>
+
+  <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
+    <p class="text-sm text-gray-600 mb-4">Choose how long you can be inactive before being signed out automatically.</p>
+
+    <form class="space-y-4" action="/session_timeout" accept-charset="UTF-8" method="post"><input type="hidden" name="_method" value="patch" /><input type="hidden" name="authenticity_token" value="{{ view.form_token("/session_timeout", "patch") }}" />
+      <div>
+        {%- for (label, value) in crate::other_html::TIMEOUT_OPTIONS %}
+          <label class="flex items-center gap-3 px-3 py-2.5 rounded-lg cursor-pointer hover:bg-gray-50 transition">
+            <input class="text-amber-500 focus:ring-amber-400" type="radio" value="{{ value }}"{% if *value == current %} checked="checked"{% endif %} name="session_timeout" id="session_timeout_{{ value }}" />
+            <span class="text-sm text-gray-700">{{ label }}</span>
+          </label>
+        {%- endfor %}
+      </div>
+
+      <div class="flex items-center gap-3 pt-2">
+        <input type="submit" name="commit" value="Save" class="px-5 py-2 bg-amber-500 text-white text-sm font-medium rounded-lg hover:bg-amber-600 transition cursor-pointer shadow-sm" data-disable-with="Save" />
+        <a class="text-sm text-gray-500 hover:text-gray-700" href="/notes">Cancel</a>
+      </div>
+</form>  </div>
+</div>

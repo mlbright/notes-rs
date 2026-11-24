@@ -1,0 +1,28 @@
+<div class="max-w-sm mx-auto">
+  <h1 class="text-sm font-medium text-gray-500 uppercase tracking-wider mb-4">Change password</h1>
+
+  <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
+    <form class="space-y-4" action="/password" accept-charset="UTF-8" method="post"><input type="hidden" name="_method" value="patch" /><input type="hidden" name="authenticity_token" value="{{ view.form_token("/password", "patch") }}" />
+      {%- if has_password %}
+        <div>
+          <label class="block text-sm font-medium text-gray-600 mb-1" for="current_password">Current password</label>
+          <input required="required" class="w-full rounded-lg border-gray-200 bg-gray-50 text-sm px-4 py-2.5 focus:ring-2 focus:ring-amber-400 focus:border-transparent" type="password" name="current_password" id="current_password" />
+        </div>
+      {%- endif %}
+
+      <div>
+        <label class="block text-sm font-medium text-gray-600 mb-1" for="password">New password</label>
+        <input required="required" class="w-full rounded-lg border-gray-200 bg-gray-50 text-sm px-4 py-2.5 focus:ring-2 focus:ring-amber-400 focus:border-transparent" placeholder="Minimum 4 characters" type="password" name="password" id="password" />
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-600 mb-1" for="password_confirmation">Confirm password</label>
+        <input required="required" class="w-full rounded-lg border-gray-200 bg-gray-50 text-sm px-4 py-2.5 focus:ring-2 focus:ring-amber-400 focus:border-transparent" type="password" name="password_confirmation" id="password_confirmation" />
+      </div>
+
+      <div class="flex items-center gap-3 pt-2">
+        <input type="submit" name="commit" value="Update password" class="px-5 py-2 bg-amber-500 text-white text-sm font-medium rounded-lg hover:bg-amber-600 transition cursor-pointer shadow-sm" data-disable-with="Update password" />
+        <a class="text-sm text-gray-500 hover:text-gray-700" href="/notes">Cancel</a>
+      </div>
+</form>  </div>
+</div>

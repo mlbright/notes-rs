@@ -129,3 +129,129 @@ struct ChecklistStream<'a, 'r> {
 pub fn checklist_body(view: &View<'_>, note_id: i64, lines: &[(usize, crate::notes_html::Line)]) -> Result<String, crate::web::Failure> {
     ChecklistStream { view, note_id, lines }.render().map(|html| html + "\n").map_err(|_| crate::web::Failure::Internal)
 }
+
+use crate::other_html::{Dashboard, TagDraft, TagItem, VersionView};
+
+/// `value.presence || default`.
+pub fn presence_or<'a>(value: Option<&'a str>, default: &'a str) -> &'a str {
+    value.filter(|v| !rails_compat::ruby::is_blank(v)).unwrap_or(default)
+}
+
+/// `color_field`'s value: the attribute when it holds a colour
+/// (`/#[0-9a-fA-F]{6}/`, down-cased), else "#000000".
+pub fn color_value(value: Option<&str>) -> String {
+    let v = value.unwrap_or("");
+    let found = v.as_bytes().windows(7).any(|w| w[0] == b'#' && w[1..].iter().all(u8::is_ascii_hexdigit));
+    if found { v.to_lowercase() } else { "#000000".into() }
+}
+
+fn new_tag() -> TagDraft {
+    TagDraft { id: None, name: None, color: None, errors: vec![], name_error: false, color_error: false }
+}
+
+#[derive(Template)]
+#[template(path = "tags/index.html")]
+struct TagsIndex<'a, 'r> {
+    view: &'a View<'r>,
+    items: &'a [TagItem],
+    tag: TagDraft,
+}
+
+pub fn tags_index(view: &View<'_>, items: &[TagItem]) -> Result<Page, crate::web::Failure> {
+    paged(200, TagsIndex { view, items, tag: new_tag() }.render())
+}
+
+#[derive(Template)]
+#[template(path = "tags/create.html")]
+struct TagsCreate<'a, 'r> {
+    view: &'a View<'r>,
+    item: &'a TagItem,
+    tag: TagDraft,
+}
+
+/// tags/create.turbo_stream.erb.
+pub fn tags_create_stream(view: &View<'_>, item: &TagItem) -> Result<String, crate::web::Failure> {
+    TagsCreate { view, item, tag: new_tag() }.render().map(|h| h + "\n").map_err(|_| crate::web::Failure::Internal)
+}
+
+#[derive(Template)]
+#[template(path = "tags/_form.html")]
+struct TagFormPartial<'a, 'r> {
+    view: &'a View<'r>,
+    tag: &'a TagDraft,
+}
+
+pub fn tag_form(view: &View<'_>, tag: &TagDraft) -> Result<String, crate::web::Failure> {
+    TagFormPartial { view, tag }.render().map(|h| h + "\n").map_err(|_| crate::web::Failure::Internal)
+}
+
+#[derive(Template)]
+#[template(path = "tags/edit.html")]
+struct TagEdit<'a, 'r> {
+    view: &'a View<'r>,
+    tag: &'a TagDraft,
+    tag_id: i64,
+}
+
+pub fn tag_edit(view: &View<'_>, tag: &TagDraft, status: u16) -> Result<Page, crate::web::Failure> {
+    paged(status, TagEdit { view, tag, tag_id: tag.id.unwrap_or_default() }.render())
+}
+
+#[derive(Template)]
+#[template(path = "note_versions/index.html")]
+struct VersionsIndex<'a, 'r> {
+    view: &'a View<'r>,
+    note_id: i64,
+    versions: &'a [VersionView],
+}
+
+pub fn versions_index(view: &View<'_>, note_id: i64, versions: &[VersionView]) -> Result<Page, crate::web::Failure> {
+    paged(200, VersionsIndex { view, note_id, versions }.render())
+}
+
+#[derive(Template)]
+#[template(path = "note_versions/show.html")]
+struct VersionShow<'a, 'r> {
+    view: &'a View<'r>,
+    note_id: i64,
+    version: &'a VersionView,
+    html: &'a str,
+}
+
+pub fn version_show(view: &View<'_>, note_id: i64, version: &VersionView, html: &str) -> Result<Page, crate::web::Failure> {
+    paged(200, VersionShow { view, note_id, version, html }.render())
+}
+
+#[derive(Template)]
+#[template(path = "admin/dashboard.html")]
+struct AdminDashboard<'a, 'r> {
+    view: &'a View<'r>,
+    data: &'a Dashboard,
+}
+
+pub fn admin_dashboard(view: &View<'_>, data: &Dashboard) -> Result<Page, crate::web::Failure> {
+    paged(200, AdminDashboard { view, data }.render())
+}
+
+#[derive(Template)]
+#[template(path = "passwords/edit.html")]
+struct PasswordEdit<'a, 'r> {
+    view: &'a View<'r>,
+    has_password: bool,
+}
+
+pub fn password_edit(view: &View<'_>, status: u16) -> Result<Page, crate::web::Failure> {
+    let has_password = view.user.as_ref().and_then(|u| u.password_digest.as_deref()).is_some_and(|d| !rails_compat::ruby::is_blank(d));
+    paged(status, PasswordEdit { view, has_password }.render())
+}
+
+#[derive(Template)]
+#[template(path = "session_timeouts/edit.html")]
+struct TimeoutEdit<'a, 'r> {
+    view: &'a View<'r>,
+    current: i64,
+}
+
+pub fn timeout_edit(view: &View<'_>, current: i64, status: u16) -> Result<Page, crate::web::Failure> {
+    paged(status, TimeoutEdit { view, current }.render())
+}
