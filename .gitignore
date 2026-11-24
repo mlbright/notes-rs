@@ -9,3 +9,4 @@ parity/results/
 parity/.snapshot/
 parity/.rollback/
 vendor/
+parity/.browser/

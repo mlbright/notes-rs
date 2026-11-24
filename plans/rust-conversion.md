@@ -189,6 +189,12 @@ Batched into Reference fixes and re-pins (decision 13). None affected the runnin
     `params[:encoded_token]`, which parses the body: JSON that does not parse is a 400, and a
     form type is read to its end, so nothing is stored and the checksum check answers 422.
     Framework behaviour; the app's pages do not use direct uploads. Open.
+12. **The admin dashboard cannot change a user's role or session timeout.** Its forms use
+    `form_with url:` without a model, so they send `role` and `session_timeout`, while
+    `admin_user_params` requires `params[:user]`: every change answers 400 and nothing changes
+    (found by the real-browser suite 2026-11-24). Open.
+13. **No double-click editing.** AGENTS.md says a double-click on desktop enters edit mode, but
+    no view or controller handles a double-click; only the Edit button does. Open.
 
 ### Re-pins
 
@@ -375,6 +381,15 @@ new `parity/local-html` compares every page a signed-in user sees: 2,745 of 2,74
 note's page, 80 index pages, filters, 14 tag filters, 30 searches, 97 edit and 97 versions
 pages), so Redcarpet's C core renders all 2,424 notes as Rails does.
 
+Real browser (2026-11-24): `parity/real-browser` drives Playwright's headless Chromium shell
+over the DevTools protocol (`parity/real-browser.mjs`, no dependencies), behind a TLS proxy
+per side with a throwaway certificate, through three scenarios: sign-in, menus, Turbo
+navigation and Turbo-method links, the editor, Stimulus checklist toggles, Turbo Streams,
+confirm dialogs, uploads, sharing, versions, settings and the admin dashboard. After every
+action the URL, title, normalized DOM, console errors and dialogs match, and so do the
+Production States: 82 of 82 checks, with 26 expectations proving the behaviour happened. It
+found Reference finding 12.
+
 Performance gate (decision 12), `parity/bench` on the local tier, the Port as a release build,
 100 alternating rounds after 5 warm-up, one request at a time; passes:
 
@@ -410,9 +425,9 @@ refused; Thruster's deflate bytes and padding are not reproduced, only its decis
    re-pin 1 (findings 1 and 2), pushing notes `main`, and step 6.
 6. In progress: sweep and purge, rollback rehearsal, local snapshot tier gates (done);
    sessions/CSRF/signed IDs, Markdown and the HTML views, the remaining API controllers, Active
-   Storage, static files, gzip, the local tier rerun with its HTML pages, the benchmark (done,
-   see "Step 6, second part"). Left: the browser suite in a real browser. Review before the
-   Switch.
+   Storage, static files, gzip, the local tier rerun with its HTML pages, the benchmark, the
+   browser suite in a real browser (done, see "Step 6, second part"). **Review before the
+   Switch** is next.
 
 Record observed behavior, source locations, unresolved contracts and validation commands.
 Update this plan as evidence replaces assumptions. Do not report completion from scaffold

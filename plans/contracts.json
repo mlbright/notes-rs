@@ -60,7 +60,9 @@
         "vectors/formats.json",
         "vectors/api_docs.json",
         "parity/browser_flows.py",
-        "parity/local-html"
+        "parity/local-html",
+        "parity/real-browser",
+        "parity/real-browser.mjs"
       ]
     },
     {
