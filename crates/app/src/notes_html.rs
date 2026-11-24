@@ -592,26 +592,9 @@ fn export(c: &Controller<'_>, note: &NotesRow) -> Response {
     let title = present(note.title.as_deref()).unwrap_or("untitled");
     let mut response = Response::new(200, "text/markdown", crate::controllers::to_markdown(note).into_bytes());
     c.headers(&mut response);
-    response.set("content-disposition", content_disposition("attachment", &format!("{title}.md")));
+    response.set("content-disposition", rails_compat::message::content_disposition("attachment", &format!("{title}.md")));
     response.set("content-transfer-encoding", "binary");
     response
-}
-
-/// ActionDispatch::Http::ContentDisposition.format.
-pub fn content_disposition(disposition: &str, filename: &str) -> String {
-    // ascii_filename: I18n.transliterate (non-ASCII to "?"), `"` and `\`
-    // escaped; utf8_filename: percent-encoded outside [A-Za-z0-9!#$&+.^_`|~-].
-    let ascii: String = filename.chars().map(|c| if c.is_ascii() { c } else { '?' }).collect();
-    let ascii = ascii.replace('\\', "\\\\").replace('"', "\\\"");
-    let mut utf8 = String::new();
-    for &b in filename.as_bytes() {
-        if b.is_ascii_alphanumeric() || b"!#$&+.^_`|~-".contains(&b) {
-            utf8.push(b as char);
-        } else {
-            utf8.push_str(&format!("%{b:02X}"));
-        }
-    }
-    format!("{disposition}; filename=\"{ascii}\"; filename*=UTF-8''{utf8}")
 }
 
 /// The HTML form's `note_params`: `params.require(:note).permit(:title,

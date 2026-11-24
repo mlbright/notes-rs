@@ -41,6 +41,7 @@ pub fn dispatch(state: &State, ctx: &Context<'_>) -> Result<Response, Failure> {
         ("passwords", action) => crate::other_html::passwords(state, ctx, action),
         ("session_timeouts", action) => crate::other_html::session_timeouts(state, ctx, action),
         ("api_docs", "index") => crate::other_html::api_docs(state, ctx),
+        (c, _) if c.starts_with("active_storage/") => crate::active_storage::dispatch(state, ctx),
         ("api/v1/notes", action) => notes(state, ctx, action),
         ("api/v1/tags", action) => crate::api_more::tags(state, ctx, action),
         ("api/v1/shares", action) => crate::api_more::shares(state, ctx, action),

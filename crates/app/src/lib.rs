@@ -2,6 +2,7 @@
 //! the same layers a client of the Reference passes through at :3002.
 
 pub mod accounts;
+pub mod active_storage;
 pub mod api_more;
 pub mod api_write;
 pub mod controllers;
@@ -15,7 +16,9 @@ pub mod other_html;
 pub mod pages;
 pub mod pagy;
 pub mod params;
+pub mod rack_mime;
 pub mod session;
 pub mod state;
+pub mod static_files;
 pub mod views;
 pub mod web;

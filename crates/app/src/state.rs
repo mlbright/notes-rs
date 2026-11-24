@@ -64,6 +64,8 @@ pub struct State {
     pub assets: crate::html::Assets,
     /// `ActiveStorage.verifier`, for signed blob ids.
     pub blobs: rails_compat::message::ActiveStorageVerifier,
+    /// Thruster's response cache, which the Port stands in for.
+    pub thruster_cache: crate::web::ThrusterCache,
     /// `RetrievalSweepJob.last_run_at`, kept in memory (decision 6).
     pub last_sweep_at: Mutex<Option<rails_compat::time::Timestamp>>,
     query_embedder: Mutex<Option<Result<std::sync::Arc<Embedder>, String>>>,
@@ -84,6 +86,7 @@ impl State {
             cookies,
             assets,
             blobs,
+            thruster_cache: Default::default(),
             last_sweep_at: Mutex::new(None),
             query_embedder: Mutex::new(None),
         })

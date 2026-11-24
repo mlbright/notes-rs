@@ -9,4 +9,5 @@ pub mod message;
 pub mod ruby;
 pub mod text;
 pub mod time;
+pub mod transliterate;
 pub mod useragent;

@@ -182,6 +182,7 @@ class Browser:
         self.jar = {}
         self.user_agent = user_agent
         self.page = None  # the last HTML body
+        self.last_location = ""
 
     def request(self, side, method, path, form=None, headers=None):
         conn = http.client.HTTPConnection(*SIDES[side], timeout=30)
@@ -251,6 +252,28 @@ class Labels:
         return self.seen[key]
 
 
+SECRET = (PROJECT / "reference-tools/test-secret-key-base").read_text().strip()
+STORAGE_KEY = hashlib.pbkdf2_hmac("sha256", SECRET.encode(), b"ActiveStorage", 1000, 64)
+DISK_TOKEN = re.compile(r"/rails/active_storage/disk/([A-Za-z0-9+/=]+)--([0-9a-f]{40})")
+
+
+def disk_token(m):
+    """A disk URL's signed key expires five minutes after it is made: shown
+    as its data and purpose, with the expiry checked to be five minutes
+    ahead and the signature checked with the fixture's key."""
+    data, digest = m.group(1), m.group(2)
+    valid = hmac.compare_digest(hmac.new(STORAGE_KEY, data.encode(), hashlib.sha1).hexdigest(), digest)
+    try:
+        envelope = json.loads(base64.b64decode(data))["_rails"]
+        exp = envelope.get("exp", "")
+        import datetime
+        ahead = (datetime.datetime.fromisoformat(exp.replace("Z", "+00:00")) - datetime.datetime.now(datetime.timezone.utc)).total_seconds()
+        shown = {"data": envelope.get("data"), "pur": envelope.get("pur"), "exp": "in 5 minutes" if 280 <= ahead <= 301 else exp}
+    except Exception as error:
+        shown = {"undecodable": str(error)}
+    return "/rails/active_storage/disk/<" + json.dumps(shown, sort_keys=True) + (" signed>" if valid else " BAD SIGNATURE>")
+
+
 def record(browser, labels, result):
     cookie = None
     for k, v in result["headers"]:
@@ -264,7 +287,7 @@ def record(browser, labels, result):
             cookie = {"name": name, "attributes": attrs, "session": session}
     session = browser.session()
     stored = session.get("_csrf_token") if isinstance(session, dict) else None
-    headers = sorted((k, v) for k, v in result["headers"] if k not in SKIP_HEADERS)
+    headers = sorted((k, DISK_TOKEN.sub(disk_token, v) if k == "location" else v) for k, v in result["headers"] if k not in SKIP_HEADERS)
     ctype = dict(result["headers"]).get("content-type", "")
     body = canonical_html(result["body"], stored) if "html" in ctype and result["body"] else result["body"].decode("utf-8", "replace")
     if "last_seen_at" in json.dumps(cookie):
@@ -273,7 +296,7 @@ def record(browser, labels, result):
             "etag": any(k == "etag" for k, _ in result["headers"])}
 
 
-def run(flow, sides):
+def run(flow, sides, nonce=""):
     browser = Browser(flow.get("user_agent", MODERN))
     labels = Labels()
     out = []
@@ -285,7 +308,13 @@ def run(flow, sides):
         form = form(browser) if callable(form) else form
         headers = step.get("headers")
         headers = headers(browser) if callable(headers) else headers
-        result = browser.request(side, step.get("method", "GET"), step["path"], form, headers)
+        path = step["path"].replace("{nonce}", nonce)
+        if path == "@location":
+            path = browser.last_location.replace("https://notes.test", "")
+        result = browser.request(side, step.get("method", "GET"), path, form, headers)
+        loc = dict(result["headers"]).get("location")
+        if loc:
+            browser.last_location = loc
         out.append(record(browser, labels, result))
         # Per-step masks, each with its reason in the flow.
         for pattern, replacement, _reason in step.get("masks", []):
@@ -348,7 +377,13 @@ def main(argv):
     for name, flow in FLOWS.items():
         if wanted and name not in wanted:
             continue
-        if flow.get("mutating"):
+        if flow.get("cache"):
+            # Thruster's cache is per server: each side alone, with a nonce
+            # so this run's URLs are new to both caches.
+            nonce = base64.b32encode(os.urandom(5)).decode().lower()
+            runs = {label: run(flow, sides, nonce) for label, sides in {"reference": ["reference"], "candidate": ["candidate"]}.items()}
+            variants = {"reference": None, "candidate": None}
+        elif flow.get("mutating"):
             variants = {"reference": ["reference"], "candidate": ["candidate"]}
             runs, states = {}, {}
             for label, sides in variants.items():

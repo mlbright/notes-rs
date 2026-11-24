@@ -38,7 +38,7 @@ impl Request {
     }
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct Response {
     pub status: u16,
     pub headers: Vec<(String, String)>,
@@ -155,15 +155,110 @@ impl Context<'_> {
     }
 }
 
+/// Thruster's response cache (its defaults: 64 MB, 1 MB per item): GET and
+/// HEAD responses that are public with a max-age, keyed by method, host,
+/// path and query. A stored response answers every request with its key,
+/// Range and conditional headers included.
+/// Stored responses by key, with their expiry, and their total size.
+type CacheEntries = (std::collections::HashMap<String, (Response, Instant)>, usize);
+
+#[derive(Default)]
+pub struct ThrusterCache {
+    entries: std::sync::Mutex<CacheEntries>,
+}
+
+const CACHE_SIZE: usize = 64 * 1024 * 1024;
+const CACHE_ITEM_SIZE: usize = 1024 * 1024;
+
+/// Go's `url.Values.Encode()` of the parsed query: keys sorted, values in
+/// order, pairs Go cannot parse dropped.
+fn go_query_key(query: &str) -> String {
+    let mut pairs: Vec<(String, String)> = Vec::new();
+    for part in query.split('&').filter(|p| !p.is_empty()) {
+        if part.contains(';') {
+            continue;
+        }
+        let (k, v) = part.split_once('=').unwrap_or((part, ""));
+        let un = |s: &str| rails_compat::message::unescape(s.as_bytes()).and_then(|b| String::from_utf8(b).ok());
+        if let (Some(k), Some(v)) = (un(k), un(v)) {
+            pairs.push((k, v));
+        }
+    }
+    pairs.sort_by(|a, b| a.0.cmp(&b.0));
+    pairs
+        .iter()
+        .map(|(k, v)| format!("{}={}", rails_compat::message::escape(k), rails_compat::message::escape(v)))
+        .collect::<Vec<_>>()
+        .join("&")
+}
+
+impl ThrusterCache {
+    fn key(request: &Request) -> String {
+        format!("{}\0{}\0{}\0{}", request.method, request.header("host").unwrap_or(""), request.path, go_query_key(&request.query))
+    }
+
+    fn get(&self, key: &str) -> Option<Response> {
+        let mut entries = self.entries.lock().unwrap_or_else(|e| e.into_inner());
+        let (map, size) = &mut *entries;
+        match map.get(key) {
+            Some((response, expires)) if *expires > Instant::now() => Some(response.clone()),
+            Some(_) => {
+                if let Some((old, _)) = map.remove(key) {
+                    *size -= old.body.len();
+                }
+                None
+            }
+            None => None,
+        }
+    }
+
+    /// Stores a response when Thruster would: 200, public with a max-age,
+    /// no Set-Cookie, small enough.
+    fn put(&self, key: String, response: &Response) {
+        if response.status != 200 || response.body.len() > CACHE_ITEM_SIZE || response.header("set-cookie").is_some() {
+            return;
+        }
+        let Some(cc) = response.header("cache-control").map(str::to_ascii_lowercase) else { return };
+        let directives: Vec<&str> = cc.split(',').map(str::trim).collect();
+        if !directives.contains(&"public") || directives.iter().any(|d| matches!(*d, "private" | "no-store" | "no-cache")) {
+            return;
+        }
+        let max_age = directives
+            .iter()
+            .find_map(|d| d.strip_prefix("s-maxage=").or_else(|| d.strip_prefix("max-age=")))
+            .and_then(|n| n.parse::<u64>().ok());
+        let Some(max_age) = max_age.filter(|n| *n > 0) else { return };
+        let mut stored = response.clone();
+        stored.remove("transfer-encoding");
+        stored.set("content-length", stored.body.len().to_string());
+        let expires = Instant::now() + std::time::Duration::from_secs(max_age.min(10 * 365 * 86_400));
+        let mut entries = self.entries.lock().unwrap_or_else(|e| e.into_inner());
+        let (map, size) = &mut *entries;
+        if *size + stored.body.len() > CACHE_SIZE {
+            map.clear();
+            *size = 0;
+        }
+        *size += stored.body.len();
+        map.insert(key, (stored, expires));
+    }
+}
+
 /// Handles one request through the whole pipeline.
 pub fn handle(state: &State, mut request: Request) -> Response {
     let started = Instant::now();
 
-    // Thruster.
+    // Thruster: its cache first, then query cleaning, then Rails.
+    let cache_key = ThrusterCache::key(&request);
+    if let Some(mut hit) = state.thruster_cache.get(&cache_key) {
+        hit.set("x-cache", "hit");
+        return hit;
+    }
     request.query = params::clean_query(&request.query);
     let method = request.method.clone();
+    let ranged = request.header("range").is_some();
     let mut response = rails(state, &mut request, started);
-    let cached = matches!(method.as_str(), "GET" | "HEAD");
+    // Thruster's cache takes GET and HEAD requests without a Range.
+    let cached = matches!(method.as_str(), "GET" | "HEAD") && !ranged;
     response.set("x-cache", if cached { "miss" } else { "bypass" });
     // Thruster's gzip layer adds `Vary: Accept-Encoding`. On a GET its cache
     // copies Rails' headers over it, so a Vary from Rails replaces it; on
@@ -175,6 +270,9 @@ pub fn handle(state: &State, mut request: Request) -> Response {
         response.headers.retain(|(k, _)| k != "vary");
         response.headers.push(("vary".into(), "Accept-Encoding".into()));
         response.headers.extend(rails_vary.into_iter().map(|v| ("vary".to_string(), v)));
+    }
+    if cached {
+        state.thruster_cache.put(cache_key, &response);
     }
     response
 }
@@ -190,7 +288,11 @@ fn rails(state: &State, request: &mut Request, started: Instant) -> Response {
         return Response::new(403, "text/html; charset=UTF-8", vec![]);
     }
 
-    let mut response = inside_ssl(state, request, started, host, host_with_port);
+    // ActionDispatch::Static sits inside SSL and before the request id.
+    let mut response = match crate::static_files::serve(&state.config.public, request) {
+        Some(response) => response,
+        None => inside_ssl(state, request, started, host, host_with_port),
+    };
     response.set("strict-transport-security", HSTS);
     response
 }
@@ -204,7 +306,10 @@ fn inside_ssl(state: &State, request: &mut Request, started: Instant, host: Stri
     if request.method == "HEAD" {
         response.body.clear();
     }
-    response.set("content-length", response.body.len().to_string());
+    // A streamed (ActionController::Live) response goes out chunked.
+    if response.header("transfer-encoding") != Some("chunked") {
+        response.set("content-length", response.body.len().to_string());
+    }
     response
 }
 

@@ -133,6 +133,7 @@ FLOWS.update({
         {"path": "/notes/trash"},
         {"path": "/notes/trash", "headers": {"Accept": JSON}},
         {"path": "/notes/46/export"},
+    {"path": "/notes/45/export"},
         {"path": "/notes", "headers": {"Accept": JSON}},
     ]},
     "Ada's notes": {"steps": signin_as(ADA) + [
@@ -312,4 +313,73 @@ FLOWS["account settings written"] = {"mutating": True, "steps": signin_as(BO) + 
     {"method": "POST", "path": "/admin/users/4", "form": with_form("/admin/users/4", "delete")},
     {"method": "POST", "path": "/admin/users/3", "form": with_form("/admin/users/3", "delete")},
     {"path": "/admin", "masks": [SWEEP]},
+]}
+
+def location(browser):
+    """The path of the last response's Location."""
+    return browser.last_location.replace("https://notes.test", "")
+
+
+BLOB1 = "/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MSwicHVyIjoiYmxvYl9pZCJ9fQ==--677c231a062e81837c28b1420385af8f4e7411f1"
+BLOB2 = "/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MiwicHVyIjoiYmxvYl9pZCJ9fQ==--1eb497be849b5f3d8d817f6869eac3c1c7e7d657"
+BLOB3 = "/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MywicHVyIjoiYmxvYl9pZCJ9fQ==--47ccb5b08ffe5ca64141bd640a9eb3e9a732acd8"
+
+PROXY1 = BLOB1.replace("/redirect/", "/proxy/")
+
+FLOWS["proxy and Thruster's cache"] = {"cache": True, "steps": [
+    {"path": PROXY1 + "/whiteboard.png?n={nonce}", "headers": {"Range": "bytes=2-5"}},
+    {"path": PROXY1 + "/whiteboard.png?n={nonce}", "headers": {"Range": "bytes=0-1,3-4"}},
+    {"path": PROXY1 + "/whiteboard.png?n={nonce}", "headers": {"Range": "bytes=200-300"}},
+    {"path": PROXY1 + "/whiteboard.png?n={nonce}"},
+    {"path": PROXY1 + "/whiteboard.png?n={nonce}"},
+    {"path": PROXY1 + "/whiteboard.png?n={nonce}", "headers": {"Range": "bytes=2-5"}},
+    {"path": PROXY1 + "/whiteboard.png?n={nonce}", "headers": {"If-None-Match": "*"}},
+    {"method": "HEAD", "path": PROXY1 + "/whiteboard.png?n={nonce}"},
+    {"path": PROXY1 + "/whiteboard.png?disposition=attachment&n={nonce}"},
+    {"path": PROXY1 + "/whiteboard.png?n={nonce}&disposition=attachment"},
+    {"path": PROXY1 + "/whiteboard.png?m={nonce}", "headers": {"If-Modified-Since": "Sat, 01 Jan 2011 05:00:00 GMT"}},
+    {"path": PROXY1.replace("677c", "777c") + "/whiteboard.png?n={nonce}"},
+    {"path": "/icon.png?n={nonce}"},
+    {"path": "/icon.png?n={nonce}"},
+    {"path": "/robots.txt?n={nonce}"},
+    {"path": "/robots.txt?n={nonce}", "headers": {"Range": "bytes=0-9"}},
+    {"path": "/404?n={nonce}"},
+    {"path": "/406-unsupported-browser?n={nonce}"},
+    {"path": "/icon.svg?n={nonce}", "headers": {"Accept-Encoding": "gzip"}},
+    {"method": "HEAD", "path": "/icon.png?h={nonce}"},
+    {"path": "/icon.png?r={nonce}", "headers": {"Range": "bytes=0-3"}},
+    {"path": "/icon.png?r={nonce}", "headers": {"Range": "bytes=99999-"}},
+    {"path": "/%69con.png?e={nonce}"},
+    {"path": "/./icon.png?d={nonce}"},
+    {"path": "/assets/../icon.png?d={nonce}"},
+    {"method": "POST", "path": "/icon.png?p={nonce}"},
+    {"path": "/assets/application-8b441ae0.css?n={nonce}"},
+    {"path": "/assets/application-8b441ae0.css?n={nonce}"},
+]}
+
+FLOWS["downloads"] = {"steps": [
+    {"path": BLOB1 + "/whiteboard.png?disposition=attachment"},
+    {"path": "@location"},
+    {"path": "@location", "headers": {"Range": "bytes=0-3"}},
+    {"path": "@location", "headers": {"Range": "bytes=-10"}},
+    {"path": "@location", "headers": {"Range": "bytes=80-"}},
+    {"path": "@location", "headers": {"Range": "bytes=0-1,4-5"}},
+    {"path": "@location", "headers": {"Range": "bytes=90-100"}},
+    {"path": "@location", "headers": {"Range": "bytes=5-2"}},
+    {"path": "@location", "headers": {"Range": "items=0-1"}},
+    {"method": "HEAD", "path": "@location"},
+    {"path": BLOB1 + "/whiteboard.png"},
+    {"path": BLOB1 + "/whiteboard.png?disposition=inline"},
+    {"path": BLOB2 + "/anything.txt"},
+    {"path": "@location"},
+    {"path": BLOB3 + "/plan.pdf?disposition=inline"},
+    {"path": "@location"},
+    {"path": BLOB1.replace("677c", "777c") + "/whiteboard.png"},
+    {"path": "/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6OTk5LCJwdXIiOiJibG9iX2lkIn19--ffff/x.png"},
+    {"path": "/rails/active_storage/disk/garbage--0000000000000000000000000000000000000000/x.png"},
+    {"path": "/rails/active_storage/disk/garbage--0000000000000000000000000000000000000000/x"},
+    {"path": "/rails/active_storage/disk/garbage--0000000000000000000000000000000000000000/x.json"},
+    {"path": BLOB1.replace("677c", "777c") + "/whiteboard"},
+    {"path": BLOB1.replace("677c", "777c") + "/whiteboard.json"},
+    {"path": "/rails/active_storage/blobs/" + BLOB1.split("/")[-1] + "/whiteboard.png"},
 ]}

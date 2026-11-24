@@ -1,0 +1,475 @@
+{
+  "version": 1,
+  "kind": "storage",
+  "reference_sha": "8516e656a56b3b06d224c7420ac44b409d87d50d",
+  "runtime": {
+    "ruby_version": "4.0.7",
+    "ruby_patchlevel": 0,
+    "rails_version": "8.1.3.1"
+  },
+  "data": [
+    {
+      "input": {
+        "kind": "content_disposition",
+        "filename": "plain.txt"
+      },
+      "expected": {
+        "attachment": "attachment; filename=\"plain.txt\"; filename*=UTF-8''plain.txt",
+        "transliterated": "plain.txt"
+      }
+    },
+    {
+      "input": {
+        "kind": "content_disposition",
+        "filename": "my file.txt"
+      },
+      "expected": {
+        "attachment": "attachment; filename=\"my file.txt\"; filename*=UTF-8''my%20file.txt",
+        "transliterated": "my file.txt"
+      }
+    },
+    {
+      "input": {
+        "kind": "content_disposition",
+        "filename": "Bo's private plan.md"
+      },
+      "expected": {
+        "attachment": "attachment; filename=\"Bo%27s private plan.md\"; filename*=UTF-8''Bo%27s%20private%20plan.md",
+        "transliterated": "Bo's private plan.md"
+      }
+    },
+    {
+      "input": {
+        "kind": "content_disposition",
+        "filename": "quote\"d.md"
+      },
+      "expected": {
+        "attachment": "attachment; filename=\"quote%22d.md\"; filename*=UTF-8''quote%22d.md",
+        "transliterated": "quote\"d.md"
+      }
+    },
+    {
+      "input": {
+        "kind": "content_disposition",
+        "filename": "résumé.pdf"
+      },
+      "expected": {
+        "attachment": "attachment; filename=\"resume.pdf\"; filename*=UTF-8''r%C3%A9sum%C3%A9.pdf",
+        "transliterated": "resume.pdf"
+      }
+    },
+    {
+      "input": {
+        "kind": "content_disposition",
+        "filename": "Ærøskøbing ßtraße.md"
+      },
+      "expected": {
+        "attachment": "attachment; filename=\"AEroskobing sstrasse.md\"; filename*=UTF-8''%C3%86r%C3%B8sk%C3%B8bing%20%C3%9Ftra%C3%9Fe.md",
+        "transliterated": "AEroskobing sstrasse.md"
+      }
+    },
+    {
+      "input": {
+        "kind": "content_disposition",
+        "filename": "日本語.md"
+      },
+      "expected": {
+        "attachment": "attachment; filename=\"%3F%3F%3F.md\"; filename*=UTF-8''%E6%97%A5%E6%9C%AC%E8%AA%9E.md",
+        "transliterated": "???.md"
+      }
+    },
+    {
+      "input": {
+        "kind": "content_disposition",
+        "filename": "emoji 🎉.md"
+      },
+      "expected": {
+        "attachment": "attachment; filename=\"emoji %3F.md\"; filename*=UTF-8''emoji%20%F0%9F%8E%89.md",
+        "transliterated": "emoji ?.md"
+      }
+    },
+    {
+      "input": {
+        "kind": "content_disposition",
+        "filename": "a;b,c.md"
+      },
+      "expected": {
+        "attachment": "attachment; filename=\"a%3Bb%2Cc.md\"; filename*=UTF-8''a%3Bb%2Cc.md",
+        "transliterated": "a;b,c.md"
+      }
+    },
+    {
+      "input": {
+        "kind": "content_disposition",
+        "filename": "percent%20.md"
+      },
+      "expected": {
+        "attachment": "attachment; filename=\"percent%2520.md\"; filename*=UTF-8''percent%2520.md",
+        "transliterated": "percent%20.md"
+      }
+    },
+    {
+      "input": {
+        "kind": "content_disposition",
+        "filename": "tab\tnew\nline.md"
+      },
+      "expected": {
+        "attachment": "attachment; filename=\"tab%09new%0Aline.md\"; filename*=UTF-8''tab%09new%0Aline.md",
+        "transliterated": "tab\tnew\nline.md"
+      }
+    },
+    {
+      "input": {
+        "kind": "content_disposition",
+        "filename": "back\\slash.md"
+      },
+      "expected": {
+        "attachment": "attachment; filename=\"back%5Cslash.md\"; filename*=UTF-8''back%5Cslash.md",
+        "transliterated": "back\\slash.md"
+      }
+    },
+    {
+      "input": {
+        "kind": "content_disposition",
+        "filename": "Œuvre — draft.md"
+      },
+      "expected": {
+        "attachment": "attachment; filename=\"OEuvre %3F draft.md\"; filename*=UTF-8''%C5%92uvre%20%E2%80%94%20draft.md",
+        "transliterated": "OEuvre ? draft.md"
+      }
+    },
+    {
+      "input": {
+        "kind": "content_disposition",
+        "filename": "ﬁligree.md"
+      },
+      "expected": {
+        "attachment": "attachment; filename=\"%3Fligree.md\"; filename*=UTF-8''%EF%AC%81ligree.md",
+        "transliterated": "?ligree.md"
+      }
+    },
+    {
+      "input": {
+        "kind": "content_disposition",
+        "filename": "Ĳssel.md"
+      },
+      "expected": {
+        "attachment": "attachment; filename=\"IJssel.md\"; filename*=UTF-8''%C4%B2ssel.md",
+        "transliterated": "IJssel.md"
+      }
+    },
+    {
+      "input": {
+        "kind": "content_disposition",
+        "filename": "Ð ð Þ þ.md"
+      },
+      "expected": {
+        "attachment": "attachment; filename=\"D d Th th.md\"; filename*=UTF-8''%C3%90%20%C3%B0%20%C3%9E%20%C3%BE.md",
+        "transliterated": "D d Th th.md"
+      }
+    },
+    {
+      "input": {
+        "kind": "content_disposition",
+        "filename": "untitled.md"
+      },
+      "expected": {
+        "attachment": "attachment; filename=\"untitled.md\"; filename*=UTF-8''untitled.md",
+        "transliterated": "untitled.md"
+      }
+    },
+    {
+      "input": {
+        "kind": "content_disposition",
+        "filename": ""
+      },
+      "expected": {
+        "attachment": "attachment; filename=\"\"; filename*=UTF-8''",
+        "transliterated": ""
+      }
+    },
+    {
+      "input": {
+        "kind": "service_disposition",
+        "type": null
+      },
+      "expected": {
+        "value": "inline; filename=\"a b.png\"; filename*=UTF-8''a%20b.png"
+      }
+    },
+    {
+      "input": {
+        "kind": "service_disposition",
+        "type": "attachment"
+      },
+      "expected": {
+        "value": "attachment; filename=\"a b.png\"; filename*=UTF-8''a%20b.png"
+      }
+    },
+    {
+      "input": {
+        "kind": "service_disposition",
+        "type": "inline"
+      },
+      "expected": {
+        "value": "inline; filename=\"a b.png\"; filename*=UTF-8''a%20b.png"
+      }
+    },
+    {
+      "input": {
+        "kind": "service_disposition",
+        "type": "bogus"
+      },
+      "expected": {
+        "value": "inline; filename=\"a b.png\"; filename*=UTF-8''a%20b.png"
+      }
+    },
+    {
+      "input": {
+        "kind": "service_disposition",
+        "type": ""
+      },
+      "expected": {
+        "value": "inline; filename=\"a b.png\"; filename*=UTF-8''a%20b.png"
+      }
+    },
+    {
+      "input": {
+        "kind": "serving"
+      },
+      "expected": {
+        "inline": [
+          "image/webp",
+          "image/avif",
+          "image/png",
+          "image/gif",
+          "image/jpeg",
+          "image/tiff",
+          "image/bmp",
+          "image/vnd.adobe.photoshop",
+          "image/vnd.microsoft.icon",
+          "application/pdf"
+        ],
+        "binary": [
+          "text/html",
+          "image/svg+xml",
+          "application/postscript",
+          "application/x-shockwave-flash",
+          "text/xml",
+          "application/xml",
+          "application/xhtml+xml",
+          "application/mathml+xml",
+          "text/cache-manifest"
+        ],
+        "binary_content_type": "application/octet-stream",
+        "expires_in": 300,
+        "service": "local",
+        "root": "/storage"
+      }
+    },
+    {
+      "input": {
+        "kind": "approximations"
+      },
+      "expected": {
+        "value": {
+          "À": "A",
+          "Á": "A",
+          "Â": "A",
+          "Ã": "A",
+          "Ä": "A",
+          "Å": "A",
+          "Æ": "AE",
+          "Ç": "C",
+          "È": "E",
+          "É": "E",
+          "Ê": "E",
+          "Ë": "E",
+          "Ì": "I",
+          "Í": "I",
+          "Î": "I",
+          "Ï": "I",
+          "Ð": "D",
+          "Ñ": "N",
+          "Ò": "O",
+          "Ó": "O",
+          "Ô": "O",
+          "Õ": "O",
+          "Ö": "O",
+          "×": "x",
+          "Ø": "O",
+          "Ù": "U",
+          "Ú": "U",
+          "Û": "U",
+          "Ü": "U",
+          "Ý": "Y",
+          "Þ": "Th",
+          "ß": "ss",
+          "ẞ": "SS",
+          "à": "a",
+          "á": "a",
+          "â": "a",
+          "ã": "a",
+          "ä": "a",
+          "å": "a",
+          "æ": "ae",
+          "ç": "c",
+          "è": "e",
+          "é": "e",
+          "ê": "e",
+          "ë": "e",
+          "ì": "i",
+          "í": "i",
+          "î": "i",
+          "ï": "i",
+          "ð": "d",
+          "ñ": "n",
+          "ò": "o",
+          "ó": "o",
+          "ô": "o",
+          "õ": "o",
+          "ö": "o",
+          "ø": "o",
+          "ù": "u",
+          "ú": "u",
+          "û": "u",
+          "ü": "u",
+          "ý": "y",
+          "þ": "th",
+          "ÿ": "y",
+          "Ā": "A",
+          "ā": "a",
+          "Ă": "A",
+          "ă": "a",
+          "Ą": "A",
+          "ą": "a",
+          "Ć": "C",
+          "ć": "c",
+          "Ĉ": "C",
+          "ĉ": "c",
+          "Ċ": "C",
+          "ċ": "c",
+          "Č": "C",
+          "č": "c",
+          "Ď": "D",
+          "ď": "d",
+          "Đ": "D",
+          "đ": "d",
+          "Ē": "E",
+          "ē": "e",
+          "Ĕ": "E",
+          "ĕ": "e",
+          "Ė": "E",
+          "ė": "e",
+          "Ę": "E",
+          "ę": "e",
+          "Ě": "E",
+          "ě": "e",
+          "Ĝ": "G",
+          "ĝ": "g",
+          "Ğ": "G",
+          "ğ": "g",
+          "Ġ": "G",
+          "ġ": "g",
+          "Ģ": "G",
+          "ģ": "g",
+          "Ĥ": "H",
+          "ĥ": "h",
+          "Ħ": "H",
+          "ħ": "h",
+          "Ĩ": "I",
+          "ĩ": "i",
+          "Ī": "I",
+          "ī": "i",
+          "Ĭ": "I",
+          "ĭ": "i",
+          "Į": "I",
+          "į": "i",
+          "İ": "I",
+          "ı": "i",
+          "Ĳ": "IJ",
+          "ĳ": "ij",
+          "Ĵ": "J",
+          "ĵ": "j",
+          "Ķ": "K",
+          "ķ": "k",
+          "ĸ": "k",
+          "Ĺ": "L",
+          "ĺ": "l",
+          "Ļ": "L",
+          "ļ": "l",
+          "Ľ": "L",
+          "ľ": "l",
+          "Ŀ": "L",
+          "ŀ": "l",
+          "Ł": "L",
+          "ł": "l",
+          "Ń": "N",
+          "ń": "n",
+          "Ņ": "N",
+          "ņ": "n",
+          "Ň": "N",
+          "ň": "n",
+          "ŉ": "'n",
+          "Ŋ": "NG",
+          "ŋ": "ng",
+          "Ō": "O",
+          "ō": "o",
+          "Ŏ": "O",
+          "ŏ": "o",
+          "Ő": "O",
+          "ő": "o",
+          "Œ": "OE",
+          "œ": "oe",
+          "Ŕ": "R",
+          "ŕ": "r",
+          "Ŗ": "R",
+          "ŗ": "r",
+          "Ř": "R",
+          "ř": "r",
+          "Ś": "S",
+          "ś": "s",
+          "Ŝ": "S",
+          "ŝ": "s",
+          "Ş": "S",
+          "ş": "s",
+          "Š": "S",
+          "š": "s",
+          "Ţ": "T",
+          "ţ": "t",
+          "Ť": "T",
+          "ť": "t",
+          "Ŧ": "T",
+          "ŧ": "t",
+          "Ũ": "U",
+          "ũ": "u",
+          "Ū": "U",
+          "ū": "u",
+          "Ŭ": "U",
+          "ŭ": "u",
+          "Ů": "U",
+          "ů": "u",
+          "Ű": "U",
+          "ű": "u",
+          "Ų": "U",
+          "ų": "u",
+          "Ŵ": "W",
+          "ŵ": "w",
+          "Ŷ": "Y",
+          "ŷ": "y",
+          "Ÿ": "Y",
+          "Ź": "Z",
+          "ź": "z",
+          "Ż": "Z",
+          "ż": "z",
+          "Ž": "Z",
+          "ž": "z",
+          "Ǫ": "O",
+          "ǫ": "o",
+          "Ǭ": "O",
+          "ǭ": "o"
+        }
+      }
+    }
+  ]
+}

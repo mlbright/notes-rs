@@ -362,3 +362,82 @@ pub fn blob_path(verifier: &ActiveStorageVerifier, blob_id: i64, filename: &str)
         escape_path_segment(&sanitize_filename(filename))
     )
 }
+
+impl ActiveStorageVerifier {
+    /// `verifier.verified(message, purpose:)`: the data inside a valid,
+    /// unexpired message for the purpose, else None.
+    pub fn verified(&self, message: &str, purpose: &str) -> Option<Value> {
+        let i = message.rfind("--")?;
+        let (data, digest) = (&message[..i], &message[i + 2..]);
+        let expected = self.digest(data);
+        if expected.len() != digest.len() || expected.bytes().zip(digest.bytes()).fold(0_u8, |acc, (a, b)| acc | (a ^ b)) != 0 {
+            return None;
+        }
+        let json = STANDARD.decode(data).ok()?;
+        let envelope: Value = serde_json::from_slice(&json).ok()?;
+        let rails = envelope.get("_rails")?.as_object()?;
+        if let Some(exp) = rails.get("exp").and_then(Value::as_str) {
+            let expiry = crate::time::parse_iso8601(exp)?;
+            if crate::time::Timestamp::now() >= expiry {
+                return None;
+            }
+        }
+        if rails.get("pur").and_then(Value::as_str).unwrap_or("") != purpose {
+            return None;
+        }
+        rails.get("data").cloned()
+    }
+
+    /// `verifier.generate(data, expires_at:, purpose:)` for JSON data
+    /// already encoded as ActiveSupport encodes it.
+    pub fn generate(&self, data_json: &str, expires_at: crate::time::Timestamp, purpose: &str) -> String {
+        let envelope = format!(r#"{{"_rails":{{"data":{data_json},"exp":"{}","pur":"{purpose}"}}}}"#, expires_at.to_json_string());
+        let data = STANDARD.encode(envelope);
+        let digest = self.digest(&data);
+        format!("{data}--{digest}")
+    }
+}
+
+/// `I18n.transliterate`: non-ASCII characters by I18n's approximations,
+/// else "?".
+pub fn transliterate(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for c in s.chars() {
+        if c.is_ascii() {
+            out.push(c);
+        } else {
+            match crate::transliterate::APPROXIMATIONS.binary_search_by_key(&c, |(k, _)| *k) {
+                Ok(i) => out.push_str(crate::transliterate::APPROXIMATIONS[i].1),
+                Err(_) => out.push('?'),
+            }
+        }
+    }
+    out
+}
+
+fn percent_escape(s: &str, keep: impl Fn(u8) -> bool) -> String {
+    let mut out = String::new();
+    for ch in s.chars() {
+        let mut buf = [0_u8; 4];
+        let bytes = ch.encode_utf8(&mut buf).as_bytes();
+        if bytes.len() == 1 && keep(bytes[0]) {
+            out.push(ch);
+        } else {
+            for b in bytes {
+                out.push_str(&format!("%{b:02X}"));
+            }
+        }
+    }
+    out
+}
+
+/// ActionDispatch::Http::ContentDisposition.format.
+pub fn content_disposition(disposition: &str, filename: &str) -> String {
+    let traditional = |b: u8| b == b' ' || b.is_ascii_alphanumeric() || b"!#$+.^_`|~-".contains(&b);
+    let rfc5987 = |b: u8| b.is_ascii_alphanumeric() || b"!#$&+.^_`|~-".contains(&b);
+    format!(
+        "{disposition}; filename=\"{}\"; filename*=UTF-8''{}",
+        percent_escape(&transliterate(filename), traditional),
+        percent_escape(filename, rfc5987)
+    )
+}

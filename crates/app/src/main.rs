@@ -44,9 +44,21 @@ async fn handle(
         headers: vec![("content-type".into(), "text/html; charset=UTF-8".into())],
         body: vec![],
     });
-    let mut out = Response::new(Body::from(response.body));
+    let chunked = response.headers.iter().any(|(k, v)| k == "transfer-encoding" && v == "chunked");
+    let body = if chunked {
+        // Let hyper chunk it: a stream of unknown length.
+        Body::from_stream(futures_util::stream::once(
+            async move { Ok::<_, std::convert::Infallible>(axum::body::Bytes::from(response.body)) },
+        ))
+    } else {
+        Body::from(response.body)
+    };
+    let mut out = Response::new(body);
     *out.status_mut() = StatusCode::from_u16(response.status).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR);
     for (name, value) in response.headers {
+        if name == "transfer-encoding" || (chunked && name == "content-length") {
+            continue;
+        }
         if let (Ok(name), Ok(value)) = (HeaderName::from_bytes(name.as_bytes()), HeaderValue::from_str(&value)) {
             out.headers_mut().append(name, value);
         }

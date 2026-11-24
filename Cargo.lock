@@ -908,6 +908,7 @@ dependencies = [
  "axum",
  "bcrypt",
  "db",
+ "futures-util",
  "markdown",
  "rails_compat",
  "retrieval",
