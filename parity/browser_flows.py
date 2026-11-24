@@ -236,6 +236,12 @@ FLOWS["direct uploads"] = {"mutating": True, "steps": [
     {"method": "PUT", "path": url_of("text"), "raw": (b"HELLO\n", "text/plain")},
     {"method": "PUT", "path": url_of("text"), "raw": (b"hello\n", "text/plain; charset=utf-8")},
     {"method": "PUT", "path": "/rails/active_storage/disk/nope", "raw": (b"hello\n", "text/plain")},
+    {"method": "POST", "path": DIRECT, "headers": CSRF, "save": "json", "json": {"blob": {
+        "filename": "data.json", "byte_size": 5, "checksum": md5_b64(b"{bad}"), "content_type": "application/json"}}},
+    {"method": "PUT", "path": url_of("json"), "raw": (b"{bad}", "application/json")},
+    {"method": "POST", "path": DIRECT, "headers": CSRF, "save": "form", "json": {"blob": {
+        "filename": "data.txt", "byte_size": 7, "checksum": md5_b64(b"a=1&b=2"), "content_type": "application/x-www-form-urlencoded"}}},
+    {"method": "PUT", "path": url_of("form"), "raw": (b"a=1&b=2", "application/x-www-form-urlencoded")},
     {"method": "POST", "path": DIRECT, "headers": CSRF, "save": "png", "json": {"blob": {
         "filename": "shot.png", "byte_size": len(PNG), "checksum": md5_b64(PNG), "content_type": "application/octet-stream"}}},
     {"method": "PUT", "path": url_of("png"), "raw": (PNG, "application/octet-stream")},
@@ -270,6 +276,17 @@ FLOWS["bulk export"] = {"steps": signin_as(ADA) + [
     {"method": "POST", "path": "/notes/bulk_export", "form": with_form("/notes", "post", note_ids="2")},
     {"method": "POST", "path": "/notes/bulk_export", "form": with_form("/notes", "post", **{"note_ids[]": ["16"]})},
     {"method": "POST", "path": "/notes/bulk_export"},
+]}
+
+# Request bodies: Rack parses a body without a Content-Type as a form only
+# for a POST (`form_data?`, which reads the method before _method
+# overrides it).
+ADA_TOKEN = {"Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001", "Accept": "application/json"}
+FLOWS["request bodies"] = {"mutating": True, "steps": [
+    {"method": "PATCH", "path": "/api/v1/notes/1", "headers": ADA_TOKEN, "raw": (b"%zz=1", None)},
+    {"method": "PATCH", "path": "/api/v1/notes/1", "headers": ADA_TOKEN, "raw": (b"%zz=1", "application/x-www-form-urlencoded")},
+    {"method": "POST", "path": "/api/v1/notes/999999", "headers": ADA_TOKEN, "raw": (b"_method=delete", None)},
+    {"method": "POST", "path": "/api/v1/notes/999999", "headers": ADA_TOKEN, "raw": (b"_method=patch&%zz", None)},
 ]}
 
 FLOWS["Bo writes notes"] = {"mutating": True, "steps": signin_as(BO) + [

@@ -30,6 +30,9 @@ pub struct Request {
     pub headers: Vec<(String, String)>,
     pub body: Vec<u8>,
     pub remote_ip: String,
+    /// The method before Rack::MethodOverride changed it (Rack's
+    /// `RACK_METHODOVERRIDE_ORIGINAL_METHOD`), which `form_data?` reads.
+    pub original_method: Option<String>,
 }
 
 impl Request {
@@ -124,13 +127,24 @@ impl Context<'_> {
     /// by path parameters. Parsed when first read, like Rails, so a body that
     /// does not parse fails only actions that read parameters.
     pub fn params(&self) -> Result<Params, BadRequest> {
-        let body = self.body.get_or_init(|| params::parse_body(self.request.header("content-type"), &self.request.body)).as_ref().map_err(
-            |e| match e {
+        let body = self
+            .body
+            .get_or_init(|| {
+                // Rack parses a body without a Content-Type as a form only
+                // for a POST (`form_data?`).
+                let content_type = self.request.header("content-type");
+                let method = self.request.original_method.as_deref().unwrap_or(&self.request.method);
+                if content_type.is_none() && method != "POST" {
+                    return Ok(Params::default());
+                }
+                params::parse_body(content_type, &self.request.body)
+            })
+            .as_ref()
+            .map_err(|e| match e {
                 BadRequest::Invalid => BadRequest::Invalid,
                 BadRequest::Parse => BadRequest::Parse,
                 BadRequest::Raise => BadRequest::Raise,
-            },
-        )?;
+            })?;
         let mut all = body.clone();
         all.merge(self.query.clone());
         Ok(all)
@@ -389,7 +403,7 @@ fn method_override(request: &mut Request) -> Result<(), Response> {
     if let Some(method) = overridden
         && matches!(method.as_str(), "GET" | "HEAD" | "PUT" | "POST" | "DELETE" | "OPTIONS" | "PATCH" | "LINK" | "UNLINK")
     {
-        request.method = method;
+        request.original_method = Some(std::mem::replace(&mut request.method, method));
     }
     Ok(())
 }

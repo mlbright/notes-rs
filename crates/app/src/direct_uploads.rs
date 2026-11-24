@@ -183,6 +183,9 @@ pub fn update(state: &State, ctx: &Context<'_>) -> Result<Response, Failure> {
         crate::active_storage::default_headers(&mut response);
         response
     };
+    // `params[:encoded_token]` builds `params`, so a body Rails parses
+    // (JSON, a form) must parse: a file of such a type cannot be PUT.
+    ctx.params()?;
     let encoded = ctx.route.param("encoded_token").unwrap_or("");
     let Some(Value::Object(token)) = state.blobs.verified(encoded, "blob_token") else { return Ok(head(404)) };
     let content_length: i64 = if ctx.request.header("transfer-encoding").is_some() {
@@ -202,15 +205,19 @@ pub fn update(state: &State, ctx: &Context<'_>) -> Result<Response, Failure> {
     else {
         return Ok(head(422));
     };
+    // Rack reads a form body (URL-encoded or multipart) to its end when it
+    // builds `params`, and Rails copies what is left of the stream: nothing.
+    let consumed = ctx.request.header("content-type").is_some_and(|t| crate::params::rack_form(Some(t)));
+    let data: &[u8] = if consumed { &[] } else { &ctx.request.body };
     let path = uploads::path_for(state, key);
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir).map_err(|_| Failure::Internal)?;
     }
-    std::fs::write(&path, &ctx.request.body).map_err(|_| Failure::Internal)?;
+    std::fs::write(&path, data).map_err(|_| Failure::Internal)?;
     if let Some(checksum) = token.get("checksum").and_then(Value::as_str) {
         use base64::Engine;
         use md5::Digest;
-        let actual = base64::engine::general_purpose::STANDARD.encode(md5::Md5::digest(&ctx.request.body));
+        let actual = base64::engine::general_purpose::STANDARD.encode(md5::Md5::digest(data));
         if actual != checksum {
             // ensure_integrity_of deletes the file and raises IntegrityError.
             let _ = std::fs::remove_file(&path);

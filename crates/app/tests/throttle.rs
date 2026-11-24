@@ -46,6 +46,7 @@ fn get(state: &State, path: &str) -> Response {
             headers: vec![("host".into(), "notes.test".into()), ("authorization".into(), "Bearer throttle-test".into())],
             body: vec![],
             remote_ip: "127.0.0.1".into(),
+            original_method: None,
         },
     )
 }

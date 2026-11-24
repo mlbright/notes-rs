@@ -38,6 +38,7 @@ async fn handle(
         headers,
         body,
         remote_ip: peer.ip().to_string(),
+        original_method: None,
     };
     let response = tokio::task::spawn_blocking(move || web::handle(&state, request)).await.unwrap_or_else(|_| web::Response {
         status: 500,
