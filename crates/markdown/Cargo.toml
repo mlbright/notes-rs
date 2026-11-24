@@ -12,3 +12,4 @@ cc = "1"
 
 [dev-dependencies]
 serde_json.workspace = true
+rails_compat = { path = "../rails_compat" }

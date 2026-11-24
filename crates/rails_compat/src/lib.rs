@@ -7,5 +7,6 @@ pub mod csrf;
 pub mod json;
 pub mod message;
 pub mod ruby;
+pub mod text;
 pub mod time;
 pub mod useragent;

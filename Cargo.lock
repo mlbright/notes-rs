@@ -804,6 +804,7 @@ name = "markdown"
 version = "0.1.0"
 dependencies = [
  "cc",
+ "rails_compat",
  "serde_json",
 ]
 
