@@ -33,6 +33,7 @@ pub fn dispatch(state: &State, ctx: &Context<'_>) -> Result<Response, Failure> {
     match (ctx.route.controller.as_str(), ctx.route.action.as_str()) {
         ("rails/health", "show") => Ok(health(ctx)),
         ("sessions", action) => crate::accounts::sessions(state, ctx, action),
+        ("notes", action) => crate::notes_html::notes(state, ctx, action),
         ("api/v1/notes", action) => notes(state, ctx, action),
         ("api/v1/passages", "index") => {
             let user = authenticate(state, ctx)?;
@@ -447,7 +448,7 @@ fn show(state: &State, ctx: &Context<'_>, note: &NotesRow) -> Result<Response, F
 }
 
 /// `Note#to_markdown`.
-fn to_markdown(note: &NotesRow) -> String {
+pub(crate) fn to_markdown(note: &NotesRow) -> String {
     let mut content = String::new();
     if let Some(title) = note.title.as_deref().filter(|t| !ruby::is_blank(t)) {
         content.push_str(&format!("# {title}\n\n"));

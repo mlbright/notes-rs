@@ -9,6 +9,7 @@ pub mod html;
 pub mod jobs;
 pub mod mime;
 pub mod note_write;
+pub mod notes_html;
 pub mod pages;
 pub mod pagy;
 pub mod params;

@@ -1,0 +1,307 @@
+{
+  "version": 1,
+  "kind": "blobs",
+  "reference_sha": "8516e656a56b3b06d224c7420ac44b409d87d50d",
+  "runtime": {
+    "ruby_version": "4.0.7",
+    "ruby_patchlevel": 0,
+    "rails_version": "8.1.3.1"
+  },
+  "data": [
+    {
+      "input": {
+        "kind": "verifier"
+      },
+      "expected": {
+        "class": "ActiveSupport::MessageVerifier",
+        "digest": "SHA1",
+        "url_safe": null,
+        "key_hex": "5185d1f556f1dd85a1c2164bfb368a6f03a99b1c4fe0f9a9dcca47840ebe56a0a9b9702d72e8fcfa60a001d487e69a8618cf04e44c45b68e05eab03e2db48041"
+      }
+    },
+    {
+      "input": {
+        "kind": "signed_id",
+        "id": 1
+      },
+      "expected": {
+        "value": "eyJfcmFpbHMiOnsiZGF0YSI6MSwicHVyIjoiYmxvYl9pZCJ9fQ==--677c231a062e81837c28b1420385af8f4e7411f1"
+      }
+    },
+    {
+      "input": {
+        "kind": "signed_id",
+        "id": 2
+      },
+      "expected": {
+        "value": "eyJfcmFpbHMiOnsiZGF0YSI6MiwicHVyIjoiYmxvYl9pZCJ9fQ==--1eb497be849b5f3d8d817f6869eac3c1c7e7d657"
+      }
+    },
+    {
+      "input": {
+        "kind": "signed_id",
+        "id": 17
+      },
+      "expected": {
+        "value": "eyJfcmFpbHMiOnsiZGF0YSI6MTcsInB1ciI6ImJsb2JfaWQifX0=--aa5e037a0d24905efaf89e7e8e81af830ea8d532"
+      }
+    },
+    {
+      "input": {
+        "kind": "signed_id",
+        "id": 255
+      },
+      "expected": {
+        "value": "eyJfcmFpbHMiOnsiZGF0YSI6MjU1LCJwdXIiOiJibG9iX2lkIn19--88dbc04e8877d791ced839521be60fa5eab6bf5e"
+      }
+    },
+    {
+      "input": {
+        "kind": "signed_id",
+        "id": 1000
+      },
+      "expected": {
+        "value": "eyJfcmFpbHMiOnsiZGF0YSI6MTAwMCwicHVyIjoiYmxvYl9pZCJ9fQ==--1d7de63ad3bc44b86b7330f00a46a4e46aa44b81"
+      }
+    },
+    {
+      "input": {
+        "kind": "signed_id",
+        "id": 123456789
+      },
+      "expected": {
+        "value": "eyJfcmFpbHMiOnsiZGF0YSI6MTIzNDU2Nzg5LCJwdXIiOiJibG9iX2lkIn19--8631130337c0adb46bc1daa6ff24d5eb0a0d0ce1"
+      }
+    },
+    {
+      "input": {
+        "kind": "blob_path",
+        "id": 42,
+        "filename": "photo.png"
+      },
+      "expected": {
+        "value": "/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6NDIsInB1ciI6ImJsb2JfaWQifX0=--ff245aa26868b522f0724f82f9b02c72e98fbff6/photo.png?disposition=attachment"
+      }
+    },
+    {
+      "input": {
+        "kind": "blob_path",
+        "id": 42,
+        "filename": "my file.txt"
+      },
+      "expected": {
+        "value": "/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6NDIsInB1ciI6ImJsb2JfaWQifX0=--ff245aa26868b522f0724f82f9b02c72e98fbff6/my%20file.txt?disposition=attachment"
+      }
+    },
+    {
+      "input": {
+        "kind": "blob_path",
+        "id": 42,
+        "filename": "résumé.pdf"
+      },
+      "expected": {
+        "value": "/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6NDIsInB1ciI6ImJsb2JfaWQifX0=--ff245aa26868b522f0724f82f9b02c72e98fbff6/r%C3%A9sum%C3%A9.pdf?disposition=attachment"
+      }
+    },
+    {
+      "input": {
+        "kind": "blob_path",
+        "id": 42,
+        "filename": "日本語.md"
+      },
+      "expected": {
+        "value": "/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6NDIsInB1ciI6ImJsb2JfaWQifX0=--ff245aa26868b522f0724f82f9b02c72e98fbff6/%E6%97%A5%E6%9C%AC%E8%AA%9E.md?disposition=attachment"
+      }
+    },
+    {
+      "input": {
+        "kind": "blob_path",
+        "id": 42,
+        "filename": "a/b.txt"
+      },
+      "expected": {
+        "value": "/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6NDIsInB1ciI6ImJsb2JfaWQifX0=--ff245aa26868b522f0724f82f9b02c72e98fbff6/a-b.txt?disposition=attachment"
+      }
+    },
+    {
+      "input": {
+        "kind": "blob_path",
+        "id": 42,
+        "filename": "q?x#y.txt"
+      },
+      "expected": {
+        "value": "/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6NDIsInB1ciI6ImJsb2JfaWQifX0=--ff245aa26868b522f0724f82f9b02c72e98fbff6/q-x%23y.txt?disposition=attachment"
+      }
+    },
+    {
+      "input": {
+        "kind": "blob_path",
+        "id": 42,
+        "filename": "100%.txt"
+      },
+      "expected": {
+        "value": "/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6NDIsInB1ciI6ImJsb2JfaWQifX0=--ff245aa26868b522f0724f82f9b02c72e98fbff6/100-.txt?disposition=attachment"
+      }
+    },
+    {
+      "input": {
+        "kind": "blob_path",
+        "id": 42,
+        "filename": "plus+sign.txt"
+      },
+      "expected": {
+        "value": "/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6NDIsInB1ciI6ImJsb2JfaWQifX0=--ff245aa26868b522f0724f82f9b02c72e98fbff6/plus+sign.txt?disposition=attachment"
+      }
+    },
+    {
+      "input": {
+        "kind": "blob_path",
+        "id": 42,
+        "filename": "semi;colon.txt"
+      },
+      "expected": {
+        "value": "/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6NDIsInB1ciI6ImJsb2JfaWQifX0=--ff245aa26868b522f0724f82f9b02c72e98fbff6/semi-colon.txt?disposition=attachment"
+      }
+    },
+    {
+      "input": {
+        "kind": "blob_path",
+        "id": 42,
+        "filename": "quote\"s.txt"
+      },
+      "expected": {
+        "value": "/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6NDIsInB1ciI6ImJsb2JfaWQifX0=--ff245aa26868b522f0724f82f9b02c72e98fbff6/quote-s.txt?disposition=attachment"
+      }
+    },
+    {
+      "input": {
+        "kind": "blob_path",
+        "id": 42,
+        "filename": "<tag>.html"
+      },
+      "expected": {
+        "value": "/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6NDIsInB1ciI6ImJsb2JfaWQifX0=--ff245aa26868b522f0724f82f9b02c72e98fbff6/-tag-.html?disposition=attachment"
+      }
+    },
+    {
+      "input": {
+        "kind": "blob_path",
+        "id": 42,
+        "filename": "tab\tname.txt"
+      },
+      "expected": {
+        "value": "/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6NDIsInB1ciI6ImJsb2JfaWQifX0=--ff245aa26868b522f0724f82f9b02c72e98fbff6/tab-name.txt?disposition=attachment"
+      }
+    },
+    {
+      "input": {
+        "kind": "blob_path",
+        "id": 42,
+        "filename": ".hidden"
+      },
+      "expected": {
+        "value": "/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6NDIsInB1ciI6ImJsb2JfaWQifX0=--ff245aa26868b522f0724f82f9b02c72e98fbff6/.hidden?disposition=attachment"
+      }
+    },
+    {
+      "input": {
+        "kind": "blob_path",
+        "id": 42,
+        "filename": "no_extension"
+      },
+      "expected": {
+        "value": "/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6NDIsInB1ciI6ImJsb2JfaWQifX0=--ff245aa26868b522f0724f82f9b02c72e98fbff6/no_extension?disposition=attachment"
+      }
+    },
+    {
+      "input": {
+        "kind": "blob_path",
+        "id": 42,
+        "filename": "UPPER.PNG"
+      },
+      "expected": {
+        "value": "/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6NDIsInB1ciI6ImJsb2JfaWQifX0=--ff245aa26868b522f0724f82f9b02c72e98fbff6/UPPER.PNG?disposition=attachment"
+      }
+    },
+    {
+      "input": {
+        "kind": "blob_path",
+        "id": 42,
+        "filename": "emoji 🎉.gif"
+      },
+      "expected": {
+        "value": "/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6NDIsInB1ciI6ImJsb2JfaWQifX0=--ff245aa26868b522f0724f82f9b02c72e98fbff6/emoji%20%F0%9F%8E%89.gif?disposition=attachment"
+      }
+    },
+    {
+      "input": {
+        "kind": "blob_path",
+        "id": 42,
+        "filename": "a&b=c.txt"
+      },
+      "expected": {
+        "value": "/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6NDIsInB1ciI6ImJsb2JfaWQifX0=--ff245aa26868b522f0724f82f9b02c72e98fbff6/a&b=c.txt?disposition=attachment"
+      }
+    },
+    {
+      "input": {
+        "kind": "blob_path",
+        "id": 42,
+        "filename": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.txt"
+      },
+      "expected": {
+        "value": "/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6NDIsInB1ciI6ImJsb2JfaWQifX0=--ff245aa26868b522f0724f82f9b02c72e98fbff6/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.txt?disposition=attachment"
+      }
+    },
+    {
+      "input": {
+        "kind": "blob_path",
+        "id": 42,
+        "filename": "dots...txt"
+      },
+      "expected": {
+        "value": "/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6NDIsInB1ciI6ImJsb2JfaWQifX0=--ff245aa26868b522f0724f82f9b02c72e98fbff6/dots...txt?disposition=attachment"
+      }
+    },
+    {
+      "input": {
+        "kind": "blob_path",
+        "id": 42,
+        "filename": "tilde~name.txt"
+      },
+      "expected": {
+        "value": "/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6NDIsInB1ciI6ImJsb2JfaWQifX0=--ff245aa26868b522f0724f82f9b02c72e98fbff6/tilde~name.txt?disposition=attachment"
+      }
+    },
+    {
+      "input": {
+        "kind": "blob_path",
+        "id": 42,
+        "filename": "comma,name.txt"
+      },
+      "expected": {
+        "value": "/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6NDIsInB1ciI6ImJsb2JfaWQifX0=--ff245aa26868b522f0724f82f9b02c72e98fbff6/comma,name.txt?disposition=attachment"
+      }
+    },
+    {
+      "input": {
+        "kind": "blob_path",
+        "id": 42,
+        "filename": "back\\slash.txt"
+      },
+      "expected": {
+        "value": "/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6NDIsInB1ciI6ImJsb2JfaWQifX0=--ff245aa26868b522f0724f82f9b02c72e98fbff6/back-slash.txt?disposition=attachment"
+      }
+    },
+    {
+      "input": {
+        "kind": "blob_path",
+        "id": 42,
+        "filename": "nul\u0000byte.txt"
+      },
+      "expected": {
+        "value": "/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6NDIsInB1ciI6ImJsb2JfaWQifX0=--ff245aa26868b522f0724f82f9b02c72e98fbff6/nul%00byte.txt?disposition=attachment"
+      }
+    }
+  ]
+}

@@ -178,7 +178,7 @@ fn insert_note_tag(tx: &Transaction<'_>, note_id: i64, tag_id: i64) -> db::rusql
 }
 
 /// A new note's defaults (the column defaults in the schema).
-fn blank_note(user: &UsersRow) -> NotesRow {
+pub(crate) fn blank_note(user: &UsersRow) -> NotesRow {
     NotesRow {
         id: 0,
         title: None,

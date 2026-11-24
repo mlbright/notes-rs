@@ -62,6 +62,8 @@ pub struct State {
     pub cookies: rails_compat::message::CookieCipher,
     /// The precompiled assets' digests.
     pub assets: crate::html::Assets,
+    /// `ActiveStorage.verifier`, for signed blob ids.
+    pub blobs: rails_compat::message::ActiveStorageVerifier,
     /// `RetrievalSweepJob.last_run_at`, kept in memory (decision 6).
     pub last_sweep_at: Mutex<Option<rails_compat::time::Timestamp>>,
     query_embedder: Mutex<Option<Result<std::sync::Arc<Embedder>, String>>>,
@@ -73,6 +75,7 @@ impl State {
         let embedding = crate::embedding::Worker::start(db.clone(), config.models.clone(), config.onnxruntime.clone());
         let cookies = rails_compat::message::CookieCipher::new(&config.secret_key_base);
         let assets = crate::html::Assets::load(&config.public)?;
+        let blobs = rails_compat::message::ActiveStorageVerifier::new(&config.secret_key_base);
         Ok(State {
             config,
             db,
@@ -80,6 +83,7 @@ impl State {
             limiter: Limiter::default(),
             cookies,
             assets,
+            blobs,
             last_sweep_at: Mutex::new(None),
             query_embedder: Mutex::new(None),
         })

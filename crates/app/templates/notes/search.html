@@ -1,0 +1,23 @@
+{%- if let Some(q) = page.q %}
+  <p class="text-xs text-gray-400 mb-4 text-center">
+    {{ page.count }} result(s) for &ldquo;{{ q }}&rdquo;
+  </p>
+{%- endif %}
+
+{%- if !page.cards.is_empty() %}
+  <div class="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-4 space-y-4">
+    {%- for card in page.cards %}
+      {% include "notes/_card.html" %}
+    {%- endfor %}
+  </div>
+  {%- if let Some(nav) = page.nav %}
+    <div class="mt-10 flex justify-center">
+      {{ nav|safe }}
+    </div>
+  {%- endif %}
+{%- else if page.q.is_some() %}
+  <div class="text-center py-16">
+    <svg class="mx-auto w-12 h-12 text-gray-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+    <p class="text-gray-400">No matching notes</p>
+  </div>
+{%- endif %}

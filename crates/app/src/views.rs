@@ -46,3 +46,70 @@ pub fn sessions_new(view: &View<'_>, status: u16) -> Result<Page, crate::web::Fa
     let body = SessionsNew { view }.render().map_err(|_| crate::web::Failure::Internal)?;
     Ok(Page { status, body })
 }
+
+use crate::notes_html::{IndexPage, SearchPage, ShowPage, TagView};
+
+fn paged(status: u16, body: askama::Result<String>) -> Result<Page, crate::web::Failure> {
+    Ok(Page { status, body: body.map_err(|_| crate::web::Failure::Internal)? })
+}
+
+#[derive(Template)]
+#[template(path = "notes/index.html")]
+struct NotesIndex<'a, 'r> {
+    view: &'a View<'r>,
+    page: &'a IndexPage,
+}
+
+pub fn notes_index(view: &View<'_>, data: &IndexPage) -> Result<Page, crate::web::Failure> {
+    paged(200, NotesIndex { view, page: data }.render())
+}
+
+#[derive(Template)]
+#[template(path = "notes/search.html")]
+#[allow(dead_code)] // the card partial does not read the view
+struct NotesSearch<'a, 'r> {
+    view: &'a View<'r>,
+    page: &'a SearchPage,
+}
+
+pub fn notes_search(view: &View<'_>, data: &SearchPage) -> Result<Page, crate::web::Failure> {
+    paged(200, NotesSearch { view, page: data }.render())
+}
+
+#[derive(Template)]
+#[template(path = "notes/show.html")]
+struct NotesShow<'a, 'r> {
+    view: &'a View<'r>,
+    page: &'a ShowPage,
+}
+
+pub fn notes_show(view: &View<'_>, data: &ShowPage) -> Result<Page, crate::web::Failure> {
+    paged(200, NotesShow { view, page: data }.render())
+}
+
+#[derive(Template)]
+#[template(path = "notes/_form.html")]
+struct NoteForm<'a, 'r> {
+    view: &'a View<'r>,
+    note: &'a db::generated::NotesRow,
+    persisted: bool,
+    tags: &'a [TagView],
+    checked: &'a [i64],
+    errors: &'a [String],
+    action: String,
+    method: &'static str,
+}
+
+/// notes/new and notes/edit (both render the form partial).
+pub fn note_form(
+    view: &View<'_>,
+    note: &db::generated::NotesRow,
+    persisted: bool,
+    tags: &[TagView],
+    checked: &[i64],
+    errors: &[String],
+    status: u16,
+) -> Result<Page, crate::web::Failure> {
+    let (action, method) = if persisted { (format!("/notes/{}", note.id), "patch") } else { ("/notes".to_string(), "post") };
+    paged(status, NoteForm { view, note, persisted, tags, checked, errors, action, method }.render())
+}

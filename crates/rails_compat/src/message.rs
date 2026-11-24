@@ -295,3 +295,70 @@ pub fn parse_cookies(header: Option<&[u8]>) -> Vec<(Vec<u8>, Option<Vec<u8>>)> {
     }
     cookies
 }
+
+/// `ActiveStorage.verifier` (MessageVerifier, HMAC-SHA1, strict Base64,
+/// JSON envelope with metadata) for signed blob ids and keys.
+#[derive(Clone)]
+pub struct ActiveStorageVerifier {
+    key: [u8; 64],
+}
+
+impl ActiveStorageVerifier {
+    pub fn new(secret_key_base: &str) -> ActiveStorageVerifier {
+        let mut key = [0_u8; 64];
+        pbkdf2_sha256(secret_key_base.as_bytes(), b"ActiveStorage", 1000, &mut key);
+        ActiveStorageVerifier { key }
+    }
+
+    fn digest(&self, data: &str) -> String {
+        let mut mac = <Hmac<sha1::Sha1> as Mac>::new_from_slice(&self.key).expect("HMAC takes any key length");
+        mac.update(data.as_bytes());
+        mac.finalize().into_bytes().iter().map(|b| format!("{b:02x}")).collect()
+    }
+
+    /// `blob.signed_id`: the id with purpose "blob_id" and no expiry.
+    pub fn signed_blob_id(&self, id: i64) -> String {
+        let data = STANDARD.encode(format!(r#"{{"_rails":{{"data":{id},"pur":"blob_id"}}}}"#));
+        let digest = self.digest(&data);
+        format!("{data}--{digest}")
+    }
+}
+
+/// `ActiveStorage::Filename#sanitized`: stripped, with characters unsafe in
+/// file names replaced by "-".
+pub fn sanitize_filename(name: &str) -> String {
+    let stripped = name.trim_matches(|c: char| matches!(c, ' ' | '\t' | '\n' | '\x0b' | '\x0c' | '\r' | '\0'));
+    stripped
+        .chars()
+        .map(|c| {
+            if matches!(c, '\u{202E}' | '%' | '$' | '|' | ':' | ';' | '/' | '<' | '>' | '?' | '*' | '"' | '\t' | '\r' | '\n' | '\\') {
+                '-'
+            } else {
+                c
+            }
+        })
+        .collect()
+}
+
+/// Journey's path escaping for a route segment: everything but unreserved
+/// characters, sub-delimiters, ":" and "@" as %XX.
+pub fn escape_path_segment(segment: &str) -> String {
+    let mut out = String::with_capacity(segment.len());
+    for &b in segment.as_bytes() {
+        if b.is_ascii_alphanumeric() || b"-._~!$&'()*+,;=:@".contains(&b) {
+            out.push(b as char);
+        } else {
+            out.push_str(&format!("%{b:02X}"));
+        }
+    }
+    out
+}
+
+/// `rails_blob_path(attachment, disposition: :attachment)`.
+pub fn blob_path(verifier: &ActiveStorageVerifier, blob_id: i64, filename: &str) -> String {
+    format!(
+        "/rails/active_storage/blobs/redirect/{}/{}?disposition=attachment",
+        verifier.signed_blob_id(blob_id),
+        escape_path_segment(&sanitize_filename(filename))
+    )
+}

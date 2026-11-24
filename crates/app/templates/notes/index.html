@@ -1,0 +1,57 @@
+{%- if !view.param_is("filter", "trash") && !view.param_is("filter", "archived") %}
+  <div class="max-w-xl mx-auto mb-8">
+    <a class="block bg-white rounded-lg shadow border border-gray-200 px-4 py-3 text-sm text-gray-400 hover:shadow-md transition" href="/notes/new">
+      Take a note&hellip;
+</a>  </div>
+{%- endif %}
+
+{%- if !page.tags.is_empty() %}
+  <div class="flex flex-wrap gap-2 mb-6 justify-center">
+    <a class="inline-block px-3 py-1 text-xs rounded-full font-medium transition {% if view.param_blank("tag") %}bg-gray-900 text-white{% else %}bg-gray-100 text-gray-600 hover:bg-gray-200{% endif %}" href="{{ crate::notes_html::notes_path(view.param_str("filter").as_deref(), None) }}">All</a>
+    {%- for tag in page.tags %}
+      {%- let selected = view.param_is("tag", tag.name.as_str()) %}
+      <a class="inline-block px-3 py-1 text-xs rounded-full font-medium transition {% if selected %}ring-2 ring-offset-1{% else %}hover:opacity-80{% endif %}" style="background-color: {{ tag.color }}18; color: {{ tag.color }}; {% if selected %}--tw-ring-color: {{ tag.color }}{% endif %}" href="{{ crate::notes_html::notes_path(view.param_str("filter").as_deref(), Some(tag.name.as_str())) }}">{{ tag.name }}</a>
+    {%- endfor %}
+  </div>
+{%- endif %}
+
+{%- if !view.param_blank("filter") %}
+  <div class="flex items-center mb-6">
+    <h1 class="text-sm font-medium text-gray-500 uppercase tracking-wider">
+      {%- if view.param_is("filter", "archived") %}
+        Archive
+      {%- else if view.param_is("filter", "trash") %}
+        Trash
+      {%- else if view.param_is("filter", "pinned") %}
+        Pinned
+      {%- endif %}
+    </h1>
+  </div>
+{%- endif %}
+
+{%- if page.cards.is_empty() %}
+  <div class="text-center py-24">
+    <svg class="mx-auto w-16 h-16 text-gray-200 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+    <p class="text-gray-400 text-lg">
+      {%- if view.param_is("filter", "trash") %}
+        Trash is empty
+      {%- else if view.param_is("filter", "archived") %}
+        No archived notes
+      {%- else %}
+        No notes yet
+      {%- endif %}
+    </p>
+  </div>
+{%- else %}
+  <div class="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-4 space-y-4">
+    {%- for card in page.cards %}
+      {% include "notes/_card.html" %}
+    {%- endfor %}
+  </div>
+
+  {%- if let Some(nav) = page.nav %}
+    <div class="mt-10 flex justify-center">
+      {{ nav|safe }}
+    </div>
+  {%- endif %}
+{%- endif %}

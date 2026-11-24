@@ -1,0 +1,166 @@
+{%- let id = page.note.id %}
+<div class="max-w-2xl mx-auto">
+  <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+    <div class="p-6 pb-0">
+      {%- if let Some(title) = crate::notes_html::present(page.note.title.as_deref()) %}
+        <h1 class="text-xl font-medium text-gray-900 mb-1">{{ title }}</h1>
+      {%- endif %}
+      <div class="flex items-center flex-wrap gap-3 text-xs text-gray-400 mt-1">
+        <span>Created {{ page.created_ago }} ago</span>
+        <span>&middot;</span>
+        <span>Edited {{ page.updated_ago }} ago</span>
+        {%- if let Some(owner) = page.shared_by %}
+          <span>&middot;</span>
+          <span>Shared by {{ owner }}</span>
+        {%- endif %}
+        {%- if page.note.pinned %}
+          <span class="ml-auto">
+            <svg class="w-4 h-4 text-amber-500 inline" fill="currentColor" viewBox="0 0 24 24"><path d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+          </span>
+        {%- endif %}
+      </div>
+    </div>
+
+    {%- if !page.tags.is_empty() %}
+      <div class="px-6 pt-3 flex flex-wrap gap-1.5">
+        {%- for tag in page.tags %}
+          <span class="inline-block px-2.5 py-0.5 text-xs rounded-full font-medium" style="background-color: {{ tag.color }}18; color: {{ tag.color }}">{{ tag.name }}</span>
+        {%- endfor %}
+      </div>
+    {%- endif %}
+
+    <div class="p-6">
+      {%- if page.note.checklist %}
+        {% include "notes/_checklist_body.html" %}
+      {%- else %}
+        <div class="prose prose-sm max-w-none text-gray-700">
+          {{ page.body_html|safe }}
+        </div>
+      {%- endif %}
+    </div>
+
+    {%- if !page.attachments.is_empty() %}
+      <div class="px-6 pb-4">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          {%- for attachment in page.attachments %}
+            <div class="flex items-center gap-2 bg-gray-50 rounded-lg p-2.5 border border-gray-100">
+              <svg class="w-4 h-4 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
+              <span class="text-xs text-gray-600 truncate flex-1">{{ attachment.filename }}</span>
+              <div class="flex items-center gap-1">
+                <a class="text-gray-400 hover:text-gray-600" href="{{ attachment.href }}">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+</a>
+                {%- if page.editable %}
+                  {%- let action = format!("/notes/{}/attachments/{}", id, attachment.id) %}
+                  <form class="button_to" method="post" action="{{ action }}"><input type="hidden" name="_method" value="delete" /><button class="text-gray-400 hover:text-red-500" data-turbo-confirm="Remove?" type="submit">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+</button><input type="hidden" name="authenticity_token" value="{{ view.form_token(action.as_str(), "delete") }}" /></form>
+                {%- endif %}
+              </div>
+            </div>
+          {%- endfor %}
+        </div>
+      </div>
+    {%- endif %}
+
+    <div class="px-4 py-2 border-t border-gray-100 flex items-center justify-between">
+      <div class="flex items-center -ml-1">
+        {%- if page.editable %}
+          <a class="p-2 rounded-full hover:bg-gray-100 transition" title="Edit" href="/notes/{{ id }}/edit">
+            <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+</a>
+        {%- endif %}
+        {%- if page.owner %}
+          <a data-turbo-method="patch" class="p-2 rounded-full hover:bg-gray-100 transition" title="{% if page.note.pinned %}Unpin{% else %}Pin{% endif %}" rel="nofollow" data-method="patch" href="/notes/{{ id }}/toggle_pin">
+            <svg class="w-5 h-5 {% if page.note.pinned %}text-amber-500{% else %}text-gray-500{% endif %}" fill="{% if page.note.pinned %}currentColor{% else %}none{% endif %}" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+</a>
+          {%- if page.note.archived %}
+            <a data-turbo-method="patch" class="p-2 rounded-full hover:bg-gray-100 transition" title="Unarchive" rel="nofollow" data-method="patch" href="/notes/{{ id }}/unarchive">
+              <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
+</a>
+          {%- else if !page.note.trashed %}
+            <a data-turbo-method="patch" class="p-2 rounded-full hover:bg-gray-100 transition" title="Archive" rel="nofollow" data-method="patch" href="/notes/{{ id }}/archive">
+              <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
+</a>
+          {%- endif %}
+        {%- endif %}
+        <a data-turbo-method="post" class="p-2 rounded-full hover:bg-gray-100 transition" title="Duplicate" rel="nofollow" data-method="post" href="/notes/{{ id }}/duplicate">
+          <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+</a>
+        <a class="p-2 rounded-full hover:bg-gray-100 transition" title="Export" href="/notes/{{ id }}/export">
+          <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+</a>
+        {%- if page.editable %}
+          <a data-turbo-method="patch" class="p-2 rounded-full hover:bg-gray-100 transition" title="{% if page.note.checklist %}Hide checkboxes{% else %}Show checkboxes{% endif %}" rel="nofollow" data-method="patch" href="/notes/{{ id }}/toggle_checklist">
+            <svg class="w-5 h-5 {% if page.note.checklist %}text-amber-500{% else %}text-gray-500{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+</a>
+        {%- endif %}
+        <a class="p-2 rounded-full hover:bg-gray-100 transition" title="Version history" href="/notes/{{ id }}/versions">
+          <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+</a>
+      </div>
+      <div class="flex items-center">
+        {%- if page.owner %}
+          {%- let action = format!("/notes/{}", id) %}
+          {%- if page.note.trashed %}
+            <a data-turbo-method="patch" class="p-2 rounded-full hover:bg-gray-100 transition" title="Restore" rel="nofollow" data-method="patch" href="/notes/{{ id }}/restore">
+              <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
+</a>
+            <form class="button_to" method="post" action="{{ action }}"><input type="hidden" name="_method" value="delete" /><button class="p-2 rounded-full hover:bg-red-50 transition" title="Delete forever" data-turbo-confirm="Permanently delete this note?" type="submit">
+              <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+</button><input type="hidden" name="authenticity_token" value="{{ view.form_token(action.as_str(), "delete") }}" /></form>
+          {%- else %}
+            <form class="button_to" method="post" action="{{ action }}"><input type="hidden" name="_method" value="delete" /><button class="p-2 rounded-full hover:bg-gray-100 transition" title="Move to trash" data-turbo-confirm="Move to trash?" type="submit">
+              <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+</button><input type="hidden" name="authenticity_token" value="{{ view.form_token(action.as_str(), "delete") }}" /></form>
+          {%- endif %}
+        {%- endif %}
+      </div>
+    </div>
+  </div>
+
+  {%- if page.owner %}
+    <div class="mt-6 bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+      <div class="p-4 flex items-center justify-between border-b border-gray-100">
+        <h3 class="text-sm font-medium text-gray-700 flex items-center">
+          <svg class="w-4 h-4 mr-2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          Collaborators
+        </h3>
+      </div>
+      <div class="p-4">
+        {%- if !page.shares.is_empty() %}
+          <div class="space-y-2 mb-4">
+            {%- for share in page.shares %}
+              <div class="flex items-center justify-between py-1.5">
+                <div class="flex items-center gap-2">
+                  <div class="w-7 h-7 rounded-full bg-gray-200 text-gray-600 flex items-center justify-center text-xs font-medium">{{ crate::views::initial(share.name.as_str()) }}</div>
+                  <div>
+                    <p class="text-sm text-gray-700">{{ share.name }}</p>
+                    <p class="text-xs text-gray-400">{{ share.email }}</p>
+                  </div>
+                </div>
+                {%- let action = format!("/notes/{}/shares/{}", id, share.id) %}
+                <form class="button_to" method="post" action="{{ action }}"><input type="hidden" name="_method" value="delete" /><button class="text-xs text-gray-400 hover:text-red-500 transition" data-turbo-confirm="Revoke access?" type="submit">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+</button><input type="hidden" name="authenticity_token" value="{{ view.form_token(action.as_str(), "delete") }}" /></form>
+              </div>
+            {%- endfor %}
+          </div>
+        {%- endif %}
+        {%- let action = format!("/notes/{}/shares", id) %}
+        <form class="flex gap-2" action="{{ action }}" accept-charset="UTF-8" method="post"><input type="hidden" name="authenticity_token" value="{{ view.form_token(action.as_str(), "post") }}" />
+          <input placeholder="Add people by email..." class="flex-1 rounded-lg border-gray-200 bg-gray-50 text-sm px-3 py-2 focus:ring-2 focus:ring-amber-400 focus:border-transparent" type="email" name="email" id="email" />
+          <input type="submit" name="commit" value="Share" class="px-4 py-2 text-sm bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition cursor-pointer font-medium" data-disable-with="Share" />
+</form>
+      </div>
+    </div>
+
+    <div class="mt-4">
+      {%- let action = format!("/notes/{}/attachments", id) %}
+      <form class="flex gap-2 items-center" enctype="multipart/form-data" action="{{ action }}" accept-charset="UTF-8" method="post"><input type="hidden" name="authenticity_token" value="{{ view.form_token(action.as_str(), "post") }}" />
+        <input name="files[]" type="hidden" value="" /><input multiple="multiple" class="flex-1 text-sm text-gray-500 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200 file:cursor-pointer" type="file" name="files[]" id="files" />
+        <input type="submit" name="commit" value="Attach" class="px-4 py-2 text-sm bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition cursor-pointer font-medium" data-disable-with="Attach" />
+</form>
+    </div>
+  {%- endif %}
+</div>

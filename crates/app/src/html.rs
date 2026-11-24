@@ -199,6 +199,16 @@ impl View<'_> {
         self.ctx.params().ok().is_some_and(|p| p.str(name) == Some(value))
     }
 
+    /// `params[name].blank?`.
+    pub fn param_blank(&self, name: &str) -> bool {
+        self.ctx.params().map(|p| p.blank(name)).unwrap_or(true)
+    }
+
+    /// `params[name]` when it is a String.
+    pub fn param_str(&self, name: &str) -> Option<String> {
+        self.ctx.params().ok().and_then(|p| p.str(name).map(str::to_string))
+    }
+
     /// `params[name]` is given at all (even empty).
     pub fn has_param(&self, name: &str) -> bool {
         self.ctx.params().ok().is_some_and(|p| p.get(name).is_some_and(|v| *v != crate::params::Param::Nil))
@@ -356,13 +366,19 @@ impl<'r> Controller<'r> {
         }
     }
 
-    /// The controller response headers.
+    /// The controller response headers for a rendered response, with
+    /// `Vary: Accept` where Rails negotiates on it (`_set_vary_header`).
     pub fn headers(&self, response: &mut Response) {
-        for (name, value) in DEFAULT_HEADERS {
-            response.set(name, *value);
-        }
+        self.plain_headers(response);
         if self.ctx.varies_on_accept() {
             response.set("vary", "Accept");
+        }
+    }
+
+    /// The headers of a response nothing rendered (`redirect_to`, `head`).
+    pub fn plain_headers(&self, response: &mut Response) {
+        for (name, value) in DEFAULT_HEADERS {
+            response.set(name, *value);
         }
     }
 
@@ -378,7 +394,7 @@ impl<'r> Controller<'r> {
             self.ctx.session.borrow_mut().flash()?.set(key, message);
         }
         let mut response = Response::new(302, "text/html; charset=utf-8", vec![]);
-        self.headers(&mut response);
+        self.plain_headers(&mut response);
         response.set("location", self.ctx.url(path));
         Ok(response)
     }

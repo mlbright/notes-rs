@@ -1,0 +1,31 @@
+{%- let note_id = page.note.id %}
+<div id="checklist_body">
+  {%- for (index, line) in page.lines %}
+    {%- match line %}
+    {%- when crate::notes_html::Line::Blank %}
+      <div class="h-2"></div>
+    {%- when crate::notes_html::Line::Done(text) %}
+      {%- let action = format!("/notes/{}/toggle_checklist_item?line_index={}", note_id, index) %}
+      <form class="contents" data-controller="checklist" action="{{ action }}" accept-charset="UTF-8" method="post"><input type="hidden" name="_method" value="patch" /><input type="hidden" name="authenticity_token" value="{{ view.form_token(action.as_str(), "patch") }}" />
+        <label class="flex items-start gap-3 py-1.5 group cursor-pointer">
+          <input type="checkbox" checked
+            data-action="change->checklist#toggle"
+            class="mt-0.5 h-5 w-5 rounded border-gray-300 text-amber-500 focus:ring-amber-400 cursor-pointer flex-shrink-0">
+          <span class="text-sm text-gray-400 line-through">{{ text }}</span>
+        </label>
+</form>
+    {%- when crate::notes_html::Line::Open(text) %}
+      {%- let action = format!("/notes/{}/toggle_checklist_item?line_index={}", note_id, index) %}
+      <form class="contents" data-controller="checklist" action="{{ action }}" accept-charset="UTF-8" method="post"><input type="hidden" name="_method" value="patch" /><input type="hidden" name="authenticity_token" value="{{ view.form_token(action.as_str(), "patch") }}" />
+        <label class="flex items-start gap-3 py-1.5 group cursor-pointer">
+          <input type="checkbox"
+            data-action="change->checklist#toggle"
+            class="mt-0.5 h-5 w-5 rounded border-gray-300 text-amber-500 focus:ring-amber-400 cursor-pointer flex-shrink-0">
+          <span class="text-sm text-gray-700">{{ text }}</span>
+        </label>
+</form>
+    {%- when crate::notes_html::Line::Plain(text) %}
+      <div class="py-1 text-sm text-gray-700">{{ text }}</div>
+    {%- endmatch %}
+  {%- endfor %}
+</div>

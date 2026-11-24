@@ -87,3 +87,84 @@ FLOWS = {
         {"path": "/login", "cookie": lambda b: [1, 2]},
     ]},
 }
+
+ADA = {"email": "ada@example.com", "password": "fixture-ada-password"}
+
+
+def signin_as(person):
+    return [
+        {"path": "/login"},
+        {"method": "POST", "path": "/login", "form": lambda b: {"authenticity_token": b.form_token("/login"), **person}},
+    ]
+
+
+FLOWS.update({
+    "notes signed out": {"steps": [
+        {"path": "/notes"},
+        {"path": "/notes", "headers": {"Accept": JSON}},
+        {"path": "/"},
+        {"path": "/notes/17"},
+        {"path": "/login"},
+    ]},
+    "Bo's notes": {"steps": signin_as(BO) + [
+        {"path": "/notes"},
+        {"path": "/notes"},
+        {"path": "/notes?filter=pinned"},
+        {"path": "/notes?filter=archived"},
+        {"path": "/notes?filter=trash"},
+        {"path": "/notes?filter=other"},
+        {"path": "/notes?tag=work"},
+        {"path": "/notes?tag=nope"},
+        {"path": "/notes?tag=work&filter=archived"},
+        {"path": "/notes?page=2"},
+        {"path": "/notes/16"},
+        {"path": "/notes/46"},
+        {"path": "/notes/17"},
+        {"path": "/notes/99999"},
+        {"path": "/notes/99999", "headers": {"Accept": JSON}},
+        {"path": "/notes/abc"},
+        {"path": "/notes/new"},
+        {"path": "/notes/46/edit"},
+        {"path": "/notes/16/edit"},
+        {"path": "/notes/search?q=the"},
+        {"path": "/notes/search?q="},
+        {"path": "/notes/search?q=%22quoted%22+words"},
+        {"path": "/notes/search?q=zzzznothing"},
+        {"path": "/notes/trash"},
+        {"path": "/notes/trash", "headers": {"Accept": JSON}},
+        {"path": "/notes/46/export"},
+        {"path": "/notes", "headers": {"Accept": JSON}},
+    ]},
+    "Ada's notes": {"steps": signin_as(ADA) + [
+        {"path": "/notes"},
+        {"path": "/notes?page=2"},
+        {"path": "/notes?page=3"},
+        {"path": "/notes?page=9"},
+        {"path": "/notes?filter=archived"},
+        {"path": "/notes?filter=trash"},
+        {"path": "/notes?filter=pinned"},
+        {"path": "/notes/17"},
+        {"path": "/notes/16"},
+        {"path": "/notes/6"},
+        {"path": "/notes/13"},
+        {"path": "/notes/11"},
+        {"path": "/notes/46"},
+        {"path": "/notes/6/edit"},
+        {"path": "/notes/17/export"},
+        {"path": "/notes/search?q=a"},
+        {"path": "/notes/search?q=a&page=2"},
+    ]},
+})
+
+FLOWS["redirects and Accept"] = {"steps": [
+    {"path": "/notes", "headers": {"Accept": "text/html"}},
+    {"path": "/notes", "headers": {"Accept": "*/*"}},
+    *signin_as(BO),
+    {"path": "/notes/99999", "headers": {"Accept": "text/html"}},
+    {"path": "/notes/99999", "headers": {"Accept": "*/*"}},
+    {"path": "/notes/99999", "headers": {"Accept": "text/plain"}},
+    {"path": "/notes", "headers": {"Accept": "text/html"}},
+    {"path": "/notes/46", "headers": {"Accept": JSON}},
+    {"path": "/notes/46/export", "headers": {"Accept": JSON}},
+    {"path": "/login", "headers": {"Accept": "*/*"}},
+]}
