@@ -56,7 +56,8 @@ def mask(text):
     def masked(m):
         t = m.group(0)
         return re.sub(r"\d", "n", t) if f"{t[:10]} {t[11:19]}" >= SCENARIO_START else t
-    return TIME.sub(masked, text)
+    # API tokens issued during the run are random (SecureRandom.hex(32)).
+    return re.sub(r'"token":"[0-9a-f]{64}"', '"token":"<issued token>"', TIME.sub(masked, text))
 
 
 def wait_for_embeddings(storage, timeout=120):
@@ -132,7 +133,9 @@ def main(side):
     def step(name, method, path, body=None, auth=ADA, form=False, settle=False):
         if settle:
             wait_for_embeddings(storage)
-        headers = {"Host": "notes.test", "Authorization": auth}
+        headers = {"Host": "notes.test"}
+        if auth:
+            headers["Authorization"] = auth
         data = None
         if body is not None:
             if form:
@@ -234,6 +237,34 @@ def main(side):
     step("passages-recut", "GET", "/api/v1/passages?q=windows+line+two")
     step("passages-reembedded", "GET", "/api/v1/passages?q=fushimi+inari+crowds")
 
+    # Tags, shares and versions through the API.
+    step("tag-create", "POST", "/api/v1/tags", {"name": "  Travel ", "color": "#2563EB"})
+    step("tag-create-duplicate", "POST", "/api/v1/tags", {"name": "WORK"})
+    step("tag-create-bad-color", "POST", "/api/v1/tags", {"name": "colour", "color": "blue"})
+    step("tag-create-blank", "POST", "/api/v1/tags", {"name": " ", "color": ""})
+    step("tag-create-form", "POST", "/api/v1/tags", {"name": "Formed", "color": "#abcdef"}, form=True)
+    step("tag-update", "PATCH", "/api/v1/tags/2", {"name": "House", "color": "#111111"})
+    step("tag-update-conflict", "PATCH", "/api/v1/tags/2", {"name": "work"})
+    step("tag-update-others", "PATCH", "/api/v1/tags/5", {"name": "mine"})
+    step("tag-show-after", "GET", "/api/v1/tags/2")
+    step("tag-destroy", "DELETE", "/api/v1/tags/3")
+    step("tag-destroy-missing", "DELETE", "/api/v1/tags/3")
+    step("tags-after", "GET", "/api/v1/tags")
+    step("share-create", "POST", "/api/v1/notes/3/shares", {"email": "bo@example.com"})
+    step("share-create-duplicate", "POST", "/api/v1/notes/3/shares", {"email": "bo@example.com"})
+    step("share-create-owner", "POST", "/api/v1/notes/3/shares", {"email": "ada@example.com"})
+    step("share-create-unknown", "POST", "/api/v1/notes/3/shares", {"email": "nobody@example.com"})
+    step("share-create-not-owner", "POST", "/api/v1/notes/16/shares", {"email": "cy@example.com"}, auth=BO)
+    step("shares-after", "GET", "/api/v1/notes/3/shares")
+    step("share-destroy-not-owner", "DELETE", "/api/v1/notes/16/shares/1", auth=BO)
+    step("share-destroy", "DELETE", "/api/v1/notes/16/shares/1")
+    step("share-destroy-missing", "DELETE", "/api/v1/notes/16/shares/1")
+    step("versions-after", "GET", "/api/v1/notes/48/versions")
+    step("version-show", "GET", "/api/v1/notes/48/versions/4")
+    step("version-restore", "POST", "/api/v1/notes/48/versions/4/restore")
+    step("version-restore-missing", "POST", "/api/v1/notes/48/versions/999/restore")
+    step("version-restore-shared", "POST", "/api/v1/notes/16/versions/3/restore", auth=BO)
+
     # Reading back, once every new Passage is embedded.
     step("index", "GET", "/api/v1/notes", settle=True)
     step("index-page-3", "GET", "/api/v1/notes?page=3")
@@ -242,6 +273,14 @@ def main(side):
     step("passages-new", "GET", "/api/v1/passages?q=alpha+changed")
     step("passages-merged", "GET", "/api/v1/passages?q=tax+receipts")
     step("bulk-export", "POST", "/api/v1/notes/bulk_export")
+
+    # Issuing and refreshing a token (last: it replaces Dee's token).
+    issued = step("token-issue", "POST", "/api/v1/auth/token", {"email": "dee@example.com", "password": "fixture-dee-password"}, auth=None)
+    token = json.loads(issued).get("token", "none")
+    step("token-refresh", "POST", "/api/v1/auth/refresh", auth=f"Bearer {token}")
+    step("token-use", "GET", "/api/v1/tags", auth=f"Bearer {token}")
+    step("token-reissue", "POST", "/api/v1/auth/token", {"email": "dee@example.com", "password": "fixture-dee-password"}, auth=None)
+    step("token-old-after-reissue", "GET", "/api/v1/tags", auth=f"Bearer {token}")
 
     (LOGS / f"mutations-{side}.json").write_text(json.dumps(log, indent=1, ensure_ascii=False) + "\n")
 

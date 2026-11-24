@@ -133,6 +133,12 @@ def snapshot(storage, mutation=False):
             columns, table_rows = rows(db, table)
             if mutation:
                 table_rows = [[mask(v) for v in row] for row in table_rows]
+                if table == "users" and "api_token" in columns:
+                    # Tokens issued during the run are random (SecureRandom.hex(32)).
+                    i = columns.index("api_token")
+                    for row in table_rows:
+                        if isinstance(row[i], str) and re.fullmatch(r"[0-9a-f]{64}", row[i]):
+                            row[i] = "<issued token>"
             data[table] = {"columns": columns, "rows": table_rows}
     finally:
         db.close()

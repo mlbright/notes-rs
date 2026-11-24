@@ -75,7 +75,7 @@ fn respond(state: &State, ctx: &Context<'_>, status: u16, held: &Held, loaded: O
 /// A note's JSON with its attributes in Active Model's order after a save:
 /// `first` (assigned, then touched by validation), the remaining columns in
 /// schema order, then the associations.
-fn reorder(json: &controllers::NoteJson<'_>, first: &[&str]) -> serde_json::Value {
+pub(crate) fn reorder(json: &controllers::NoteJson<'_>, first: &[&str]) -> serde_json::Value {
     let serde_json::Value::Object(map) = serde_json::to_value(json).expect("note JSON") else { unreachable!() };
     let mut ordered = serde_json::Map::new();
     for key in first {

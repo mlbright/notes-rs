@@ -42,6 +42,10 @@ pub fn dispatch(state: &State, ctx: &Context<'_>) -> Result<Response, Failure> {
         ("session_timeouts", action) => crate::other_html::session_timeouts(state, ctx, action),
         ("api_docs", "index") => crate::other_html::api_docs(state, ctx),
         ("api/v1/notes", action) => notes(state, ctx, action),
+        ("api/v1/tags", action) => crate::api_more::tags(state, ctx, action),
+        ("api/v1/shares", action) => crate::api_more::shares(state, ctx, action),
+        ("api/v1/note_versions", action) => crate::api_more::versions(state, ctx, action),
+        ("api/v1/auth", action) => crate::api_more::auth(state, ctx, action),
         ("api/v1/passages", "index") => {
             let user = authenticate(state, ctx)?;
             match user {
@@ -88,7 +92,7 @@ pub(crate) fn error_json(ctx: &Context<'_>, status: u16, message: &str) -> Respo
     render_json(ctx, status, rjson::render_vec(&Error { error: message }))
 }
 
-fn unauthorized(ctx: &Context<'_>) -> Response {
+pub(crate) fn unauthorized(ctx: &Context<'_>) -> Response {
     error_json(ctx, 401, "Unauthorized")
 }
 
@@ -99,7 +103,7 @@ fn now() -> time::Timestamp {
 
 /// `User.authenticate_by_api_token(bearer_token)`: the user whose token it
 /// is, unless it has expired.
-fn authenticate(state: &State, ctx: &Context<'_>) -> Result<Option<UsersRow>, Failure> {
+pub(crate) fn authenticate(state: &State, ctx: &Context<'_>) -> Result<Option<UsersRow>, Failure> {
     let Some(token) = ruby::last_field(ctx.request.header("authorization")).filter(|t| !ruby::is_blank(t)) else {
         return Ok(None);
     };
@@ -215,7 +219,7 @@ pub(crate) struct NoteJson<'a> {
     shared_users: Vec<UserJson<'a>>,
 }
 
-fn json_time(t: &db::generated::Timestamp) -> String {
+pub(crate) fn json_time(t: &db::generated::Timestamp) -> String {
     t.instant().map(|i| i.to_json_string()).unwrap_or_default()
 }
 

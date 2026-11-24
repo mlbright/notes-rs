@@ -44,7 +44,11 @@ fn find_by_email(state: &State, email: Option<&Param>) -> Result<Option<UsersRow
 }
 
 /// `User.authenticate_by_password(email, password)`.
-fn authenticate_by_password(state: &State, email: Option<&Param>, password: Option<&Param>) -> Result<Option<UsersRow>, Failure> {
+pub(crate) fn authenticate_by_password(
+    state: &State,
+    email: Option<&Param>,
+    password: Option<&Param>,
+) -> Result<Option<UsersRow>, Failure> {
     let Some(user) = find_by_email(state, email)? else { return Ok(None) };
     let Some(digest) = user.password_digest.clone().filter(|d| !rails_compat::ruby::is_blank(d)) else { return Ok(None) };
     let secret = password.map(Param::to_ruby_s).unwrap_or_default();

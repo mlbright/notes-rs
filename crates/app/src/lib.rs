@@ -2,6 +2,7 @@
 //! the same layers a client of the Reference passes through at :3002.
 
 pub mod accounts;
+pub mod api_more;
 pub mod api_write;
 pub mod controllers;
 pub mod embedding;

@@ -126,6 +126,40 @@ case("passages-no-token", "/api/v1/passages?q=sourdough", 401, auth=None)
 case("passages-json-ext", "/api/v1/passages.json?q=sourdough")
 case("passages-id-route-missing", "/api/v1/passages/1", 404)
 
+# Tags
+case("tags-index", "/api/v1/tags")
+case("tags-index-bo", "/api/v1/tags", auth=BO)
+case("tags-show", "/api/v1/tags/1")
+case("tags-show-unicode", "/api/v1/tags/4")
+case("tags-show-others", "/api/v1/tags/5", 404)
+case("tags-show-bad-id", "/api/v1/tags/abc", 404)
+case("tags-no-token", "/api/v1/tags", 401, auth=None)
+case("tags-json-ext", "/api/v1/tags/1.json")
+
+# Shares
+case("shares-index-owner", "/api/v1/notes/16/shares")
+case("shares-index-shared-user", "/api/v1/notes/16/shares", auth=BO)
+case("shares-index-empty", "/api/v1/notes/3/shares")
+case("shares-index-inaccessible", "/api/v1/notes/3/shares", 404, auth=BO)
+case("shares-index-missing", "/api/v1/notes/999/shares", 404)
+
+# Versions
+case("versions-index", "/api/v1/notes/15/versions")
+case("versions-index-one", "/api/v1/notes/1/versions")
+case("versions-index-none", "/api/v1/notes/3/versions")
+case("versions-index-inaccessible", "/api/v1/notes/15/versions", 404, auth=BO)
+case("versions-show", "/api/v1/notes/15/versions/2")
+case("versions-show-other-note", "/api/v1/notes/1/versions/2", 404)
+case("versions-show-missing", "/api/v1/notes/15/versions/999", 404)
+
+# Tokens (failures only here; issuing one is in parity/mutations.py)
+case("token-wrong-password", "/api/v1/auth/token", 401, method="POST", auth=None, body=json.dumps({"email": "ada@example.com", "password": "nope"}), content_type="application/json")
+case("token-no-password", "/api/v1/auth/token", 401, method="POST", auth=None, body=json.dumps({"email": "ada@example.com"}), content_type="application/json")
+case("token-blank-password", "/api/v1/auth/token", 401, method="POST", auth=None, body=json.dumps({"email": "ada@example.com", "password": " "}), content_type="application/json")
+case("token-unknown-email", "/api/v1/auth/token", 401, method="POST", auth=None, body=json.dumps({"email": "nobody@example.com", "password": "x"}), content_type="application/json")
+case("refresh-no-token", "/api/v1/auth/refresh", 401, method="POST", auth=None)
+case("refresh-expired-token", "/api/v1/auth/refresh", 401, method="POST", auth=EXPIRED)
+
 # Routing and errors
 case("route-missing", "/api/v1/nope", 404, auth=None)
 case("route-missing-accept-json", "/api/v1/nope", 404, auth=None, headers={"Accept": "application/json"})

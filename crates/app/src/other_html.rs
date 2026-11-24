@@ -100,7 +100,7 @@ pub struct TagDraft {
 }
 
 impl TagDraft {
-    fn validate(&mut self, c: &Connection, user_id: i64) -> db::rusqlite::Result<()> {
+    pub fn validate_tag(&mut self, c: &Connection, user_id: i64) -> db::rusqlite::Result<()> {
         // before_validation :normalize_name
         self.name = self.name.as_deref().map(|n| ruby::downcase(ruby::strip(n)));
         if self.name.as_deref().is_none_or(ruby::is_blank) {
@@ -160,7 +160,7 @@ fn user_tags_ordered(c: &Connection, user: &UsersRow) -> db::rusqlite::Result<Ve
 }
 
 /// `tag.destroy!`: its note_tags one by one (dependent: :destroy), then it.
-fn destroy_tag(tx: &Transaction<'_>, tag_id: i64) -> db::rusqlite::Result<()> {
+pub(crate) fn destroy_tag_rows(tx: &Transaction<'_>, tag_id: i64) -> db::rusqlite::Result<()> {
     let joins: Vec<i64> = tx
         .prepare_cached(r#"SELECT "note_tags".* FROM "note_tags" WHERE "note_tags"."tag_id" = ?"#)?
         .query_map([tag_id], |r| r.get("id"))?
@@ -202,7 +202,7 @@ pub fn tags(state: &State, ctx: &Context<'_>, action: &str) -> Result<Response, 
                     name_error: false,
                     color_error: false,
                 };
-                state.db.read(|db| draft.validate(db, user.id))?;
+                state.db.read(|db| draft.validate_tag(db, user.id))?;
                 let formats = mime::request_formats(ctx).map_err(|_| Halt::Failure(Failure::NotAcceptable))?;
                 let format = mime::negotiate(&formats, &["html", "turbo_stream"]);
                 if draft.errors.is_empty() {
@@ -273,7 +273,7 @@ pub fn tags(state: &State, ctx: &Context<'_>, action: &str) -> Result<Response, 
                         p => Some(p.to_ruby_s()),
                     };
                 }
-                state.db.read(|db| draft.validate(db, user.id))?;
+                state.db.read(|db| draft.validate_tag(db, user.id))?;
                 if !draft.errors.is_empty() {
                     return c.render(true, |view| views::tag_edit(view, &draft, 422));
                 }
@@ -297,7 +297,7 @@ pub fn tags(state: &State, ctx: &Context<'_>, action: &str) -> Result<Response, 
                 c.redirect_to("/tags", Some(("notice", "Tag updated.")))
             }
             ("destroy", Some(tag)) => {
-                state.db.write(|tx| destroy_tag(tx, tag.id))?;
+                state.db.write(|tx| destroy_tag_rows(tx, tag.id))?;
                 let formats = mime::request_formats(ctx).map_err(|_| Halt::Failure(Failure::NotAcceptable))?;
                 match mime::negotiate(&formats, &["html", "turbo_stream"]) {
                     Some("html") => c.redirect_to("/tags", Some(("notice", "Tag deleted."))),
@@ -525,7 +525,7 @@ fn destroy_user(state: &State, user_id: i64) -> Result<(), Halt> {
             .query_map([user_id], |r| r.get("id"))?
             .collect::<Result<_, _>>()?;
         for tag in tags {
-            destroy_tag(tx, tag)?;
+            destroy_tag_rows(tx, tag)?;
         }
         let shares: Vec<i64> = tx
             .prepare_cached(r#"SELECT "shares".* FROM "shares" WHERE "shares"."user_id" = ?"#)?
