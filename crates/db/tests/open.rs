@@ -56,3 +56,26 @@ fn opens_the_seed_like_the_reference() {
 mod rusqlite_value {
     pub use db::rusqlite::types::Value;
 }
+
+/// A read that panics gives its connection back: with a pool of 2, ten
+/// panicking reads are followed by a read that completes rather than waits.
+#[test]
+fn a_panicking_read_returns_its_connection() {
+    let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("db-panic");
+    std::fs::create_dir_all(&dir).unwrap();
+    for stale in ["production.sqlite3-wal", "production.sqlite3-shm"] {
+        let _ = std::fs::remove_file(dir.join(stale));
+    }
+    std::fs::copy(seed().join("production.sqlite3"), dir.join("production.sqlite3")).unwrap();
+    let db = std::sync::Arc::new(Database::open(&dir, 2).unwrap());
+    for _ in 0..10 {
+        let db = db.clone();
+        let outcome = std::thread::spawn(move || db.read(|_| -> db::rusqlite::Result<()> { panic!("a bad row") })).join();
+        assert!(outcome.is_err());
+    }
+    let (tx, rx) = std::sync::mpsc::channel();
+    let reader = db.clone();
+    std::thread::spawn(move || tx.send(reader.read(|c| c.query_row("SELECT 1", [], |r| r.get::<_, i64>(0)))).unwrap());
+    let value = rx.recv_timeout(std::time::Duration::from_secs(5)).expect("the read did not wait for a lost connection");
+    assert_eq!(value.unwrap(), 1);
+}

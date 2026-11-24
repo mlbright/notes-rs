@@ -433,7 +433,40 @@ rollback (decision 15).
 | Jobs across the Switch | handled | `switch-to-port` refuses while Solid Queue has ready, claimed, scheduled or blocked jobs (production now: none; one failed RetrievalSweepJob from 2026-11-12, which never reruns); on the way back Rails' sweep embeds what the Port left, but images the Port attached and had not analyzed stay without dimensions |
 | Known differences | accepted by the operator (2026-11-24) | the five listed under "Step 6, second part"; none writes data Rails cannot read |
 | Reference findings 1 to 13 | scheduled by the operator (2026-11-24) | switch with them open; after the Switch, fix 6, 7, 9, 10 and 12 in the Port as rollback-safe changes, and build double-click editing or drop its promise from AGENTS.md (13) |
-| Security review of the Port | **proposed** | not run |
+| Security review of the Port | done (focused, in session) | see "Security review" below: two weaknesses found and fixed; a 256 MiB body limit awaits the operator's acceptance as a difference |
+
+### Security review (2026-11-24)
+
+The operator asked for a focused review of Rust-specific weaknesses, which Parity cannot show.
+
+Found and fixed:
+
+- **Request bodies were unbounded in memory.** The Port read every body whole with no limit; one
+  multi-gigabyte upload could exhaust the machine's memory (7.8 GB, about 4.8 GB free), where Puma
+  spools to disk. Bodies are now limited to 256 MiB (ten 25 MB attachments and their form): a
+  larger declared length is refused with 413 before reading, a chunked body at the limit, and a
+  body cut short is a 400 instead of silently empty. Rails accepts any size; **the limit is a sixth
+  known difference for the operator to accept**.
+- **A panicking read leaked its connection.** The reader pool (four connections) lost one per
+  panic inside a read, so four panics would have hung every later read. A lease now returns the
+  connection while unwinding (`crates/db/tests/open.rs`).
+
+Checked, sound: randomness from `/dev/urandom`; signatures, digests and CSRF tokens compared in
+constant time; session cookies sealed and opened by the `aes-gcm` crate; header values with CR or
+LF dropped by hyper, so no response splitting; path traversal through static files and disk URLs
+answered 404 in every encoding tried; disk keys come only from signed tokens and the database;
+downloads keep Active Storage's inline and binary rules; libvips' untrusted loaders blocked;
+Redcarpet's nesting bounded; regular expressions linear-time; the five FFI sites (libvips,
+zlib with its allocator, `localtime_r`, Redcarpet's buffer, sqlite-vec) hold their contracts; a
+panic in a request becomes a logged 500 and the writer recovers. `crates/app/tests/hostile_input.rs`
+fuzzes every parser of request data (forms, JSON, query strings, multipart, ranges,
+Accept-Encoding, formats, user agents, times, cookies, signed tokens, CSRF, Marcel, the zip writer,
+Redcarpet): 4,000 rounds in the suite, and 100,000 rounds under three more seeds once, without a
+panic.
+
+Remaining risk, as with Rails: uploads can fill the disk (83% used); bodies up to the limit are
+held in memory, so about eighteen concurrent maximal uploads would exhaust it, which a
+single-user app does not see.
 
 Deployment facts gathered (read-only): notes-web runs Thruster on :3002 and Puma on :3001 with
 `ProtectSystem=strict`, `PrivateTmp`, write access to `storage`, `log` and `tmp`,

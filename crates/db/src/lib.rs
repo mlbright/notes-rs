@@ -87,8 +87,22 @@ impl Database {
         &self.path
     }
 
-    /// Runs `f` on a reader connection.
+    /// Runs `f` on a reader connection. The connection goes back to the pool
+    /// even if `f` panics: a leaked one would shrink the pool until every
+    /// read waited forever.
     pub fn read<T>(&self, f: impl FnOnce(&Connection) -> rusqlite::Result<T>) -> rusqlite::Result<T> {
+        struct Lease<'a> {
+            database: &'a Database,
+            connection: Option<Connection>,
+        }
+        impl Drop for Lease<'_> {
+            fn drop(&mut self) {
+                if let Some(connection) = self.connection.take() {
+                    self.database.readers.lock().unwrap_or_else(|e| e.into_inner()).push(connection);
+                    self.database.available.notify_one();
+                }
+            }
+        }
         let connection = {
             let mut pool = self.readers.lock().unwrap_or_else(|e| e.into_inner());
             loop {
@@ -98,10 +112,8 @@ impl Database {
                 pool = self.available.wait(pool).unwrap_or_else(|e| e.into_inner());
             }
         };
-        let result = f(&connection);
-        self.readers.lock().unwrap_or_else(|e| e.into_inner()).push(connection);
-        self.available.notify_one();
-        result
+        let lease = Lease { database: self, connection: Some(connection) };
+        f(lease.connection.as_ref().expect("leased"))
     }
 
     /// Runs `f` inside `BEGIN IMMEDIATE`, as Rails 8 opens write transactions;

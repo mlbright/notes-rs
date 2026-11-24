@@ -13,13 +13,38 @@ use notes::jobs;
 use notes::state::{Config, State};
 use notes::web;
 
+/// The largest request body the Port reads: ten attachments at the
+/// controllers' 25 MB limit, with room for the form around them.
+const MAX_BODY: usize = 256 * 1024 * 1024;
+
+/// A request refused before it reaches the app, logged like any other.
+fn refuse(status: StatusCode, parts: &axum::http::request::Parts, cause: &str) -> Response<Body> {
+    notes::log::error(format!("{} {}: {cause}", parts.method, parts.uri.path()));
+    notes::log::request(parts.method.as_str(), parts.uri.path(), status.as_u16(), std::time::Duration::ZERO, None);
+    let mut out = Response::new(Body::from(status.canonical_reason().unwrap_or("").to_string()));
+    *out.status_mut() = status;
+    out.headers_mut().insert("content-type", HeaderValue::from_static("text/plain; charset=utf-8"));
+    out
+}
+
 async fn handle(
     AxumState(state): AxumState<Arc<State>>,
     ConnectInfo(peer): ConnectInfo<SocketAddr>,
     request: Request<Body>,
 ) -> Response<Body> {
     let (parts, body) = request.into_parts();
-    let body = to_bytes(body, usize::MAX).await.unwrap_or_default().to_vec();
+    // Bodies are read into memory, so they are bounded (Puma spools to disk
+    // instead): a larger one is refused before it is read.
+    let declared = parts.headers.get("content-length").and_then(|v| v.to_str().ok()).and_then(|v| v.trim().parse::<u64>().ok());
+    if declared.is_some_and(|n| n > MAX_BODY as u64) {
+        return refuse(StatusCode::PAYLOAD_TOO_LARGE, &parts, "the body is over the limit");
+    }
+    let body = match to_bytes(body, MAX_BODY).await {
+        Ok(bytes) => bytes.to_vec(),
+        // Over the limit without a declared length (chunked), or cut short.
+        Err(error) if declared.is_none() => return refuse(StatusCode::PAYLOAD_TOO_LARGE, &parts, &error.to_string()),
+        Err(error) => return refuse(StatusCode::BAD_REQUEST, &parts, &error.to_string()),
+    };
     let mut headers: Vec<(String, String)> = Vec::new();
     for (name, value) in &parts.headers {
         let value = String::from_utf8_lossy(value.as_bytes()).into_owned();
