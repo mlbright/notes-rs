@@ -8,13 +8,14 @@
 #      reference-tools/load-all.rb then reads that state through Active Record.
 #   3. The Port's state goes under the Reference, which boots on it and reads
 #      it the same way. The two readings must be equal (times written during
-#      the scenario masked), with no row, file, migration or index problem.
+#      the scenario masked, random blob keys and API tokens set aside), with
+#      no row, file, migration or index problem.
 #   4. Read-side Parity: the HTTP cases with both sides serving the Port's
 #      state (PARITY_TIER=rollback).
 #
-# Sessions are not ported yet, so no cookie crosses over; the rehearsal grows
-# with them. Both fixture servers must be running (reference-tools/serve,
-# parity/port start). Both sides end on the seed.
+# No session cookie crosses over here: cookie continuity both ways is pinned
+# by vectors/session.json. Both fixture servers must be running
+# (reference-tools/serve, parity/port start). Both sides end on the seed.
 #
 # Usage: parity/rollback
 set -euo pipefail
@@ -58,6 +59,17 @@ work = Path(sys.argv[1])
 rails, port = (json.loads((work / f"{name}-written.json").read_text()) for name in ("rails", "port"))
 problems = [f"Port-written: {p}" for p in port["problems"]] + [f"Rails-written: {p}" for p in rails["problems"]]
 
+import re
+
+def random_alike(path, a, b):
+    """Values each side draws at random: keys of blobs made during the run
+    (SecureRandom.base36(28)) and issued API tokens (SecureRandom.hex(32))."""
+    if ".ActiveStorage::Blob." in path and path.endswith(".key"):
+        return all(isinstance(v, str) and re.fullmatch(r"[0-9a-z]{28}", v) for v in (a, b))
+    if path.endswith(".api_token"):
+        return all(isinstance(v, str) and re.fullmatch(r"[0-9a-f]{64}", v) for v in (a, b))
+    return False
+
 def walk(path, a, b, out):
     if len(out) >= 20:
         return
@@ -67,7 +79,7 @@ def walk(path, a, b, out):
     elif isinstance(a, list) and isinstance(b, list) and len(a) == len(b):
         for i, (x, y) in enumerate(zip(a, b)):
             walk(f"{path}[{i}]", x, y, out)
-    elif a != b:
+    elif a != b and not random_alike(path, a, b):
         out.append(f"{path}: Rails-written {json.dumps(a)[:120]}, Port-written {json.dumps(b)[:120]}")
 
 walk("", rails["models"], port["models"], problems)

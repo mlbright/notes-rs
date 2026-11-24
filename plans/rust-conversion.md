@@ -52,7 +52,8 @@ Agreed with the operator on 2026-11-22. Change them only with the operator.
 13. **Behaviour freeze.** After pinning, `web/` takes no behaviour changes until the Switch.
     Security and dependency updates land in batches; each batch is re-pinned and Parity re-run.
 14. **Switch mechanics.** `deploy/notes-port.service.tmpl` in the notes repo runs
-    `target/release/notes` on port 3002 directly (no Thruster; tower-http compression),
+    `target/release/notes` on port 3002 directly (no Thruster; the Port's own gzip stage with
+    Thruster's rules and BREACH padding, chosen over tower-http by the operator 2026-11-24),
     with `Conflicts=` against `notes-web` both ways. `make switch-to-port` and
     `make switch-to-rails` change over and wait for `/up`. `make update` restarts only the live
     unit and refuses `db:prepare` while the Port is live. Parity is measured at the :3002 layer.
@@ -169,6 +170,25 @@ Batched into Reference fixes and re-pins (decision 13). None affected the runnin
    rejects `CREATE TABLE IF NOT EXISTS 'passages_search_index_data'` and three siblings
    ("object name reserved for internal use"); the virtual table already made them, so the
    schema is complete. Noise only. Open.
+6. **The sign-in page never shows the flash.** Its template has no flash output, so "Invalid
+   email or password." and the sign-out notice are set but never displayed. Open.
+7. **The layout's SVG icons print literal `#{...}` in their classes.** The interpolation is
+   written in plain HTML (`<svg class="w-5 h-5 mr-4 #{...}">`, layout line 80 and its
+   siblings), outside any ERB tag, so the icons never get their active colour. Cosmetic. Open.
+8. **A PlayStation Vita user agent gives a 500.** `allow_browser :modern`'s check (the
+   useragent gem) raises on it; the Port reproduces the 500 (`vectors/browsers.json`). Open.
+9. **Attaching counts the form's hidden empty `files[]` field.** Two files give "3 file(s)
+   attached.", and submitting with no file chosen gives "1 file(s) attached." while attaching
+   nothing (`files.size` before `compact_blank`). Verified on the fixture 2026-11-24. Open.
+10. **The bulk export's zip rests on a test-group gem.** `generate_zip` requires rubyzip, which
+    only `selenium-webdriver` (test group) brings in; with `BUNDLE_WITHOUT=test` it silently
+    sends the notes concatenated as text under a `.zip` name. Production installs every group
+    (`make update` runs a plain `bundle install`), so it zips today. No page links to the HTML
+    bulk export. Open.
+11. **Direct uploads cannot take JSON or form-typed files.** Active Storage's disk PUT reads
+    `params[:encoded_token]`, which parses the body: JSON that does not parse is a 400, and a
+    form type is read to its end, so nothing is stored and the checksum check answers 422.
+    Framework behaviour; the app's pages do not use direct uploads. Open.
 
 ### Re-pins
 
@@ -244,9 +264,8 @@ Each is pinned by vectors or parity cases; none is guessable from the code alone
   params 48), Passage cuts (381) and FTS queries (33), embeddings (99, byte-identical), route
   recognition (246), connection settings.
 
-Not ported yet: HTML views and sessions/CSRF/signed IDs, the remaining API controllers
-(tags, shares, versions, attachments, auth), Active Storage downloads, static files and
-assets, gzip, the rollback rehearsal, the performance benchmark.
+Everything listed as not ported here was ported in step 6 (see "Step 6, second part"), except
+the browser suite in a real browser and the performance benchmark.
 
 ## Rate limiting (2026-11-23)
 
@@ -304,9 +323,57 @@ Parity 168 of 168. A damaged file and an out-of-sync FTS index are both reported
   text (`trashed_at <=`, `ORDER BY updated_at`). Now only the digits are masked; a planted
   ISO `trashed_at` fails `mutation-diff`. A time whose microseconds are exactly zero has
   no fraction, so about one run in ten thousand may differ spuriously.
-- **Not covered yet**: sessions and CSRF (not ported), uploads and variants (not ported).
-  Every Port change touching persisted data so far is rollback-safe: it writes only what
-  Rails writes (labelled per decision 15).
+- **Uploads (2026-11-24).** The scenario now attaches, identifies, analyzes and removes files
+  (text, PNG, MP4, WAV, M4A, signed ids, a blob another note keeps). Rails reads the Port's
+  state as its own (11 blobs and attachments, files and checksums checked); random blob keys
+  and issued API tokens are set aside in the comparison. Read-side Parity 210 of 210.
+  Sessions cross over by `vectors/session.json` (cookies both ways), not in this rehearsal.
+  Variants stay unported: the app never signs a variation key.
+
+## Step 6, second part (2026-11-23 to 2026-11-24)
+
+Ported, each against Reference-generated vectors and Parity flows (all commits local):
+sessions, CSRF and the browser check; the HTML views with Askama and Redcarpet's C core; the
+remaining API controllers; Active Storage downloads, static files and Thruster's response
+cache (`372c087`); Marcel (`05f39fd`); Rack 3.2's multipart parser (`9f3d77e`); attachments
+with in-process analysis (`fa1ceb0`); direct uploads (`e48ebea`); the HTML bulk export's zip
+(`1f764db`); Rack's body rules (`f8b55c0`); gzip (`cad2164`).
+
+Gates (2026-11-24): Browser Parity 748 of 748 checks over 22 flows (`parity/browser.py`, each
+flow on the Reference alone, the Port alone and alternating, mutating flows compared by
+state); API Parity 210 of 210; mutation parity passes; rollback rehearsal passes.
+
+Contracts found:
+
+- **Multipart** follows Rack 3.2.8 state for state (105 cases, `vectors/multipart.json`). An
+  error Rack does not rescue escapes Rack::MethodOverride, outside ShowExceptions: Puma answers
+  a POST with an empty 500 before routing; on other methods the error page reads `params`
+  again and ShowExceptions' failsafe text answers. Form bodies nest at most 32 deep (Rack's
+  limit, applied before Rails' 100); a body without a Content-Type is a form only for a POST,
+  judged by the method before `_method` overrode it.
+- **Uploads** become blobs as `attach` builds them: Marcel 1.2.1 on the data, the sanitized
+  filename and the declared type (2,375 cases, `vectors/marcel.json`); the filename stored raw;
+  an unidentified blob attached by signed id is identified first. Analysis runs inline for
+  non-media blobs and on an in-process task for images (libvips 8.17 through its C API, with
+  `vips_block_untrusted_set(1)` as Active Storage 8.1.3.1 sets it, so SVG and BMP record no
+  size) and for video and audio (ffprobe, the analyzers' Float and Integer rules). Snapshots
+  wait for analysis.
+- **The bulk export's zip** is rubyzip 3.4.0's layout (Zip64 extras, a central directory keyed
+  by name) deflated by zlib 1.3.1, the version compiled into the Reference's Ruby; 11 zips
+  match byte for byte at a fixed time (`vectors/zip.json`). `libz-sys` is pinned to 1.1.22, the
+  last release bundling 1.3.1.
+- **Gzip** copies Thruster 0.1.20 (gzhttp from klauspost/compress v1.18.2), measured on the
+  fixture: gzip only, q above 0 (not `x-gzip` or `*`), never HEAD, partial, empty or encoded
+  responses, never JPEG, video, audio or compressed formats; from 1,024 bytes with a known
+  length, any size when streamed; Content-Length up to 2 KB compressed, chunked beyond;
+  `Accept-Ranges` dropped. A 1 to 32 byte header comment derived from the content pads each
+  body against BREACH. Parity compares decoded bodies.
+
+Known differences, kept small and listed for the review: AES-CBC cookies (Rails before 5.2)
+read as no cookie; multipart text in charsets other than UTF-8, US-ASCII and Latin-1 is read
+as Latin-1; invalid UTF-8 anywhere in a POST body stops the Port's `_method` override, where
+Rack would still apply it; an upload's object `inspect` as a direct-upload filename is
+refused; Thruster's deflate bytes and padding are not reproduced, only its decisions.
 
 ## Work order
 
@@ -320,10 +387,11 @@ Parity 168 of 168. A damaged file and an out-of-sync FTS index are both reported
 5. First vertical slice: `/api/v1/notes` and `/api/v1/passages`, reads and writes. Done.
    **Review checkpoint**, passed 2026-11-23: the operator approved the slice as the pattern,
    re-pin 1 (findings 1 and 2), pushing notes `main`, and step 6.
-6. In progress: sweep and purge (done, see Recurring jobs); rollback rehearsal (done); the local
-   snapshot tier through the same gates (done, `parity/local-check`); then sessions/CSRF/signed IDs, Markdown and the HTML views;
-   the remaining API controllers and Active Storage; browser suite; benchmark. Review before
-   the Switch.
+6. In progress: sweep and purge, rollback rehearsal, local snapshot tier gates (done);
+   sessions/CSRF/signed IDs, Markdown and the HTML views, the remaining API controllers, Active
+   Storage, static files, gzip (done, see "Step 6, second part"). Left: the local tier rerun on
+   the new routes, the browser suite in a real browser, the benchmark. Review before the
+   Switch.
 
 Record observed behavior, source locations, unresolved contracts and validation commands.
 Update this plan as evidence replaces assumptions. Do not report completion from scaffold
