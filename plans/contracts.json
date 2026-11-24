@@ -59,7 +59,8 @@
         "vectors/helpers.json",
         "vectors/formats.json",
         "vectors/api_docs.json",
-        "parity/browser_flows.py"
+        "parity/browser_flows.py",
+        "parity/local-html"
       ]
     },
     {
@@ -104,7 +105,8 @@
         "parity/rollback",
         "reference-tools/load-all.rb",
         "vectors/rack_mime.json",
-        "parity/browser_flows.py"
+        "parity/browser_flows.py",
+        "parity/bench"
       ],
       "notes": "Rollback rehearsal configured and passing: Rails reads the Port-written scenario state through Active Record exactly as its own (rows, files, checksums, migrations, FTS integrity) and read-side Parity passes on it. Readiness, drain, deployment units and metrics are pending."
     }

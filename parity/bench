@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""The performance gate (decision 12): no p95 regression on the note list, a
+note page, Search, Retrieval and a note save. Memory and CPU are recorded
+without a target.
+
+Runs on the local snapshot tier (real notes; the Reference on loopback only)
+with both sides restored from the copy and the Port as a release build:
+
+  RAILS_LOG_LEVEL=warn reference-tools/serve --direct >parity/.snapshot/reference.log 2>&1 &
+  PARITY_TIER=local parity/reset reference && PARITY_TIER=local parity/reset candidate
+  PORT_PROFILE=release parity/port restart
+  parity/bench [rounds]
+
+Each round sends every endpoint's request to both sides, the side going first
+alternating by round, sequentially (one request at a time), after a warm-up.
+The same notes, words and saves are used on both sides. The HTML pages use a
+session sealed with the fixture's test secret; the API, the copy's fixture
+tokens. Only timings, counts and endpoint kinds are printed or kept
+(parity/.snapshot/bench.json, owner-only): no paths, titles or query words.
+Both sides are left with the saves applied; restore them afterwards.
+"""
+
+import http.client
+import json
+import os
+import re
+import sqlite3
+import sys
+import time
+from pathlib import Path
+
+PROJECT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(PROJECT / "parity"))
+import browser  # noqa: E402  (the sealing helper for session cookies)
+
+SIDES = {"reference": 7071, "candidate": 7070}
+COPY = PROJECT / "parity/.snapshot/production.sqlite3"
+WARMUP = 5
+
+
+def pick():
+    """Notes, words and a user from the copy, in a fixed way."""
+    db = sqlite3.connect(f"file:{COPY}?mode=ro", uri=True)
+    try:
+        user = db.execute("SELECT id FROM users ORDER BY id LIMIT 1").fetchone()[0]
+        live = "user_id = ? AND trashed = 0 AND archived = 0"
+        notes = [r[0] for r in db.execute(f"SELECT id FROM notes WHERE {live} ORDER BY id LIMIT 10 OFFSET 100", (user,))]
+        saved = db.execute(f"SELECT id, coalesce(body, '') FROM notes WHERE {live} AND checklist = 0 AND length(body) < 2000 "
+                           "ORDER BY id LIMIT 1 OFFSET 50", (user,)).fetchone()
+        titles = [r[0] for r in db.execute(f"SELECT title FROM notes WHERE {live} AND title IS NOT NULL ORDER BY id LIMIT 40 OFFSET 200", (user,))]
+    finally:
+        db.close()
+    words = [w for t in titles for w in re.findall(r"[A-Za-z]{5,}", t)][:20] or ["notes"]
+    return user, notes, saved, words
+
+
+class Side:
+    def __init__(self, name, port, user):
+        self.name, self.port = name, port
+        self.cookie = browser.COOKIES.seal(json.dumps({"session_id": "b" * 32, "user_id": user}))
+        self.token = f"Bearer local-tier-token-{user}"
+
+    def request(self, method, path, body=None, api=False):
+        headers = {"Host": "notes.test", "User-Agent": browser.MODERN}
+        if api:
+            headers["Authorization"] = self.token
+            headers["Accept"] = "application/json"
+        else:
+            headers["Cookie"] = f"_web_session={self.cookie}"
+            headers["Accept"] = "text/html,application/xhtml+xml"
+        data = None
+        if body is not None:
+            data = json.dumps(body).encode()
+            headers["Content-Type"] = "application/json"
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=60)
+        start = time.perf_counter()
+        conn.request(method, path, body=data, headers=headers)
+        response = conn.getresponse()
+        response.read()
+        elapsed = time.perf_counter() - start
+        for k, v in response.getheaders():
+            if k.lower() == "set-cookie" and v.startswith("_web_session="):
+                self.cookie = v.split("=", 1)[1].split(";", 1)[0]
+        conn.close()
+        if response.status >= 400:
+            raise SystemExit(f"bench: {self.name} answered {response.status} to a {method} ({'API' if api else 'HTML'})")
+        return elapsed
+
+
+def tree(port):
+    """The process listening on `port` and its descendants."""
+    import subprocess
+    out = subprocess.run(["ss", "-ltnpH", f"sport = :{port}"], capture_output=True, text=True).stdout
+    roots = {int(p) for p in re.findall(r"pid=(\d+)", out)}
+    children = {}
+    for entry in Path("/proc").iterdir():
+        if entry.name.isdigit():
+            try:
+                parent = int((entry / "stat").read_text().rsplit(")", 1)[1].split()[1])
+            except (OSError, IndexError, ValueError):
+                continue
+            children.setdefault(parent, []).append(int(entry.name))
+    # The root is the one whose parent does not hold the socket.
+    pids, stack = set(), [p for p in roots]
+    while stack:
+        p = stack.pop()
+        if p not in pids:
+            pids.add(p)
+            stack.extend(children.get(p, []))
+    return pids
+
+
+def usage(pids):
+    rss = cpu = 0
+    for pid in pids:
+        try:
+            status = Path(f"/proc/{pid}/status").read_text()
+            rss += int(re.search(r"VmRSS:\s+(\d+)", status).group(1))
+            fields = Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()
+            cpu += int(fields[11]) + int(fields[12])
+        except (OSError, AttributeError, IndexError):
+            continue
+    return rss / 1024, cpu / os.sysconf("SC_CLK_TCK")
+
+
+def percentile(values, p):
+    ordered = sorted(values)
+    return ordered[min(len(ordered) - 1, round(p / 100 * (len(ordered) - 1)))]
+
+
+def main(argv):
+    rounds = int(argv[1]) if len(argv) > 1 else 100
+    browser.COOKIES = browser.Cookies()
+    user, notes, (saved_id, saved_body), words = pick()
+    sides = {name: Side(name, port, user) for name, port in SIDES.items()}
+    endpoints = {
+        "note list": lambda s, i: s.request("GET", "/notes"),
+        "note page": lambda s, i: s.request("GET", f"/notes/{notes[i % len(notes)]}"),
+        "search": lambda s, i: s.request("GET", f"/notes/search?q={words[i % len(words)]}"),
+        "retrieval": lambda s, i: s.request("GET", f"/api/v1/passages?q={words[i % len(words)]}+{words[(i + 7) % len(words)]}", api=True),
+        # A body change: a version, a recut, embedding after the response.
+        "note save": lambda s, i: s.request("PATCH", f"/api/v1/notes/{saved_id}",
+                                            {"body": saved_body + ("\n\nbench edit" if i % 2 == 0 else "")}, api=True),
+    }
+    times = {e: {n: [] for n in sides} for e in endpoints}
+    before = {n: usage(tree(p)) for n, p in SIDES.items()}
+    for i in range(WARMUP + rounds):
+        order = list(sides) if i % 2 == 0 else list(reversed(list(sides)))
+        for name, call in endpoints.items():
+            for side in order:
+                elapsed = call(sides[side], i)
+                if i >= WARMUP:
+                    times[name][side].append(elapsed)
+    after = {n: usage(tree(p)) for n, p in SIDES.items()}
+    result = {"rounds": rounds, "endpoints": {}, "processes": {}}
+    passed = True
+    for name, by_side in times.items():
+        row = {side: {"p50_ms": round(percentile(v, 50) * 1000, 2), "p95_ms": round(percentile(v, 95) * 1000, 2),
+                      "max_ms": round(max(v) * 1000, 2)} for side, v in by_side.items()}
+        ratio = row["candidate"]["p95_ms"] / row["reference"]["p95_ms"]
+        row["p95_ratio"] = round(ratio, 3)
+        row["no_regression"] = ratio <= 1.0
+        passed &= row["no_regression"]
+        result["endpoints"][name] = row
+    for side in sides:
+        result["processes"][side] = {"rss_mib_after": round(after[side][0], 1), "cpu_s_during": round(after[side][1] - before[side][1], 2)}
+    result["passed"] = passed
+    out = PROJECT / "parity/.snapshot/bench.json"
+    out.write_text(json.dumps(result, indent=1) + "\n")
+    os.chmod(out, 0o600)
+    print(f"{'endpoint':12} {'Rails p50':>10} {'p95':>8} {'Port p50':>10} {'p95':>8} {'ratio':>7}")
+    for name, row in result["endpoints"].items():
+        r, c = row["reference"], row["candidate"]
+        print(f"{name:12} {r['p50_ms']:>9.1f}ms {r['p95_ms']:>7.1f}ms {c['p50_ms']:>9.1f}ms {c['p95_ms']:>7.1f}ms {row['p95_ratio']:>7.3f}")
+    for side, p in result["processes"].items():
+        print(f"{side}: RSS {p['rss_mib_after']} MiB after, CPU {p['cpu_s_during']} s during")
+    print("Performance gate:", "passes" if passed else "fails")
+    return 0 if passed else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

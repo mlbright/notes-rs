@@ -1,20 +1,29 @@
 #!/usr/bin/env bash
 # Starts or stops the Port as the parity candidate: target/debug/notes on
-# 127.0.0.1:7070, serving parity/.seed/candidate with the Reference's model
+# 127.0.0.1:7070 (target/release/notes with PORT_PROFILE=release, for the
+# benchmark), serving parity/.seed/candidate with the Reference's model
 # files and the vendored ONNX Runtime. Logs go to parity/.seed/logs/port.log.
 #
-# Usage: parity/port start|stop|restart|task purge|sweep
+# Usage: [PORT_PROFILE=release] parity/port start|stop|restart|task purge|sweep
 set -euo pipefail
 shopt -s extglob
 
 project="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+profile="${PORT_PROFILE:-debug}"
+case "${profile}" in
+  debug) build=(cargo build -q -p notes --manifest-path "${project}/Cargo.toml") ;;
+  release) build=(cargo build -q --release -p notes --manifest-path "${project}/Cargo.toml") ;;
+  *) echo "error: PORT_PROFILE is debug or release" >&2; exit 2 ;;
+esac
+exe="${project}/target/${profile}/notes"
 
 stop() {
   local pid
   pid="$(ss -ltnpH 'sport = :7070' | grep -oE 'pid=[0-9]+' | head -n 1 | cut -d= -f2 || true)"
   [[ -n "${pid}" ]] || return 0
   # A rebuild replaces the binary, which /proc then shows as "(deleted)".
-  if [[ "$(readlink "/proc/${pid}/exe")" != "${project}/target/debug/notes"?(" (deleted)") ]]; then
+  # Either build may be the one running.
+  if [[ "$(readlink "/proc/${pid}/exe")" != "${project}/target/"@(debug|release)"/notes"?(" (deleted)") ]]; then
     echo "error: process ${pid} on :7070 is not this port's build; not stopping it" >&2
     return 1
   fi
@@ -40,10 +49,10 @@ candidate() {
 }
 
 start() {
-  cargo build -q -p notes --manifest-path "${project}/Cargo.toml"
+  "${build[@]}"
   mkdir -p "${project}/parity/.seed/logs"
   cd "${project}"
-  candidate nohup "${project}/target/debug/notes" >"${project}/parity/.seed/logs/port.log" 2>&1 &
+  candidate nohup "${exe}" >"${project}/parity/.seed/logs/port.log" 2>&1 &
   for _ in $(seq 1 40); do
     curl -fs -o /dev/null http://127.0.0.1:7070/up && return 0
     sleep 0.25
@@ -55,9 +64,9 @@ start() {
 # Runs one recurring job (purge or sweep) against the candidate's state, as
 # `bin/rails runner 'Job.perform_now'` does on the Reference.
 task() {
-  cargo build -q -p notes --manifest-path "${project}/Cargo.toml"
+  "${build[@]}"
   cd "${project}"
-  candidate "${project}/target/debug/notes" task "$1"
+  candidate "${exe}" task "$1"
 }
 
 case "${1:-}" in

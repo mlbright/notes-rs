@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""Browser Parity on the local snapshot tier (decision 11): the HTML pages a
+signed-in user sees, over the real notes, compared as parity/browser.py
+compares them (normalized trees, CSRF tokens by purpose, sessions decoded).
+
+Every note's page, every index page, each tag filter, the archived, pinned
+and trash lists, and Search for words drawn from note titles; each page is
+fetched from the Reference and from the Port with a session sealed with the
+fixture's test secret. Needs the Reference on loopback only, without
+Thruster, both sides serving the copy:
+
+  RAILS_LOG_LEVEL=warn reference-tools/serve --direct >parity/.snapshot/reference.log 2>&1 &
+  PARITY_TIER=local parity/reset reference && PARITY_TIER=local parity/reset candidate
+  parity/port restart
+
+Puma alone lacks two headers the Port adds as Thruster does: `X-Cache`, and
+`Vary: Accept-Encoding` when Rails sent no Vary; those are set aside. Only
+counts and page kinds are printed; differences go to
+parity/.snapshot/local-html.json (owner-only), as they quote real notes.
+
+Usage: parity/local-html
+"""
+
+import json
+import os
+import re
+import sqlite3
+import sys
+import urllib.parse
+from collections import Counter
+from pathlib import Path
+
+PROJECT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(PROJECT / "parity"))
+import browser  # noqa: E402
+
+COPY = PROJECT / "parity/.snapshot/production.sqlite3"
+
+
+def pages():
+    db = sqlite3.connect(f"file:{COPY}?mode=ro", uri=True)
+    try:
+        user = db.execute("SELECT id FROM users ORDER BY id LIMIT 1").fetchone()[0]
+        notes = [r[0] for r in db.execute("SELECT id FROM notes WHERE user_id = ? ORDER BY id", (user,))]
+        live = db.execute("SELECT count(*) FROM notes WHERE user_id = ? AND trashed = 0 AND archived = 0", (user,)).fetchone()[0]
+        tags = [r[0] for r in db.execute("SELECT name FROM tags WHERE user_id = ? ORDER BY id", (user,))]
+        titles = [r[0] for r in db.execute("SELECT title FROM notes WHERE user_id = ? AND title IS NOT NULL ORDER BY id LIMIT 40 OFFSET 300", (user,))]
+    finally:
+        db.close()
+    words = [w for t in titles for w in re.findall(r"[A-Za-z]{5,}", t)][:30]
+    out = [("index", f"/notes?page={n}") for n in range(1, (live + 19) // 20 + 2)]
+    out += [("filter", f"/notes?filter={f}") for f in ("pinned", "archived", "trash")]
+    out += [("tag", f"/notes?tag={urllib.parse.quote(t)}") for t in tags]
+    out += [("tag", f"/notes?tag={urllib.parse.quote(t)}&filter=archived") for t in tags]
+    out += [("search", f"/notes/search?q={w}") for w in words]
+    out += [("show", f"/notes/{n}") for n in notes]
+    out += [("edit", f"/notes/{n}/edit") for n in notes[::25]]
+    out += [("versions", f"/notes/{n}/versions") for n in notes[::25]]
+    return user, out
+
+
+def thrusterless(rec):
+    """Sets aside the two headers Thruster adds (Puma alone has neither)."""
+    rec = dict(rec)
+    rec["headers"] = [(k, v) for k, v in rec["headers"] if k != "x-cache" and not (k == "vary" and v == "Accept-Encoding")]
+    return rec
+
+
+def main():
+    browser.COOKIES = browser.Cookies()
+    user, todo = pages()
+    seal = {"session_id": "c" * 32, "user_id": user}
+    flow = {"steps": [{"path": todo[0][1], "cookie": lambda b: seal}] + [{"path": p} for _, p in todo[1:]]}
+    reference = browser.run(flow, ["reference"])
+    candidate = browser.run(flow, ["candidate"])
+    failures, kinds, statuses = [], Counter(), Counter()
+    for (kind, _), a, b in zip(todo, reference, candidate):
+        kinds[kind] += 1
+        statuses[a["status"]] += 1
+        problems = browser.diff(thrusterless(a), thrusterless(b))
+        if problems:
+            failures.append({"kind": kind, "problems": problems})
+    out = PROJECT / "parity/.snapshot/local-html.json"
+    out.write_text(json.dumps(failures, indent=1, ensure_ascii=False) + "\n")
+    os.chmod(out, 0o600)
+    print(f"Local Browser Parity: {len(todo) - len(failures)} of {len(todo)} pages pass ({', '.join(f'{k} {n}' for k, n in kinds.items())}); "
+          f"statuses {dict(statuses)}")
+    if failures:
+        print(f"  failing kinds: {dict(Counter(f['kind'] for f in failures))}; details in parity/.snapshot/local-html.json")
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

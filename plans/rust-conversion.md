@@ -369,6 +369,27 @@ Contracts found:
   `Accept-Ranges` dropped. A 1 to 32 byte header comment derived from the content pads each
   body against BREACH. Parity compares decoded bodies.
 
+Local tier (2026-11-24, real notes, the Reference on loopback): `parity/local-check` passes
+(HTTP 1,570 of 1,570; mutation parity; rollback with 43 blobs; read-side 785 of 785), and the
+new `parity/local-html` compares every page a signed-in user sees: 2,745 of 2,745 (every
+note's page, 80 index pages, filters, 14 tag filters, 30 searches, 97 edit and 97 versions
+pages), so Redcarpet's C core renders all 2,424 notes as Rails does.
+
+Performance gate (decision 12), `parity/bench` on the local tier, the Port as a release build,
+100 alternating rounds after 5 warm-up, one request at a time; passes:
+
+| Endpoint | Rails p50 / p95 | Port p50 / p95 | p95 ratio |
+|---|---|---|---|
+| Note list (`/notes`) | 32.1 / 40.6 ms | 8.1 / 9.7 ms | 0.24 |
+| Note page | 6.2 / 9.3 ms | 1.5 / 1.9 ms | 0.20 |
+| Search | 27.5 / 36.0 ms | 4.8 / 6.6 ms | 0.18 |
+| Retrieval (`/api/v1/passages`) | 392 / 430 ms | 20.8 / 23.9 ms | 0.06 |
+| Note save (body change) | 10.3 / 19.9 ms | 2.9 / 3.4 ms | 0.17 |
+
+Recorded without a target: resident memory after the run, the Rails process tree (Puma, Solid
+Queue, ONNX) 855 MiB, the Port 166 MiB; CPU during the run 82.8 s and 35.9 s; startup to a
+200 from `/up`, Rails behind Thruster 1.5 s, the Port under 0.3 s.
+
 Known differences, kept small and listed for the review: AES-CBC cookies (Rails before 5.2)
 read as no cookie; multipart text in charsets other than UTF-8, US-ASCII and Latin-1 is read
 as Latin-1; invalid UTF-8 anywhere in a POST body stops the Port's `_method` override, where
@@ -389,8 +410,8 @@ refused; Thruster's deflate bytes and padding are not reproduced, only its decis
    re-pin 1 (findings 1 and 2), pushing notes `main`, and step 6.
 6. In progress: sweep and purge, rollback rehearsal, local snapshot tier gates (done);
    sessions/CSRF/signed IDs, Markdown and the HTML views, the remaining API controllers, Active
-   Storage, static files, gzip (done, see "Step 6, second part"). Left: the local tier rerun on
-   the new routes, the browser suite in a real browser, the benchmark. Review before the
+   Storage, static files, gzip, the local tier rerun with its HTML pages, the benchmark (done,
+   see "Step 6, second part"). Left: the browser suite in a real browser. Review before the
    Switch.
 
 Record observed behavior, source locations, unresolved contracts and validation commands.
