@@ -911,6 +911,7 @@ dependencies = [
  "futures-util",
  "markdown",
  "rails_compat",
+ "regex",
  "retrieval",
  "routes",
  "serde",
