@@ -54,7 +54,7 @@ unsafe extern "C" fn zfree(_: libz_sys::voidpf, address: libz_sys::voidpf) {
 
 /// `Zlib::Deflate.new(Zlib::DEFAULT_COMPRESSION, -Zlib::MAX_WBITS)`, the
 /// data fed with NO_FLUSH, then `finish`.
-fn deflate(data: &[u8]) -> Vec<u8> {
+pub(crate) fn deflate(data: &[u8]) -> Vec<u8> {
     const Z_OK: c_int = 0;
     const Z_STREAM_END: c_int = 1;
     const Z_NO_FLUSH: c_int = 0;
@@ -97,7 +97,7 @@ fn deflate(data: &[u8]) -> Vec<u8> {
     out
 }
 
-fn crc32(data: &[u8]) -> u32 {
+pub(crate) fn crc32(data: &[u8]) -> u32 {
     // SAFETY: zlib reads `len` bytes from `data`.
     unsafe { libz_sys::crc32(0, data.as_ptr(), data.len() as libz_sys::uInt) as u32 }
 }

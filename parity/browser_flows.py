@@ -438,6 +438,15 @@ FLOWS["proxy and Thruster's cache"] = {"cache": True, "steps": [
     {"path": PROXY1.replace("677c", "777c") + "/whiteboard.png?n={nonce}"},
     {"path": "/icon.png?n={nonce}"},
     {"path": "/icon.png?n={nonce}"},
+    {"path": PROXY1 + "/whiteboard.png?g={nonce}", "headers": {"Accept-Encoding": "gzip"}},
+    {"path": PROXY1 + "/whiteboard.png?g={nonce}", "headers": {"Accept-Encoding": "gzip"}},
+    {"path": "/icon.svg?g={nonce}", "headers": {"Accept-Encoding": "gzip"}},
+    {"path": "/robots.txt?g={nonce}", "headers": {"Accept-Encoding": "gzip"}},
+    {"path": "/icon.png?g={nonce}", "headers": {"Accept-Encoding": "gzip"}},
+    {"path": "/icon.png?g={nonce}", "headers": {"Accept-Encoding": "gzip"}},
+    {"path": "/icon.png?g={nonce}"},
+    {"path": "/icon.png?g={nonce}", "headers": {"Accept-Encoding": "gzip", "Range": "bytes=0-9"}},
+    {"method": "HEAD", "path": "/icon.png?g={nonce}", "headers": {"Accept-Encoding": "gzip"}},
     {"path": "/robots.txt?n={nonce}"},
     {"path": "/robots.txt?n={nonce}", "headers": {"Range": "bytes=0-9"}},
     {"path": "/404?n={nonce}"},
@@ -452,6 +461,32 @@ FLOWS["proxy and Thruster's cache"] = {"cache": True, "steps": [
     {"method": "POST", "path": "/icon.png?p={nonce}"},
     {"path": "/assets/application-8b441ae0.css?n={nonce}"},
     {"path": "/assets/application-8b441ae0.css?n={nonce}"},
+]}
+
+# Thruster's gzip (the Port's own stage, decision 14): which requests and
+# responses are compressed, compared on decoded bodies.
+GZ = {"Accept-Encoding": "gzip"}
+FLOWS["gzip"] = {"steps": [
+    {"path": "/login", "headers": GZ},
+    {"path": "/login", "headers": {"Accept-Encoding": "GZIP"}},
+    {"path": "/login", "headers": {"Accept-Encoding": "br, gzip;q=0.5"}},
+    {"path": "/login", "headers": {"Accept-Encoding": "gzip;q=0"}},
+    {"path": "/login", "headers": {"Accept-Encoding": "x-gzip"}},
+    {"path": "/login", "headers": {"Accept-Encoding": "*"}},
+    {"path": "/login", "headers": {"Accept-Encoding": "deflate"}},
+    {"path": "/login", "headers": {"Accept-Encoding": "gzip", "Range": "bytes=0-10"}},
+    {"method": "HEAD", "path": "/login", "headers": GZ},
+    {"path": "/up", "headers": GZ},
+    {"path": "/nowhere-at-all", "headers": GZ},
+    {"path": "/api/v1/notes", "headers": {**ADA_TOKEN, **GZ}},
+    {"path": "/api/v1/notes/4", "headers": {**ADA_TOKEN, **GZ}},
+    {"path": "/api/v1/notes?per_page=1", "headers": {**ADA_TOKEN, **GZ}},
+    {"path": "/api/v1/notes", "headers": {"Accept-Encoding": "gzip"}},
+    {"path": BLOB1 + "/whiteboard.png", "headers": GZ},
+    {"path": "@location", "headers": GZ},
+    {"path": "@location", "headers": {**GZ, "Range": "bytes=0-3"}},
+    {"path": BLOB2 + "/anything.txt", "headers": GZ},
+    {"path": "@location", "headers": GZ},
 ]}
 
 FLOWS["downloads"] = {"steps": [

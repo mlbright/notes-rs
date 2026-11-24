@@ -293,7 +293,15 @@ def record(browser, labels, result):
             cookie = {"name": name, "attributes": attrs, "session": session}
     session = browser.session()
     stored = session.get("_csrf_token") if isinstance(session, dict) else None
-    headers = sorted((k, DISK_TOKEN.sub(disk_token, v) if k == "location" else v) for k, v in result["headers"] if k not in SKIP_HEADERS)
+    gzipped = dict(result["headers"]).get("content-encoding") == "gzip"
+    if gzipped:
+        # The deflate streams and BREACH padding differ by design, so the
+        # decoded body is compared, and whether the compressed size came in
+        # under Go's 2 KB buffer (Content-Length or chunked) is not.
+        import gzip as gz
+        result = {**result, "body": gz.decompress(result["body"])}
+    skip = SKIP_HEADERS | ({"transfer-encoding"} if gzipped else set())
+    headers = sorted((k, DISK_TOKEN.sub(disk_token, v) if k == "location" else v) for k, v in result["headers"] if k not in skip)
     ctype = dict(result["headers"]).get("content-type", "")
     body = canonical_html(result["body"], stored) if "html" in ctype and result["body"] else result["body"].decode("utf-8", "replace")
     if ctype.startswith("application/zip"):

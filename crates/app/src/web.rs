@@ -259,7 +259,16 @@ impl ThrusterCache {
 }
 
 /// Handles one request through the whole pipeline.
-pub fn handle(state: &State, mut request: Request) -> Response {
+pub fn handle(state: &State, request: Request) -> Response {
+    // Thruster's gzip stage wraps the rest, its cache included.
+    let head = request.method == "HEAD";
+    let accepts = crate::gzip::accepts_gzip(request.header("accept-encoding"));
+    let mut response = thruster(state, request);
+    crate::gzip::apply(head, accepts, &mut response);
+    response
+}
+
+fn thruster(state: &State, mut request: Request) -> Response {
     let started = Instant::now();
 
     // Thruster: its cache first, then query cleaning, then Rails.

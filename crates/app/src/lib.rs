@@ -10,6 +10,7 @@ pub mod attachments;
 pub mod controllers;
 pub mod direct_uploads;
 pub mod embedding;
+pub mod gzip;
 pub mod html;
 pub mod jobs;
 pub mod marcel;
