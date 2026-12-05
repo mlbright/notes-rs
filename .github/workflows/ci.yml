@@ -86,8 +86,29 @@ jobs:
         run: cargo fmt --all -- --check
       - name: Lint
         run: cargo clippy --workspace --all-targets -- -D warnings
+      # The int8 model's vectors depend on the CPU: ONNX Runtime picks its
+      # kernels by instruction set, so the committed vectors (captured on the
+      # production host) are recaptured from the Reference on this runner,
+      # and decision 7 (cosine >= 0.9999) compares the two implementations on
+      # one machine. The log shows how far Rails' own vectors moved.
+      - name: Reference embeddings on this CPU
+        run: |
+          bin/rails-to-rust oracle embeddings --script reference-tools/probes/embeddings.rb \
+            --output vectors/embeddings.json --force >/dev/null
+          python3 - <<'PY'
+          import json, math, struct, subprocess
+          def vectors(text):
+              cases = json.loads(text)["data"]
+              return [struct.unpack(f"<{len(h) // 8}f", bytes.fromhex(h))
+                      for h in (c["expected"]["vector"] for c in cases if isinstance(c["expected"], dict))]
+          def cosine(a, b):
+              return sum(x * y for x, y in zip(a, b)) / math.sqrt(sum(x * x for x in a) * sum(y * y for y in b))
+          committed = vectors(subprocess.check_output(["git", "show", "HEAD:vectors/embeddings.json"]))
+          here = vectors(open("vectors/embeddings.json").read())
+          print(f"Rails here vs Rails on the production host: lowest cosine {min(map(cosine, committed, here)):.9f}")
+          PY
       - name: Tests
-        run: cargo test --workspace
+        run: cargo test --workspace --no-fail-fast
 
       - name: Gates
         run: parity/gates
