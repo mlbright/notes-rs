@@ -476,6 +476,36 @@ Deployment facts gathered (read-only): notes-web runs Thruster on :3002 and Puma
 or audio yet (39 images, 5 application files, 2 texts). The Port's unit should copy that PATH so the
 two behave alike.
 
+## After the Switch
+
+The operator ran `make switch-to-port` on 2026-11-24 at 15:53; `notes-port.service` has served
+production since. By 2026-12-05: two reboots, no 5xx, the purge every night and the sweep every
+ten minutes. Never yet exercised in production: Retrieval, attachments, shares, trash and restore,
+versions, pin, bulk export, admin user changes. The `operations` contract awaits the operator.
+
+### CI runs the gates (2026-12-05)
+
+CI had run `cargo test` without the seed, so its only run failed and no rollback rehearsal ran
+in CI (decision 15). `.github/workflows/ci.yml` now installs the Ruby `reference/web/mise.toml`
+pins (`reference-tools/reference` takes `REFERENCE_RUBY_DIR`, as CI has no mise), the
+Reference's gems outside `reference/` (verify refuses an unclean Reference), builds the seed,
+starts both fixture servers, runs format, lint and tests visibly (verify hides their output),
+then `parity/gates`. All pass on GitHub's runner (UTC, a different CPU). Three host
+dependencies surfaced:
+
+- **Embeddings depend on the CPU.** ONNX Runtime picks int8 kernels by instruction set: on the
+  runner, Rails' own vectors differ from the committed ones (captured on the production host:
+  i5-8265U, AVX2, no VNNI) by a lowest cosine of 0.997931, exactly as the Port's do. CI
+  recaptures `vectors/embeddings.json` from the Reference before the tests, so decision 7
+  compares both implementations on one CPU. Moving production to another CPU would shift new
+  embeddings by as much under either implementation; re-embed everything after such a move.
+- **`http_cache_forever`'s Last-Modified** is `Time.new(2011, 1, 1).utc`, midnight in the local
+  zone. The Port had this host's value (05:00 GMT) fixed; it now asks mktime, as Ruby does
+  (production unchanged). Rollback-safe: no persisted data.
+- **Thruster frames an empty streamed response by a race** (chunked or `Content-Length: 0`, seen
+  both ways on CI for the proxy's 416); Browser Parity no longer compares `transfer-encoding`
+  when the body is empty.
+
 ## Work order
 
 1. Reference fixes in notes. Done, deployed 2026-11-22 (`21b47f0`, `d087cb0`).
