@@ -5,8 +5,10 @@ A step is {"method", "path", "form", "headers", "cookie"}; "form" and
 "cookie" seals a fixture session (test secret) before the request. Only
 synthetic seed users appear here (parity/build-seed).
 """
+from email.utils import formatdate
 from html import unescape
 from pathlib import Path
+import time
 
 BO = {"email": "bo@example.com", "password": "fixture-bo-password"}
 JSON = "application/json"
@@ -422,6 +424,10 @@ BLOB2 = "/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MiwicHVyIj
 BLOB3 = "/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MywicHVyIjoiYmxvYl9pZCJ9fQ==--47ccb5b08ffe5ca64141bd640a9eb3e9a732acd8"
 
 PROXY1 = BLOB1.replace("/redirect/", "/proxy/")
+# http_cache_forever's Last-Modified, Time.new(2011, 1, 1).utc: midnight in the
+# local zone both fixture servers share with this script (05:00 GMT in
+# America/Toronto, 00:00 GMT on a UTC host such as CI).
+FOREVER = formatdate(time.mktime((2011, 1, 1, 0, 0, 0, 0, 0, -1)), usegmt=True)
 
 FLOWS["proxy and Thruster's cache"] = {"cache": True, "steps": [
     {"path": PROXY1 + "/whiteboard.png?n={nonce}", "headers": {"Range": "bytes=2-5"}},
@@ -434,7 +440,7 @@ FLOWS["proxy and Thruster's cache"] = {"cache": True, "steps": [
     {"method": "HEAD", "path": PROXY1 + "/whiteboard.png?n={nonce}"},
     {"path": PROXY1 + "/whiteboard.png?disposition=attachment&n={nonce}"},
     {"path": PROXY1 + "/whiteboard.png?n={nonce}&disposition=attachment"},
-    {"path": PROXY1 + "/whiteboard.png?m={nonce}", "headers": {"If-Modified-Since": "Sat, 01 Jan 2011 05:00:00 GMT"}},
+    {"path": PROXY1 + "/whiteboard.png?m={nonce}", "headers": {"If-Modified-Since": FOREVER}},
     {"path": PROXY1.replace("677c", "777c") + "/whiteboard.png?n={nonce}"},
     {"path": "/icon.png?n={nonce}"},
     {"path": "/icon.png?n={nonce}"},

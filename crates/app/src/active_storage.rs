@@ -15,6 +15,28 @@ use serde_json::Value;
 use crate::state::State;
 use crate::web::{Context, DEFAULT_HEADERS, Failure, Response};
 
+/// `http_cache_forever`'s Last-Modified, `Time.new(2011, 1, 1).utc`: midnight
+/// on 2011-01-01 in the process's local zone (TZ, else /etc/localtime), as
+/// Ruby resolves it. Production's unit sets no TZ, so it follows the host
+/// (America/Toronto: 05:00 GMT); a UTC host gives 00:00 GMT.
+fn forever_last_modified() -> &'static str {
+    static VALUE: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    VALUE.get_or_init(|| {
+        // SAFETY: `tm` is a zeroed broken-down time with the date set and
+        // tm_isdst = -1 (let the zone decide); mktime reads and normalizes it.
+        let secs = unsafe {
+            let mut tm: libc::tm = std::mem::zeroed();
+            tm.tm_year = 2011 - 1900;
+            tm.tm_mday = 1;
+            tm.tm_isdst = -1;
+            libc::mktime(&mut tm)
+        };
+        // mktime gives -1 only for a time it cannot represent; 2011 always is.
+        let secs = u64::try_from(secs).unwrap_or(1_293_840_000);
+        crate::static_files::http_date(std::time::UNIX_EPOCH + std::time::Duration::from_secs(secs))
+    })
+}
+
 /// `ActiveStorage.content_types_allowed_inline` (vectors/storage.json).
 pub const ALLOWED_INLINE: &[&str] = &[
     "image/webp",
@@ -238,9 +260,7 @@ pub fn proxy(state: &State, ctx: &Context<'_>) -> Result<Response, Failure> {
     use sha2::Digest;
     let hex: String = sha2::Sha256::digest(fullpath.as_bytes()).iter().map(|b| format!("{b:02x}")).collect();
     let etag = format!("W/\"{}\"", &hex[..32]);
-    // `Time.new(2011, 1, 1).utc`: midnight in the server's local zone, which
-    // on this host (no TZ in the unit) is America/Toronto.
-    let last_modified = "Sat, 01 Jan 2011 05:00:00 GMT";
+    let last_modified = forever_last_modified();
     let fresh = match ctx.request.header("if-none-match") {
         Some(tags) => {
             tags == "*" || tags.split(',').map(str::trim).any(|t| t == etag || t.strip_prefix("W/") == Some(etag.trim_start_matches("W/")))
