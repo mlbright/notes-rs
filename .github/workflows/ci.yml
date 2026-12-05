@@ -68,6 +68,9 @@ jobs:
         run: |
           mkdir -p parity/.seed/logs
           nohup reference-tools/serve >parity/.seed/logs/reference.log 2>&1 &
+          # build-seed leaves the Reference on the seed; the candidate's copy
+          # is made by reset.
+          parity/reset candidate
           parity/port start
           for _ in $(seq 1 120); do
             curl -fs -o /dev/null http://127.0.0.1:7071/up && exit 0
