@@ -300,7 +300,11 @@ def record(browser, labels, result):
         # under Go's 2 KB buffer (Content-Length or chunked) is not.
         import gzip as gz
         result = {**result, "body": gz.decompress(result["body"])}
-    skip = SKIP_HEADERS | ({"transfer-encoding"} if gzipped else set())
+    # An empty body's framing (chunked, or Content-Length: 0) is invisible to
+    # clients, and Thruster picks it by a race: for an empty streamed
+    # response (the proxy's 416) its first flush timer either fires before
+    # the copy ends (chunked) or not. Seen both ways on CI with the same code.
+    skip = SKIP_HEADERS | ({"transfer-encoding"} if gzipped or not result["body"] else set())
     headers = sorted((k, DISK_TOKEN.sub(disk_token, v) if k == "location" else v) for k, v in result["headers"] if k not in skip)
     ctype = dict(result["headers"]).get("content-type", "")
     body = canonical_html(result["body"], stored) if "html" in ctype and result["body"] else result["body"].decode("utf-8", "replace")
