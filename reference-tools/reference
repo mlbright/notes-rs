@@ -8,13 +8,21 @@
 # - fixture databases and blobs in reference/web/storage, which the notes
 #   repository ignores. The production checkout is never read or written.
 #
+# Ruby is the one reference/web/mise.toml pins, found through mise, or the
+# installation REFERENCE_RUBY_DIR names (CI, which has no mise; it installs
+# the version mise.toml pins).
+#
 # Usage: reference-tools/reference bin/rails runner script.rb
 #        reference-tools/reference bundle exec rails runner {script}
 set -euo pipefail
 
 project="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 app="${project}/reference/web"
-ruby_dir="$(cd "${app}" && mise where ruby)"
+if [[ -n "${REFERENCE_RUBY_DIR:-}" ]]; then
+  ruby_dir="${REFERENCE_RUBY_DIR}"
+else
+  ruby_dir="$(cd "${app}" && mise where ruby)"
+fi
 
 if [[ -e "${app}/config/master.key" ]]; then
   echo "error: ${app}/config/master.key exists; fixtures must not hold production keys" >&2

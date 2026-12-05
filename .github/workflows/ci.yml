@@ -1,15 +1,92 @@
-name: Rust checks
+name: Gates
 on: [push, pull_request]
 jobs:
-  rust:
+  # Every gate the Switch rests on, on the synthetic fixtures (parity/gates):
+  # format, lint and tests, the rollback rehearsal, HTTP and mutation parity,
+  # Browser Parity over HTTP and in a real browser, and the switch rehearsal.
+  # The pinned Reference runs here as the fixture runtime, so the seed and the
+  # Rails side of every comparison are built fresh from reference/.
+  gates:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      # Gems live outside reference/: verify refuses a Reference checkout with
+      # untracked files.
+      BUNDLE_PATH: ${{ github.workspace }}/../bundle
+      BUNDLE_FROZEN: "true"
     steps:
       - uses: actions/checkout@v7
         with:
           submodules: recursive
+
+      # libvips and ffprobe analyze attachments on both sides; sqlite3 and
+      # rsync move fixture state.
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends sqlite3 rsync libvips-tools ffmpeg
+
+      - name: The Reference's Ruby version
+        id: ruby
+        run: echo "version=$(sed -n 's/^ruby = "\(.*\)"$/\1/p' reference/web/mise.toml)" >> "$GITHUB_OUTPUT"
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ steps.ruby.outputs.version }}
+          # Takes Bundler's version from the Reference's Gemfile.lock.
+          working-directory: reference/web
+      - name: Point the fixture runtime at that Ruby
+        run: echo "REFERENCE_RUBY_DIR=$(dirname "$(dirname "$(command -v ruby)")")" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ env.BUNDLE_PATH }}
+          key: gems-${{ runner.os }}-${{ steps.ruby.outputs.version }}-${{ hashFiles('reference/web/Gemfile.lock') }}
+      - name: Reference gems
+        working-directory: reference/web
+        run: bundle install --jobs 4
+
+      - uses: actions/cache@v4
+        with:
+          path: reference/web/vendor/models
+          key: model-${{ hashFiles('reference/web/app/models/retrieval/embedder.rb') }}
+      - name: Synthetic seed (model, databases, assets)
+        run: parity/build-seed
+      - name: ONNX Runtime from the Reference's gem
+        run: reference-tools/vendor-onnxruntime
+
       - run: rustup toolchain install 1.100.0 --profile minimal --component rustfmt --component clippy
-      - run: cargo fmt --all -- --check
-      - run: cargo clippy --workspace --all-targets -- -D warnings
-      - run: cargo test --workspace
-      # This job checks Rust only. Add isolated fixtures and bin/rails-to-rust verify
-      # before treating CI as migration/cutover evidence.
+      - uses: Swatinem/rust-cache@v2
+
+      # parity/real-browser drives this Chromium build over the DevTools
+      # protocol with Node's built-in WebSocket.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Headless Chromium
+        run: npx -y playwright@1.63.0 install --with-deps chromium-headless-shell
+
+      - name: Start the fixture servers
+        run: |
+          mkdir -p parity/.seed/logs
+          nohup reference-tools/serve >parity/.seed/logs/reference.log 2>&1 &
+          parity/port start
+          for _ in $(seq 1 120); do
+            curl -fs -o /dev/null http://127.0.0.1:7071/up && exit 0
+            sleep 1
+          done
+          echo "error: the Reference did not start" >&2
+          cat parity/.seed/logs/reference.log >&2
+          exit 1
+
+      - name: Gates
+        run: parity/gates
+      - name: Verify log
+        if: failure()
+        run: cat parity/.seed/logs/verify.log || true
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: gate-logs
+          path: |
+            parity/.seed/logs/
+            parity/results/
+          if-no-files-found: ignore
