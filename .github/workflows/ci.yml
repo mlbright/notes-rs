@@ -80,6 +80,15 @@ jobs:
           cat parity/.seed/logs/reference.log >&2
           exit 1
 
+      # verify runs these again but hides their output (Reference boot logs
+      # can hold secrets); here they run first, where failures are readable.
+      - name: Format
+        run: cargo fmt --all -- --check
+      - name: Lint
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Tests
+        run: cargo test --workspace
+
       - name: Gates
         run: parity/gates
       - name: Verify log
