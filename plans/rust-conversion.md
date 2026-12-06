@@ -423,7 +423,7 @@ rollback (decision 15).
 
 | Item | Status | Evidence |
 |---|---|---|
-| Contract ledger | seven verified by the operator (2026-11-24): sessions, routing, data, mutations, views, storage, jobs; `realtime` not applicable; `operations` implemented, to verify once the deployment has run (`install-port` first exercises the unit's sandboxing) | `plans/contracts.json`; `bin/rails-to-rust doctor` passes but for operations |
+| Contract ledger | seven verified by the operator (2026-11-24): sessions, routing, data, mutations, views, storage, jobs; `realtime` not applicable; `operations` verified 2026-12-05, once the deployment had run (see After the Switch) | `plans/contracts.json`; `bin/rails-to-rust doctor` passes |
 | Configured gates | pass | `parity/gates`: verify (format, lint, tests, rollback, HTTP and mutation parity), Browser Parity 748, real browser 82, switch rehearsal 21 |
 | Local tier (real notes) | pass | `parity/local-check` 1,570 + rollback 785, `parity/local-html` 2,745 |
 | Rails → Port → Rails on copies | pass | `parity/switch-rehearsal`: sessions, open forms (edit, upload) and API tokens cross both ways; Rails reads every row and file |
@@ -480,8 +480,16 @@ two behave alike.
 
 The operator ran `make switch-to-port` on 2026-11-24 at 15:53; `notes-port.service` has served
 production since. By 2026-12-05: two reboots, no 5xx, the purge every night and the sweep every
-ten minutes. Never yet exercised in production: Retrieval, attachments, shares, trash and restore,
-versions, pin, bulk export, admin user changes. The `operations` contract awaits the operator.
+ten minutes. Never yet exercised in production: attachments, shares, trash and restore,
+versions, pin, bulk export, admin user changes. Retrieval was first used through the MCP on
+2026-12-05: hybrid ranking, every passage embedded, including those of notes created since the
+Switch.
+
+The operator verified the `operations` contract on 2026-12-05 on that record: the unit under its
+sandboxing, readiness on `/up` at the Switch, the jobs on schedule and the request log as metrics,
+with drain, the switch both ways and the rollback rehearsal rehearsed. `make switch-to-rails` has
+not run in production. With every contract verified or not applicable, `parity/gates` runs the
+strict `verify` (no `--partial`).
 
 ### CI runs the gates (2026-12-05)
 

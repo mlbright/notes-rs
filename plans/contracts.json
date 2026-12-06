@@ -101,7 +101,7 @@
     {
       "id": "operations",
       "description": "Environment, readiness, deployment, metrics and rollback rehearsal",
-      "status": "implemented",
+      "status": "verified",
       "evidence": [
         "vectors/runtime.json",
         "parity/rollback",
@@ -112,9 +112,11 @@
         "parity/switch-rehearsal",
         "parity/concurrency",
         "parity/gates",
-        "crates/app/src/log.rs"
+        "crates/app/src/log.rs",
+        ".github/workflows/ci.yml",
+        "plans/rust-conversion.md"
       ],
-      "notes": "Rollback rehearsal configured and passing: Rails reads the Port-written scenario state through Active Record exactly as its own (rows, files, checksums, migrations, FTS integrity) and read-side Parity passes on it. Readiness, drain, deployment units and metrics are pending."
+      "notes": "Verified by the operator (2026-12-05) after production ran the Port from the Switch on 2026-11-24 (plan, After the Switch): notes-port.service under its sandboxing through two reboots, no 5xx, readiness on /up at the Switch, the nightly purge and ten-minute sweep, and one journal line per request as the metrics. SIGTERM drain and the switch both ways are rehearsed. Rollback rehearsal passes on every CI run: Rails reads the Port-written scenario state through Active Record exactly as its own (rows, files, checksums, migrations, FTS integrity) and read-side Parity passes on it. make switch-to-rails has not run in production."
     }
   ]
 }
