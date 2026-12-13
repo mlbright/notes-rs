@@ -207,6 +207,34 @@ make switch-to-rails  # Port → Rails
 - If the Port does not answer `/up` within a minute, `switch-to-port` switches
   back to Rails by itself.
 
+## Running the Port on the Caddy machine (ARM)
+
+The Port can serve `~/notes` on an ARM machine that has no Ruby, Rust or
+compiler. This machine builds it; `deploy/ship-port.sh HOST` copies the program
+and ONNX Runtime to `~/notes/port/`, plus the compiled assets and embedding
+model, and renders `notes-port.service` listening on `127.0.0.1:3002`. It does
+not start or enable the unit, but restarts it if it is running, so the same
+command deploys later versions.
+
+Don't build on the host: the build needs about 1.6 GB of memory.
+
+Moving production there (rehearse first, with a restore from S3 into `~/notes`):
+
+1. Here: `sudo systemctl disable --now notes-backup.timer notes-port`. The
+   backup timer must stay off: both machines write to the same Backup Mirror,
+   and an hourly run here would replace the new data with the old.
+2. Copy `web/storage/` with `rsync -a --delete` after the clean stop, leaving
+   out `*.sqlite3-wal` and `*.sqlite3-shm`, and compare checksums.
+3. There: `sudo systemctl enable --now notes-port`, then check `/up`.
+4. There: point Caddy's `reverse_proxy` at `http://127.0.0.1:3002` and reload.
+5. There: `deploy/install-backup.sh --no-provision`, then start
+   `notes-backup.service` once and check its journal.
+
+Going back is the same in reverse, including copying `web/storage/` back.
+
+Keep the stored embeddings: they differ slightly between CPUs, but the ones
+made on x86 rank closest to before, and new notes are embedded where they run.
+
 ## Backups
 
 `notes-backup.timer` runs `deploy/backup-s3.sh` every hour. It keeps a **Backup

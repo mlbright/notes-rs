@@ -44,7 +44,10 @@ RENDER = sed \
 	-e 's|@APP_DIR@|$(APP_DIR)|g' \
 	-e 's|@WEB_DIR@|$(WEB_DIR)|g' \
 	-e 's|@RUBY_DIR@|$(RUBY_DIR)|g' \
-	-e 's|@PORT_DIR@|$(PORT_DIR)|g' \
+	-e 's|@RUBY_PATH@|$(RUBY_DIR)/bin:|g' \
+	-e 's|@PORT_EXE@|$(PORT_DIR)/target/release/notes|g' \
+	-e 's|@ORT_LIB@|$(PORT_DIR)/vendor/onnxruntime/libonnxruntime.so|g' \
+	-e 's|@BIND@|0.0.0.0|g' \
 	-e 's|@SERVICE_USER@|$(SERVICE_USER)|g'
 
 .PHONY: help install install-deps install-web install-backup backup update restart status logs check-ruby check-secret-key-base lint format check-shell-tools check-port-pin build-port install-port switch-to-port switch-to-rails

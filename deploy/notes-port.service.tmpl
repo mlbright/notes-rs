@@ -1,10 +1,10 @@
 # Template for /etc/systemd/system/notes-port.service: the Rust Port (ADR 0004)
 # serving this checkout in place of notes-web.
 #
-# This file is NOT installed verbatim: `make install-port` substitutes the
-# @PLACEHOLDER@ values (repo paths, mise Ruby path, service user) and writes
-# the result to /etc/systemd/system. Never edit the installed unit by hand —
-# change this template and re-run `make install-port`.
+# This file is NOT installed verbatim: `make install-port` (on this machine) or
+# `deploy/ship-port.sh` (on another one) substitutes the @PLACEHOLDER@ values
+# and writes the result to /etc/systemd/system. Never edit the installed unit
+# by hand — change this template and re-run whichever installed it.
 #
 # Only one of notes-web and notes-port runs: each conflicts with the other, and
 # `make switch-to-port` / `make switch-to-rails` change which one is enabled.
@@ -20,7 +20,7 @@ Type=simple
 User=@SERVICE_USER@
 Group=@SERVICE_USER@
 WorkingDirectory=@WEB_DIR@
-ExecStart=@PORT_DIR@/target/release/notes
+ExecStart=@PORT_EXE@
 Restart=on-failure
 RestartSec=5
 SyslogIdentifier=notes-port
@@ -28,17 +28,17 @@ SyslogIdentifier=notes-port
 # Environment
 # The same PATH as notes-web, so both find the same tools (ffprobe, used for
 # video and audio analysis, is not on it).
-Environment=PATH=@RUBY_DIR@/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-# Thruster's port, on all interfaces: the reverse proxy on the Caddy machine
-# connects over Tailscale. The Port does Thruster's work itself (its response
-# cache and gzip).
+Environment=PATH=@RUBY_PATH@/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+# Thruster's port. The Port does Thruster's work itself (its response cache and
+# gzip). It listens on all interfaces when the reverse proxy connects over
+# Tailscale, and on loopback only when Caddy runs on the same machine.
 Environment=PORT=3002
-Environment=BIND=0.0.0.0
+Environment=BIND=@BIND@
 # Rails' state, public files and embedding model, served in place.
 Environment=NOTES_STORAGE=@WEB_DIR@/storage
 Environment=NOTES_PUBLIC=@WEB_DIR@/public
 Environment=NOTES_MODELS=@WEB_DIR@/vendor/models
-Environment=ORT_DYLIB_PATH=@PORT_DIR@/vendor/onnxruntime/libonnxruntime.so
+Environment=ORT_DYLIB_PATH=@ORT_LIB@
 # APP_HOST and SECRET_KEY_BASE, shared with Rails so sessions carry over.
 EnvironmentFile=-@WEB_DIR@/.env
 
