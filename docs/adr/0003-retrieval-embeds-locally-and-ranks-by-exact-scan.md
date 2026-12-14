@@ -4,7 +4,10 @@ Date: 2026-10-12
 
 ## Status
 
-Accepted
+Accepted. Amended 2026-12-13 by ADR 0005: the decision stands, but what it says
+about Puma, Solid Queue and Ruby's GVL went with Rails. The app embeds notes on
+a background thread and queries inline, and `make ship` installs the model in
+`port/models`.
 
 ## Context
 

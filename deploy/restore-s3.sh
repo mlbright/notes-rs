@@ -2,7 +2,7 @@
 #
 # Restore the latest Backup Mirror from S3 into a directory, then re-apply
 # the Metadata Manifest (file modes and symlinks). Afterwards, run
-# `make install && make update` in the restored directory.
+# `make install` in the restored directory.
 #
 # Usage:
 #   S3_BUCKET=<bucket> [S3_PREFIX=notes] deploy/restore-s3.sh [--force] [--profile NAME] [--env FILE] TARGET_DIR
@@ -15,8 +15,8 @@
 #
 #   aws [--profile NAME] s3 cp s3://<bucket>/notes/tree/deploy/restore-s3.sh . && chmod +x restore-s3.sh
 #
-# Guards: refuses while notes-web is running on this machine, and refuses to
-# overwrite existing production databases in TARGET_DIR without --force.
+# Guards: refuses to overwrite an existing production database in TARGET_DIR
+# without --force, and refuses that while the Notes service runs here.
 # Never deletes files in TARGET_DIR.
 #
 # Restores the latest state only. For point-in-time recovery of individual
@@ -73,17 +73,19 @@ s3() {
   aws ${profile:+--profile "${profile}"} s3 "$@"
 }
 
-if systemctl is-active --quiet notes-web.service 2>/dev/null; then
-  echo "error: notes-web.service is running here; stop it first" >&2
-  exit 1
-fi
-
 mkdir -p "${target}"
 target=$(cd "${target}" && pwd)
 
-if [[ ${force} != 1 ]] && compgen -G "${target}/web/storage/production*.sqlite3" >/dev/null; then
-  echo "error: ${target} already has production databases; use --force to overwrite" >&2
-  exit 1
+database="${target}/storage/production.sqlite3"
+if [[ -f ${database} ]]; then
+  if [[ ${force} != 1 ]]; then
+    echo "error: ${target} already has a production database; use --force to overwrite" >&2
+    exit 1
+  fi
+  if systemctl is-active --quiet notes-port.service 2>/dev/null; then
+    echo "error: notes-port.service is running here; stop it first" >&2
+    exit 1
+  fi
 fi
 
 manifest=$(mktemp)
@@ -96,9 +98,8 @@ echo "  $(head -n 1 "${manifest}" | sed 's/^# //')"
 s3 sync "${SRC}/tree/" "${target}/" --only-show-errors
 echo "  Downloaded files"
 
-# Stale SQLite sidecars would be replayed into the restored snapshots.
-rm -f "${target}"/web/storage/production*.sqlite3-wal \
-  "${target}"/web/storage/production*.sqlite3-shm
+# Stale SQLite sidecars would be replayed into the restored snapshot.
+rm -f "${database}-wal" "${database}-shm"
 
 # Files and symlinks first, then directories deepest-first, so a restrictive
 # directory mode never blocks the entries beneath it.
@@ -129,6 +130,5 @@ cat <<MSG
 
 Restore complete. Next:
   cd ${target}
-  make install     # systemd units (backup timer uses the restored deploy/backup.env)
-  make update      # gems, migrations, assets, start notes-web
+  make install     # systemd units; starts the app and the hourly backup
 MSG

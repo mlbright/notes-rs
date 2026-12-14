@@ -28,7 +28,6 @@
 set -Eeuo pipefail
 
 APP_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-WEB_DIR="${APP_DIR}/web"
 DEPLOY_DIR="${APP_DIR}/deploy"
 ENV_FILE="${DEPLOY_DIR}/backup.env"
 SYSTEMD_DIR=/etc/systemd/system
@@ -242,7 +241,6 @@ done
 
 # --- systemd units (Generated Units: never edit the installed copies) ---
 sed -e "s|@APP_DIR@|${APP_DIR}|g" \
-  -e "s|@WEB_DIR@|${WEB_DIR}|g" \
   -e "s|@SERVICE_USER@|${SERVICE_USER}|g" \
   "${DEPLOY_DIR}/notes-backup.service.tmpl" |
   sudo tee "${SYSTEMD_DIR}/notes-backup.service" >/dev/null

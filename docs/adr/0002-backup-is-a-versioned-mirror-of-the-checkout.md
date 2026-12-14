@@ -4,7 +4,9 @@ Date: 2026-09-24
 
 ## Status
 
-Accepted
+Accepted. Amended 2026-12-13 by ADR 0005: one database instead of four, under
+`storage/`; the installed program is in the mirror, so a restore needs only
+`make install`.
 
 ## Context
 

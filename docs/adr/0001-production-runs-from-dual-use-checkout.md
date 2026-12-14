@@ -8,6 +8,10 @@ Accepted. Amended 2026-09-25: Puma listens on all interfaces, not loopback
 only. (It always had: `rails server` binds 0.0.0.0 whenever `PORT` is set,
 regardless of `config/puma.rb`.)
 
+Amended 2026-12-13 by ADR 0005: production is still one self-contained checkout
+in the operator's home directory, but on a machine of its own, no longer the
+development workspace; and the app listens on loopback, with Caddy beside it.
+
 ## Context
 
 The original deployment model rsynced the repo to `/opt/notes/web`, ran the app

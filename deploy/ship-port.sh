@@ -1,24 +1,24 @@
 #!/usr/bin/env bash
 #
-# Build the Rust Port for an ARM host and install it in that host's checkout.
+# Build the Notes app for an ARM host and install it in that host's checkout.
 #
-# The host needs no Rust, Ruby or compiler: the Port is cross-compiled here and
-# copied over with the files it loads, all from the Port's checkout: ONNX
-# Runtime, the embedding model and public/. Nothing comes from the Rails app.
-# Run it again to deploy a new version of the Port.
+# The host needs no Rust or compiler: the app is cross-compiled here and copied
+# over with the files it loads, all from its own repository (notes-rust). Run
+# it again to deploy a new version.
 #
 # Usage: deploy/ship-port.sh HOST
 #
-#   ~/notes/port/               on HOST: the program, ONNX Runtime, REVISION
-#   ~/notes/web/public/         styles, scripts, icons and error pages
-#   ~/notes/web/vendor/models/  embedding model
+#   ~/notes/port/          on HOST: the program (notes), libonnxruntime.so, and
+#                          REVISION, the notes-rust commit they come from
+#   ~/notes/port/public/   styles, scripts, icons and error pages
+#   ~/notes/port/models/   the embedding model
 #
 # It renders notes-port.service there, listening on loopback only, and restarts
 # the unit if it is running. It never starts, enables or stops it otherwise,
-# and never touches the databases or attachments.
+# and never touches the database or attachments.
 #
 # Environment:
-#   PORT_DIR  the Port's checkout (default: notes-rust beside this one)
+#   PORT_DIR  the notes-rust checkout (default: beside this one)
 
 set -Eeuo pipefail
 
@@ -52,7 +52,7 @@ remote() {
 home=$(remote pwd)
 app="${home}/notes"
 user=$(remote id -un)
-remote test -d "${app}/web/storage" || die "no ${app}/web/storage on ${host}; restore the checkout first"
+remote test -f "${app}/storage/production.sqlite3" || die "no ${app}/storage/production.sqlite3 on ${host}; restore the checkout first"
 command -v zig >/dev/null || die "zig not found (it links the ARM build)"
 git -C "${PORT_DIR}" diff --quiet HEAD -- || die "${PORT_DIR} has uncommitted changes"
 "${PORT_DIR}/bin/build-assets" --check
@@ -64,12 +64,10 @@ if [[ $("${CACHE}/tools/bin/cargo-zigbuild" --version 2>/dev/null) != "cargo-zig
   log "Installing cargo-zigbuild ${ZIGBUILD_VERSION} in ${CACHE}/tools"
   cargo install --quiet --locked --root "${CACHE}/tools" --version "${ZIGBUILD_VERSION}" cargo-zigbuild
 fi
-log "Building the Port ${revision:0:7} for ${TARGET}"
+log "Building notes ${revision:0:7} for ${TARGET}"
 (
   cd "${PORT_DIR}"
   rustup target add "${TARGET}" 2>/dev/null
-  # A target directory of its own: on the laptop, production may be running
-  # ${PORT_DIR}/target/release/notes.
   PATH="${CACHE}/tools/bin:${PATH}" CARGO_TARGET_DIR="${CACHE}/target" \
     cargo zigbuild --quiet --release -p notes --target "${TARGET}.${GLIBC}"
 )
@@ -85,20 +83,15 @@ mkdir "${stage}/port"
 cp "${CACHE}/target/${TARGET}/release/notes" "${stage}/port/notes"
 cp "${ort}" "${stage}/port/libonnxruntime.so"
 echo "${revision}" >"${stage}/port/REVISION"
-log "Copying the Port and its files to ${host}:${app}"
-# rsync replaces each file by rename, so a running Port keeps its own copy.
+log "Copying it to ${host}:${app}/port"
+# rsync replaces each file by rename, so a running app keeps its own copy.
 rsync -a "${stage}/port/" "${host}:${app}/port/"
-rsync -a --delete "${PORT_DIR}/public/" "${host}:${app}/web/public/"
-remote mkdir -p "${app}/web/vendor/models"
-rsync -a --delete "${models}/" "${host}:${app}/web/vendor/models/"
+rsync -a --delete "${PORT_DIR}/public/" "${host}:${app}/port/public/"
+rsync -a --delete "${models}/" "${host}:${app}/port/models/"
 
 # --- Unit ---
 sed \
-  -e "s|@WEB_DIR@|${app}/web|g" \
-  -e "s|@PORT_EXE@|${app}/port/notes|g" \
-  -e "s|@ORT_LIB@|${app}/port/libonnxruntime.so|g" \
-  -e "s|@RUBY_PATH@||g" \
-  -e "s|@BIND@|127.0.0.1|g" \
+  -e "s|@APP_DIR@|${app}|g" \
   -e "s|@SERVICE_USER@|${user}|g" \
   "${DEPLOY_DIR}/notes-port.service.tmpl" >"${stage}/notes-port.service"
 if grep -v '^#' "${stage}/notes-port.service" | grep -q '@[A-Z_]*@'; then
@@ -112,8 +105,8 @@ if remote systemctl is-active --quiet notes-port.service; then
   remote sudo -n systemctl restart notes-port.service
   # shellcheck disable=SC2016
   remote 'for i in $(seq 1 60); do curl -fs -o /dev/null http://127.0.0.1:3002/up && exit 0; sleep 1; done; exit 1' ||
-    die "the Port did not answer /up; see: ssh ${host} journalctl -u notes-port -e"
-  log "Restarted; the Port ${revision:0:7} is answering on ${host}"
+    die "the app did not answer /up; see: ssh ${host} journalctl -u notes-port -e"
+  log "Restarted; notes ${revision:0:7} is answering on ${host}"
 else
   log "notes-port is not running on ${host}; left as it is"
 fi

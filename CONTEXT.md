@@ -6,30 +6,29 @@ this free of implementation detail; it defines _words_, not designs.
 ## Deployment & operations
 
 - **Production State** — Everything that must survive a machine move for
-  production to continue: the four SQLite databases, Active Storage blobs, the
-  Rails master key, the application environment file, and the backup
-  credentials. By decision, all Production State lives inside the repository
-  directory; the only artifact outside it is the installed systemd unit, which
-  contains no state.
+  production to continue: the database, the attachment files, the application
+  environment file, and the backup credentials. By decision, all Production
+  State lives inside the repository directory; the only artifacts outside it are
+  the Generated Units, which contain no state.
 
-- **Dual-Use Checkout** — The single working tree that is simultaneously the
-  development workspace and the running production deployment. There is no
-  separate "deployed copy": production runs whatever the working tree contains
-  at service start.
+- **Production Checkout** — The working tree of this repository on the
+  production machine, holding the Production State and the installed program.
+  Changes are made elsewhere and reach it by pulling (scripts and docs) or by a
+  Ship (the app). Avoid: dual-use checkout, which it was until Rails was
+  retired.
 
 - **Generated Unit** — A systemd unit file installed into `/etc/systemd/system`
-  by `make install`, produced from a template in the repo with machine-specific
-  values (paths, Ruby location) baked in. Generated Units are artifacts, never
-  edited in place; the template is the source of truth.
+  from a template in the repo, with machine-specific values (path, user) baked
+  in. Generated Units are artifacts, never edited in place; the template is the
+  source of truth.
 
 - **Cold Cutover** — The migration procedure for moving production between
-  machines: stop the service on the old machine, copy Production State, migrate,
-  start here. Consistency comes from the stop, not from online backup tooling.
+  machines: stop the service on the old machine, copy Production State, start on
+  the new one. Consistency comes from the stop, not from online backup tooling.
 
-- **Update** — Making the running service reflect the current working tree:
-  install gems and the embedding model, migrate databases, precompile assets,
-  restart. Explicitly excludes git operations; what the tree contains is the
-  operator's business.
+- **Ship** — Building a committed version of the app on another machine,
+  installing it with the files it loads in the Production Checkout, and
+  restarting the service. Never touches Production State. Avoid: update.
 
 - **Backup Mirror** — The off-site copy of the repository directory, minus
   Ephemeral Files, kept current by incremental sync. It always reflects the
@@ -37,36 +36,39 @@ this free of implementation detail; it defines _words_, not designs.
   deleted versions for a bounded window, not from repeated full copies.
 
 - **Ephemeral File** — Anything in the repository directory that can be
-  regenerated or is worthless after a restart (temp files, logs, compiled
-  assets, installed dependencies, test/development databases, SQLite WAL
-  sidecars). Excluded from the Backup Mirror by an explicit list, not by
-  `.gitignore` — gitignored does not mean ephemeral.
+  regenerated or is worthless after a restart (installed dependencies, build
+  output, SQLite WAL sidecars). Excluded from the Backup Mirror by an explicit
+  list, not by `.gitignore` — gitignored does not mean ephemeral. The installed
+  program is not one: a restore should run without building anything.
 
-- **Database Snapshot** — A consistent point-in-time copy of a live SQLite
-  database, taken while the service runs. The Backup Mirror holds snapshots,
-  never the live database files, placed where the live files belong so a restore
-  needs no translation.
+- **Database Snapshot** — A consistent point-in-time copy of the live
+  database, taken while the service runs. The Backup Mirror holds the snapshot,
+  never the live file, placed where the live file belongs so a restore needs no
+  translation.
 
 - **Metadata Manifest** — The record, stored with the Backup Mirror, of the file
   modes and symlinks that the object store cannot represent. A restore is only
   exact once the manifest has been re-applied.
 
-## Rust port
+## Rust port (finished)
+
+Rails was retired on 2026-12-13 (ADR 0005). These words remain in ADR 0004, in
+the app's comments, and in the record of the conversion.
 
 - **Reference** — The Rails implementation of the Notes system at a pinned
   commit, treated as the authority on behaviour: where the Port and the
   Reference disagree, the Port is wrong unless the difference was chosen
   deliberately. Avoid: original, legacy app.
 
-- **Port** — The Rust reimplementation of the Notes system. It is a candidate
-  replacement for the Reference: it runs against the same Production State,
-  unchanged, so either one can serve production and switching between them in
-  either direction loses nothing. Avoid: clone, rewrite.
+- **Port** — The Rust reimplementation of the Notes system, which ran against
+  the same Production State as the Reference. It is now simply the app.
+  Avoid: clone, rewrite.
 
 - **Parity** — The Port and the Reference producing the same outcome for the
   same request against the same starting state: the same response and the same
   resulting Production State. Each surface has its own bar for "the same" (the
-  JSON API is compared exactly, web pages by their document structure).
+  JSON API is compared exactly, web pages by their document structure). Today
+  the app is compared with recordings of the Reference's answers.
   Avoid: equivalence, correctness.
 
 - **Switch** — Changing which implementation, Reference or Port, serves
@@ -77,8 +79,8 @@ this free of implementation detail; it defines _words_, not designs.
 - **Point of No Return** — The first Port change whose Production State the
   Reference can no longer read correctly. Until it, a Switch back to the
   Reference loses nothing; after it, going back means restoring the Database
-  Snapshot taken just before it, and losing everything written since. Reached
-  only deliberately, never as a side effect of an ordinary change.
+  Snapshot taken just before it, and losing everything written since. Passed
+  deliberately on 2026-12-13.
 
 ## Search & retrieval
 

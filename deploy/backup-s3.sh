@@ -81,27 +81,29 @@ while IFS= read -r line || [[ -n ${line} ]]; do
   fi
 done <"${EXCLUDE_FILE}"
 
-# Live databases are replaced by Database Snapshots (uploaded separately).
-# Excluded paths are also exempt from --delete, so the snapshots survive.
-aws_filters+=(--exclude "web/storage/production*.sqlite3")
+# The live database is replaced by a Database Snapshot (uploaded separately).
+# Excluded paths are also exempt from --delete, so the snapshot survives.
+DATABASE=storage/production.sqlite3
+aws_filters+=(--exclude "${DATABASE}")
 
 log "Starting backup of ${APP_DIR} to ${DEST}/"
 
-# --- Database Snapshots ---
-mkdir -p "${STAGE}/db"
-snapshots=()
-for src in "${APP_DIR}"/web/storage/production*.sqlite3; do
-  [[ -f ${src} ]] || continue
-  name=$(basename "${src}")
-  sqlite3 "${src}" ".backup '${STAGE}/db/${name}'"
-  check=$(sqlite3 "${STAGE}/db/${name}" "PRAGMA quick_check;")
-  if [[ ${check} != ok ]]; then
-    echo "Snapshot of ${name} failed quick_check: ${check}" >&2
-    false
-  fi
-  snapshots+=("${name}")
-done
-log "  Snapshotted ${#snapshots[@]} database(s)"
+# A checkout without the database is not production: syncing it would delete
+# the attachments from the mirror.
+if [[ ! -f "${APP_DIR}/${DATABASE}" ]]; then
+  echo "No ${DATABASE} in ${APP_DIR}; refusing to overwrite the mirror" >&2
+  false
+fi
+
+# --- Database Snapshot ---
+snapshot="${STAGE}/production.sqlite3"
+sqlite3 "${APP_DIR}/${DATABASE}" ".backup '${snapshot}'"
+check=$(sqlite3 "${snapshot}" "PRAGMA quick_check;")
+if [[ ${check} != ok ]]; then
+  echo "The database snapshot failed quick_check: ${check}" >&2
+  false
+fi
+log "  Snapshotted the database"
 
 # --- Metadata Manifest ---
 # One line per path: type (f/d/l) TAB octal mode TAB path TAB symlink target.
@@ -125,11 +127,8 @@ aws s3 sync "${APP_DIR}/" "${DEST}/tree/" \
   --delete --no-follow-symlinks --only-show-errors "${aws_filters[@]}"
 log "  Synced repository tree"
 
-for name in "${snapshots[@]}"; do
-  aws s3 cp "${STAGE}/db/${name}" "${DEST}/tree/web/storage/${name}" \
-    --only-show-errors
-done
-log "  Uploaded database snapshots"
+aws s3 cp "${snapshot}" "${DEST}/tree/${DATABASE}" --only-show-errors
+log "  Uploaded the database snapshot"
 
 # Uploaded last, so the manifest's timestamp marks the last complete run.
 aws s3 cp "${manifest}" "${DEST}/manifest.tsv" --only-show-errors

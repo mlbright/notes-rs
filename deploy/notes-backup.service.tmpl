@@ -24,9 +24,9 @@ EnvironmentFile=@APP_DIR@/deploy/backup.env
 Nice=10
 IOSchedulingClass=idle
 
-# Hardening. The checkout is read-only except web/storage, where sqlite3
-# needs to touch the -shm file to read a database in WAL mode.
+# Hardening. The checkout is read-only except storage/, where sqlite3 needs
+# to touch the -shm file to read a database in WAL mode.
 ProtectSystem=strict
-ReadWritePaths=@WEB_DIR@/storage
+ReadWritePaths=@APP_DIR@/storage
 PrivateTmp=true
 NoNewPrivileges=true
