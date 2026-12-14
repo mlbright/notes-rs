@@ -102,6 +102,8 @@ def proxy(listen, backend, context):
 
 
 def chrome(side):
+    # parity/replay moves the clock of the Port and the harness only.
+    environment = {k: v for k, v in os.environ.items() if k != "LD_PRELOAD"}
     profile = WORK / f"profile-{side}"
     shutil.rmtree(profile, ignore_errors=True)
     profile.mkdir(parents=True)
@@ -114,7 +116,7 @@ def chrome(side):
         "--no-sandbox",
         "--ignore-certificate-errors", "--no-first-run", "--disable-background-networking", "--disable-component-update",
         "--disable-sync", "--disable-default-apps", "--window-size=1280,900", "about:blank",
-    ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    ], env=environment, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     port_file = profile / "DevToolsActivePort"
     for _ in range(100):
         if port_file.exists() and len(port_file.read_text().splitlines()) >= 2:
@@ -258,7 +260,8 @@ SCENARIOS = {
 }
 
 
-def main(argv):
+def prepare(sides):
+    """The TLS proxies of these sides, and the cookie reader."""
     if not CHROME.exists():
         raise SystemExit(f"real-browser: no Chromium headless shell at {CHROME}")
     WORK.mkdir(parents=True, exist_ok=True)
@@ -266,9 +269,24 @@ def main(argv):
     cert, key = certificate()
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.load_cert_chain(cert, key)
-    for listen, backend in PROXIES.values():
-        proxy(listen, backend, context)
+    for side in sides:
+        proxy(*PROXIES[side], context)
     browser.COOKIES = browser.Cookies()
+
+
+def play(side, actions):
+    """What the browser shows after each action, normalized and masked."""
+    sent = [{k: v for k, v in a.items() if k != "masks"} for a in actions]
+    steps = [seen(step) for step in drive(side, sent)]
+    # Per-action masks, each with its reason (parity/browser_flows.py).
+    for action, step in zip(actions, steps):
+        for pattern, replacement, _reason in action.get("masks", []):
+            step["html"] = re.sub(pattern, replacement, step["html"])
+    return steps
+
+
+def main(argv):
+    prepare(PROXIES)
     wanted = argv[1:] or list(SCENARIOS)
     results, checks, failed = [], 0, 0
     for name in wanted:
@@ -276,13 +294,8 @@ def main(argv):
         runs, states = {}, {}
         for side in ("reference", "candidate"):
             browser.reset(side)
-            sent = [{k: v for k, v in a.items() if k != "masks"} for a in actions]
-            runs[side] = [seen(step) for step in drive(side, sent)]
+            runs[side] = play(side, actions)
             states[side] = snap.snapshot(snap.SIDES[side], mutation=True)
-            # Per-action masks, each with its reason (parity/browser_flows.py).
-            for action, step in zip(actions, runs[side]):
-                for pattern, replacement, _reason in action.get("masks", []):
-                    step["html"] = re.sub(pattern, replacement, step["html"])
         for i, (action, a, b) in enumerate(zip(actions, runs["reference"], runs["candidate"])):
             problems = compare(a, b)
             if a["failure"]:

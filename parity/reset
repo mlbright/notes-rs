@@ -6,6 +6,8 @@
 #   candidate  parity/.seed/candidate
 #
 # PARITY_TIER=seed (default) uses the synthetic seed in parity/.seed/base;
+# PARITY_TIER=recorded uses the copy of it committed in recordings/seed, for
+# parity/replay;
 # PARITY_TIER=local uses the local snapshot in parity/.snapshot;
 # PARITY_TIER=rollback uses the Port-written state parity/rollback keeps;
 # PARITY_TIER=switch, the state parity/switch-rehearsal hands across.
@@ -16,11 +18,12 @@ set -euo pipefail
 project="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 case "${PARITY_TIER:-seed}" in
   seed) source_dir="${project}/parity/.seed/base" ;;
+  recorded) source_dir="${project}/recordings/seed" ;;
   local) source_dir="${project}/parity/.snapshot" ;;
   rollback) source_dir="${project}/parity/.rollback/state" ;;
   switch) source_dir="${project}/parity/.switch/state" ;;
   *)
-    echo "error: PARITY_TIER must be seed, local, rollback or switch" >&2
+    echo "error: PARITY_TIER must be seed, recorded, local, rollback or switch" >&2
     exit 2
     ;;
 esac

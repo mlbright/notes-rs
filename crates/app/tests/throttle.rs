@@ -13,8 +13,7 @@ use notes::state::{Config, State};
 use notes::web::{self, Request, Response};
 
 fn state() -> State {
-    let base = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../parity/.seed/base/production.sqlite3");
-    assert!(base.is_file(), "build the seed first: parity/build-seed");
+    let base = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../recordings/seed/production.sqlite3");
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("throttle");
     std::fs::create_dir_all(&dir).unwrap();
     for stale in ["production.sqlite3-wal", "production.sqlite3-shm"] {

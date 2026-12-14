@@ -1,4 +1,4 @@
-//! Opens the synthetic seed (parity/build-seed; fails when absent) and checks
+//! Opens the synthetic seed (recordings/seed) and checks
 //! the connection matches the Reference's: SQLite 3.53.2 with FTS5, sqlite-vec
 //! v0.1.9, and the Rails 8 pragmas.
 
@@ -7,10 +7,9 @@ use std::path::PathBuf;
 use db::Database;
 
 /// A private copy of the seed's primary database, so opening it read-write
-/// never touches parity/.seed/base.
+/// never touches recordings/seed.
 fn seed() -> PathBuf {
-    let base = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../parity/.seed/base/production.sqlite3");
-    assert!(base.is_file(), "build the seed first: parity/build-seed");
+    let base = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../recordings/seed/production.sqlite3");
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("db-open");
     std::fs::create_dir_all(&dir).unwrap();
     for stale in ["production.sqlite3-wal", "production.sqlite3-shm"] {

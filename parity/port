@@ -11,8 +11,8 @@ shopt -s extglob
 project="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 profile="${PORT_PROFILE:-debug}"
 case "${profile}" in
-  debug) build=(cargo build -q -p notes --manifest-path "${project}/Cargo.toml") ;;
-  release) build=(cargo build -q --release -p notes --manifest-path "${project}/Cargo.toml") ;;
+  debug) build=(env -u LD_PRELOAD cargo build -q -p notes --manifest-path "${project}/Cargo.toml") ;;
+  release) build=(env -u LD_PRELOAD cargo build -q --release -p notes --manifest-path "${project}/Cargo.toml") ;;
   *) echo "error: PORT_PROFILE is debug or release" >&2; exit 2 ;;
 esac
 exe="${project}/target/${profile}/notes"

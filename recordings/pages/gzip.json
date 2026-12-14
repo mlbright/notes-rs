@@ -1,0 +1,1648 @@
+{
+ "gzip/01 GET /login": {
+  "status": 200,
+  "headers": [
+   [
+    "cache-control",
+    "max-age=0, private, must-revalidate"
+   ],
+   [
+    "content-encoding",
+    "gzip"
+   ],
+   [
+    "content-type",
+    "text/html; charset=utf-8"
+   ],
+   [
+    "link",
+    "</assets/application-8b441ae0.css>; rel=preload; as=style; nopush,</assets/tailwind-17e2415f.css>; rel=preload; as=style; nopush"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "miss"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": {
+   "name": "_web_session",
+   "attributes": "path=/; secure; httponly; samesite=lax",
+   "session": [
+    [
+     "session_id",
+     "<session_id#1>"
+    ],
+    [
+     "_csrf_token",
+     "<_csrf_token#1>"
+    ]
+   ]
+  },
+  "body": {
+   "lines": [
+    "#document",
+    "  \"<!DOCTYPE html>\"",
+    "  html",
+    "    head",
+    "      title",
+    "        \"Notes\"",
+    "      meta content=\"width=device-width,initial-scale=1\" name=\"viewport\"",
+    "      meta content=\"yes\" name=\"apple-mobile-web-app-capable\"",
+    "      meta content=\"Notes\" name=\"application-name\"",
+    "      meta content=\"yes\" name=\"mobile-web-app-capable\"",
+    "      meta content=\"authenticity_token\" name=\"csrf-param\"",
+    "      meta content=\"csrf:global\" name=\"csrf-token\"",
+    "      link href=\"/icon.png\" rel=\"icon\" type=\"image/png\"",
+    "      link href=\"/icon.svg\" rel=\"icon\" type=\"image/svg+xml\"",
+    "      link href=\"/icon.png\" rel=\"apple-touch-icon\"",
+    "      link data-turbo-track=\"reload\" href=\"/assets/application-8b441ae0.css\" rel=\"stylesheet\"",
+    "      link data-turbo-track=\"reload\" href=\"/assets/tailwind-17e2415f.css\" rel=\"stylesheet\"",
+    "      script data-turbo-track=\"reload\" type=\"importmap\"",
+    "        \"{\\n  \\\"imports\\\": {\\n    \\\"application\\\": \\\"/assets/application-bfcdf840.js\\\",\\n    \\\"@hotwired/turbo-rails\\\": \\\"/assets/turbo.min-9fd88cd5.js\\\",\\n    \\\"@hotwired/stimulus\\\": \\\"/assets/stimulus.min-4b1e420e.js\\\",\\n    \\\"@hotwired/stimulus-loading\\\": \\\"/assets/stimulus-loading-1fc53fe7.js\\\",\\n    \\\"controllers/application\\\": \\\"/assets/controllers/application-3affb389.js\\\",\\n    \\\"controllers/checklist_controller\\\": \\\"/assets/controllers/checklist_controller-1c49d3f6.js\\\",\\n    \\\"controllers/dropdown_controller\\\": \\\"/assets/controllers/dropdown_controller-20e2c12f.js\\\",\\n    \\\"controllers/editor_controller\\\": \\\"/assets/controllers/editor_controller-c5ac4c43.js\\\",\\n    \\\"controllers/hello_controller\\\": \\\"/assets/controllers/hello_controller-708796bd.js\\\",\\n    \\\"controllers\\\": \\\"/assets/controllers/index-ee64e1f1.js\\\"\\n  }\\n}\"",
+    "      link href=\"/assets/application-bfcdf840.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/turbo.min-9fd88cd5.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/stimulus.min-4b1e420e.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/stimulus-loading-1fc53fe7.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/application-3affb389.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/checklist_controller-1c49d3f6.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/dropdown_controller-20e2c12f.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/editor_controller-c5ac4c43.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/hello_controller-708796bd.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/index-ee64e1f1.js\" rel=\"modulepreload\"",
+    "      script type=\"module\"",
+    "        \"import \\\"application\\\"\"",
+    "    body class=\"bg-white min-h-screen\"",
+    "      div class=\"min-h-screen flex items-center justify-center bg-gray-50\"",
+    "        div class=\"w-full max-w-sm\"",
+    "          div class=\"text-center mb-8\"",
+    "            svg class=\"mx-auto w-12 h-12 text-amber-500 mb-3\" fill=\"currentColor\" viewbox=\"0 0 24 24\"",
+    "              path d=\"M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10H7v-2h10v2z\"",
+    "            h1 class=\"text-2xl font-bold text-gray-900\"",
+    "              \"Notes\"",
+    "            p class=\"text-sm text-gray-500 mt-1\"",
+    "              \"Sign in to continue\"",
+    "          div class=\"bg-white rounded-2xl shadow-sm border border-gray-200 p-6\"",
+    "            form accept-charset=\"UTF-8\" action=\"/login\" class=\"space-y-4\" method=\"post\"",
+    "              input name=\"authenticity_token\" type=\"hidden\" value=\"csrf:this-form\"",
+    "              div",
+    "                label class=\"block text-sm font-medium text-gray-600 mb-1\" for=\"email\"",
+    "                  \"Email\"",
+    "                input autofocus=\"autofocus\" class=\"w-full rounded-lg border-gray-200 bg-gray-50 text-sm px-4 py-2.5 focus:ring-2 focus:ring-amber-400 focus:border-transparent transition\" id=\"email\" name=\"email\" placeholder=\"you@example.com\" required=\"required\" type=\"email\"",
+    "              div",
+    "                label class=\"block text-sm font-medium text-gray-600 mb-1\" for=\"password\"",
+    "                  \"Password\"",
+    "                input class=\"w-full rounded-lg border-gray-200 bg-gray-50 text-sm px-4 py-2.5 focus:ring-2 focus:ring-amber-400 focus:border-transparent transition\" id=\"password\" name=\"password\" required=\"required\" type=\"password\"",
+    "              input class=\"w-full px-6 py-2.5 bg-amber-500 text-white font-medium rounded-lg hover:bg-amber-600 transition shadow-sm cursor-pointer\" data-disable-with=\"Sign in\" name=\"commit\" type=\"submit\" value=\"Sign in\""
+   ]
+  },
+  "etag": true
+ },
+ "gzip/02 GET /login": {
+  "status": 200,
+  "headers": [
+   [
+    "cache-control",
+    "max-age=0, private, must-revalidate"
+   ],
+   [
+    "content-encoding",
+    "gzip"
+   ],
+   [
+    "content-type",
+    "text/html; charset=utf-8"
+   ],
+   [
+    "link",
+    "</assets/application-8b441ae0.css>; rel=preload; as=style; nopush,</assets/tailwind-17e2415f.css>; rel=preload; as=style; nopush"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "miss"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": {
+   "name": "_web_session",
+   "attributes": "path=/; secure; httponly; samesite=lax",
+   "session": [
+    [
+     "session_id",
+     "<session_id#1>"
+    ],
+    [
+     "_csrf_token",
+     "<_csrf_token#1>"
+    ]
+   ]
+  },
+  "body": {
+   "lines": [
+    "#document",
+    "  \"<!DOCTYPE html>\"",
+    "  html",
+    "    head",
+    "      title",
+    "        \"Notes\"",
+    "      meta content=\"width=device-width,initial-scale=1\" name=\"viewport\"",
+    "      meta content=\"yes\" name=\"apple-mobile-web-app-capable\"",
+    "      meta content=\"Notes\" name=\"application-name\"",
+    "      meta content=\"yes\" name=\"mobile-web-app-capable\"",
+    "      meta content=\"authenticity_token\" name=\"csrf-param\"",
+    "      meta content=\"csrf:global\" name=\"csrf-token\"",
+    "      link href=\"/icon.png\" rel=\"icon\" type=\"image/png\"",
+    "      link href=\"/icon.svg\" rel=\"icon\" type=\"image/svg+xml\"",
+    "      link href=\"/icon.png\" rel=\"apple-touch-icon\"",
+    "      link data-turbo-track=\"reload\" href=\"/assets/application-8b441ae0.css\" rel=\"stylesheet\"",
+    "      link data-turbo-track=\"reload\" href=\"/assets/tailwind-17e2415f.css\" rel=\"stylesheet\"",
+    "      script data-turbo-track=\"reload\" type=\"importmap\"",
+    "        \"{\\n  \\\"imports\\\": {\\n    \\\"application\\\": \\\"/assets/application-bfcdf840.js\\\",\\n    \\\"@hotwired/turbo-rails\\\": \\\"/assets/turbo.min-9fd88cd5.js\\\",\\n    \\\"@hotwired/stimulus\\\": \\\"/assets/stimulus.min-4b1e420e.js\\\",\\n    \\\"@hotwired/stimulus-loading\\\": \\\"/assets/stimulus-loading-1fc53fe7.js\\\",\\n    \\\"controllers/application\\\": \\\"/assets/controllers/application-3affb389.js\\\",\\n    \\\"controllers/checklist_controller\\\": \\\"/assets/controllers/checklist_controller-1c49d3f6.js\\\",\\n    \\\"controllers/dropdown_controller\\\": \\\"/assets/controllers/dropdown_controller-20e2c12f.js\\\",\\n    \\\"controllers/editor_controller\\\": \\\"/assets/controllers/editor_controller-c5ac4c43.js\\\",\\n    \\\"controllers/hello_controller\\\": \\\"/assets/controllers/hello_controller-708796bd.js\\\",\\n    \\\"controllers\\\": \\\"/assets/controllers/index-ee64e1f1.js\\\"\\n  }\\n}\"",
+    "      link href=\"/assets/application-bfcdf840.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/turbo.min-9fd88cd5.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/stimulus.min-4b1e420e.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/stimulus-loading-1fc53fe7.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/application-3affb389.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/checklist_controller-1c49d3f6.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/dropdown_controller-20e2c12f.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/editor_controller-c5ac4c43.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/hello_controller-708796bd.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/index-ee64e1f1.js\" rel=\"modulepreload\"",
+    "      script type=\"module\"",
+    "        \"import \\\"application\\\"\"",
+    "    body class=\"bg-white min-h-screen\"",
+    "      div class=\"min-h-screen flex items-center justify-center bg-gray-50\"",
+    "        div class=\"w-full max-w-sm\"",
+    "          div class=\"text-center mb-8\"",
+    "            svg class=\"mx-auto w-12 h-12 text-amber-500 mb-3\" fill=\"currentColor\" viewbox=\"0 0 24 24\"",
+    "              path d=\"M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10H7v-2h10v2z\"",
+    "            h1 class=\"text-2xl font-bold text-gray-900\"",
+    "              \"Notes\"",
+    "            p class=\"text-sm text-gray-500 mt-1\"",
+    "              \"Sign in to continue\"",
+    "          div class=\"bg-white rounded-2xl shadow-sm border border-gray-200 p-6\"",
+    "            form accept-charset=\"UTF-8\" action=\"/login\" class=\"space-y-4\" method=\"post\"",
+    "              input name=\"authenticity_token\" type=\"hidden\" value=\"csrf:this-form\"",
+    "              div",
+    "                label class=\"block text-sm font-medium text-gray-600 mb-1\" for=\"email\"",
+    "                  \"Email\"",
+    "                input autofocus=\"autofocus\" class=\"w-full rounded-lg border-gray-200 bg-gray-50 text-sm px-4 py-2.5 focus:ring-2 focus:ring-amber-400 focus:border-transparent transition\" id=\"email\" name=\"email\" placeholder=\"you@example.com\" required=\"required\" type=\"email\"",
+    "              div",
+    "                label class=\"block text-sm font-medium text-gray-600 mb-1\" for=\"password\"",
+    "                  \"Password\"",
+    "                input class=\"w-full rounded-lg border-gray-200 bg-gray-50 text-sm px-4 py-2.5 focus:ring-2 focus:ring-amber-400 focus:border-transparent transition\" id=\"password\" name=\"password\" required=\"required\" type=\"password\"",
+    "              input class=\"w-full px-6 py-2.5 bg-amber-500 text-white font-medium rounded-lg hover:bg-amber-600 transition shadow-sm cursor-pointer\" data-disable-with=\"Sign in\" name=\"commit\" type=\"submit\" value=\"Sign in\""
+   ]
+  },
+  "etag": true
+ },
+ "gzip/03 GET /login": {
+  "status": 200,
+  "headers": [
+   [
+    "cache-control",
+    "max-age=0, private, must-revalidate"
+   ],
+   [
+    "content-encoding",
+    "gzip"
+   ],
+   [
+    "content-type",
+    "text/html; charset=utf-8"
+   ],
+   [
+    "link",
+    "</assets/application-8b441ae0.css>; rel=preload; as=style; nopush,</assets/tailwind-17e2415f.css>; rel=preload; as=style; nopush"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "miss"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": {
+   "name": "_web_session",
+   "attributes": "path=/; secure; httponly; samesite=lax",
+   "session": [
+    [
+     "session_id",
+     "<session_id#1>"
+    ],
+    [
+     "_csrf_token",
+     "<_csrf_token#1>"
+    ]
+   ]
+  },
+  "body": {
+   "lines": [
+    "#document",
+    "  \"<!DOCTYPE html>\"",
+    "  html",
+    "    head",
+    "      title",
+    "        \"Notes\"",
+    "      meta content=\"width=device-width,initial-scale=1\" name=\"viewport\"",
+    "      meta content=\"yes\" name=\"apple-mobile-web-app-capable\"",
+    "      meta content=\"Notes\" name=\"application-name\"",
+    "      meta content=\"yes\" name=\"mobile-web-app-capable\"",
+    "      meta content=\"authenticity_token\" name=\"csrf-param\"",
+    "      meta content=\"csrf:global\" name=\"csrf-token\"",
+    "      link href=\"/icon.png\" rel=\"icon\" type=\"image/png\"",
+    "      link href=\"/icon.svg\" rel=\"icon\" type=\"image/svg+xml\"",
+    "      link href=\"/icon.png\" rel=\"apple-touch-icon\"",
+    "      link data-turbo-track=\"reload\" href=\"/assets/application-8b441ae0.css\" rel=\"stylesheet\"",
+    "      link data-turbo-track=\"reload\" href=\"/assets/tailwind-17e2415f.css\" rel=\"stylesheet\"",
+    "      script data-turbo-track=\"reload\" type=\"importmap\"",
+    "        \"{\\n  \\\"imports\\\": {\\n    \\\"application\\\": \\\"/assets/application-bfcdf840.js\\\",\\n    \\\"@hotwired/turbo-rails\\\": \\\"/assets/turbo.min-9fd88cd5.js\\\",\\n    \\\"@hotwired/stimulus\\\": \\\"/assets/stimulus.min-4b1e420e.js\\\",\\n    \\\"@hotwired/stimulus-loading\\\": \\\"/assets/stimulus-loading-1fc53fe7.js\\\",\\n    \\\"controllers/application\\\": \\\"/assets/controllers/application-3affb389.js\\\",\\n    \\\"controllers/checklist_controller\\\": \\\"/assets/controllers/checklist_controller-1c49d3f6.js\\\",\\n    \\\"controllers/dropdown_controller\\\": \\\"/assets/controllers/dropdown_controller-20e2c12f.js\\\",\\n    \\\"controllers/editor_controller\\\": \\\"/assets/controllers/editor_controller-c5ac4c43.js\\\",\\n    \\\"controllers/hello_controller\\\": \\\"/assets/controllers/hello_controller-708796bd.js\\\",\\n    \\\"controllers\\\": \\\"/assets/controllers/index-ee64e1f1.js\\\"\\n  }\\n}\"",
+    "      link href=\"/assets/application-bfcdf840.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/turbo.min-9fd88cd5.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/stimulus.min-4b1e420e.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/stimulus-loading-1fc53fe7.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/application-3affb389.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/checklist_controller-1c49d3f6.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/dropdown_controller-20e2c12f.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/editor_controller-c5ac4c43.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/hello_controller-708796bd.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/index-ee64e1f1.js\" rel=\"modulepreload\"",
+    "      script type=\"module\"",
+    "        \"import \\\"application\\\"\"",
+    "    body class=\"bg-white min-h-screen\"",
+    "      div class=\"min-h-screen flex items-center justify-center bg-gray-50\"",
+    "        div class=\"w-full max-w-sm\"",
+    "          div class=\"text-center mb-8\"",
+    "            svg class=\"mx-auto w-12 h-12 text-amber-500 mb-3\" fill=\"currentColor\" viewbox=\"0 0 24 24\"",
+    "              path d=\"M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10H7v-2h10v2z\"",
+    "            h1 class=\"text-2xl font-bold text-gray-900\"",
+    "              \"Notes\"",
+    "            p class=\"text-sm text-gray-500 mt-1\"",
+    "              \"Sign in to continue\"",
+    "          div class=\"bg-white rounded-2xl shadow-sm border border-gray-200 p-6\"",
+    "            form accept-charset=\"UTF-8\" action=\"/login\" class=\"space-y-4\" method=\"post\"",
+    "              input name=\"authenticity_token\" type=\"hidden\" value=\"csrf:this-form\"",
+    "              div",
+    "                label class=\"block text-sm font-medium text-gray-600 mb-1\" for=\"email\"",
+    "                  \"Email\"",
+    "                input autofocus=\"autofocus\" class=\"w-full rounded-lg border-gray-200 bg-gray-50 text-sm px-4 py-2.5 focus:ring-2 focus:ring-amber-400 focus:border-transparent transition\" id=\"email\" name=\"email\" placeholder=\"you@example.com\" required=\"required\" type=\"email\"",
+    "              div",
+    "                label class=\"block text-sm font-medium text-gray-600 mb-1\" for=\"password\"",
+    "                  \"Password\"",
+    "                input class=\"w-full rounded-lg border-gray-200 bg-gray-50 text-sm px-4 py-2.5 focus:ring-2 focus:ring-amber-400 focus:border-transparent transition\" id=\"password\" name=\"password\" required=\"required\" type=\"password\"",
+    "              input class=\"w-full px-6 py-2.5 bg-amber-500 text-white font-medium rounded-lg hover:bg-amber-600 transition shadow-sm cursor-pointer\" data-disable-with=\"Sign in\" name=\"commit\" type=\"submit\" value=\"Sign in\""
+   ]
+  },
+  "etag": true
+ },
+ "gzip/04 GET /login": {
+  "status": 200,
+  "headers": [
+   [
+    "cache-control",
+    "max-age=0, private, must-revalidate"
+   ],
+   [
+    "content-type",
+    "text/html; charset=utf-8"
+   ],
+   [
+    "link",
+    "</assets/application-8b441ae0.css>; rel=preload; as=style; nopush,</assets/tailwind-17e2415f.css>; rel=preload; as=style; nopush"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "miss"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": {
+   "name": "_web_session",
+   "attributes": "path=/; secure; httponly; samesite=lax",
+   "session": [
+    [
+     "session_id",
+     "<session_id#1>"
+    ],
+    [
+     "_csrf_token",
+     "<_csrf_token#1>"
+    ]
+   ]
+  },
+  "body": {
+   "lines": [
+    "#document",
+    "  \"<!DOCTYPE html>\"",
+    "  html",
+    "    head",
+    "      title",
+    "        \"Notes\"",
+    "      meta content=\"width=device-width,initial-scale=1\" name=\"viewport\"",
+    "      meta content=\"yes\" name=\"apple-mobile-web-app-capable\"",
+    "      meta content=\"Notes\" name=\"application-name\"",
+    "      meta content=\"yes\" name=\"mobile-web-app-capable\"",
+    "      meta content=\"authenticity_token\" name=\"csrf-param\"",
+    "      meta content=\"csrf:global\" name=\"csrf-token\"",
+    "      link href=\"/icon.png\" rel=\"icon\" type=\"image/png\"",
+    "      link href=\"/icon.svg\" rel=\"icon\" type=\"image/svg+xml\"",
+    "      link href=\"/icon.png\" rel=\"apple-touch-icon\"",
+    "      link data-turbo-track=\"reload\" href=\"/assets/application-8b441ae0.css\" rel=\"stylesheet\"",
+    "      link data-turbo-track=\"reload\" href=\"/assets/tailwind-17e2415f.css\" rel=\"stylesheet\"",
+    "      script data-turbo-track=\"reload\" type=\"importmap\"",
+    "        \"{\\n  \\\"imports\\\": {\\n    \\\"application\\\": \\\"/assets/application-bfcdf840.js\\\",\\n    \\\"@hotwired/turbo-rails\\\": \\\"/assets/turbo.min-9fd88cd5.js\\\",\\n    \\\"@hotwired/stimulus\\\": \\\"/assets/stimulus.min-4b1e420e.js\\\",\\n    \\\"@hotwired/stimulus-loading\\\": \\\"/assets/stimulus-loading-1fc53fe7.js\\\",\\n    \\\"controllers/application\\\": \\\"/assets/controllers/application-3affb389.js\\\",\\n    \\\"controllers/checklist_controller\\\": \\\"/assets/controllers/checklist_controller-1c49d3f6.js\\\",\\n    \\\"controllers/dropdown_controller\\\": \\\"/assets/controllers/dropdown_controller-20e2c12f.js\\\",\\n    \\\"controllers/editor_controller\\\": \\\"/assets/controllers/editor_controller-c5ac4c43.js\\\",\\n    \\\"controllers/hello_controller\\\": \\\"/assets/controllers/hello_controller-708796bd.js\\\",\\n    \\\"controllers\\\": \\\"/assets/controllers/index-ee64e1f1.js\\\"\\n  }\\n}\"",
+    "      link href=\"/assets/application-bfcdf840.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/turbo.min-9fd88cd5.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/stimulus.min-4b1e420e.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/stimulus-loading-1fc53fe7.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/application-3affb389.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/checklist_controller-1c49d3f6.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/dropdown_controller-20e2c12f.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/editor_controller-c5ac4c43.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/hello_controller-708796bd.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/index-ee64e1f1.js\" rel=\"modulepreload\"",
+    "      script type=\"module\"",
+    "        \"import \\\"application\\\"\"",
+    "    body class=\"bg-white min-h-screen\"",
+    "      div class=\"min-h-screen flex items-center justify-center bg-gray-50\"",
+    "        div class=\"w-full max-w-sm\"",
+    "          div class=\"text-center mb-8\"",
+    "            svg class=\"mx-auto w-12 h-12 text-amber-500 mb-3\" fill=\"currentColor\" viewbox=\"0 0 24 24\"",
+    "              path d=\"M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10H7v-2h10v2z\"",
+    "            h1 class=\"text-2xl font-bold text-gray-900\"",
+    "              \"Notes\"",
+    "            p class=\"text-sm text-gray-500 mt-1\"",
+    "              \"Sign in to continue\"",
+    "          div class=\"bg-white rounded-2xl shadow-sm border border-gray-200 p-6\"",
+    "            form accept-charset=\"UTF-8\" action=\"/login\" class=\"space-y-4\" method=\"post\"",
+    "              input name=\"authenticity_token\" type=\"hidden\" value=\"csrf:this-form\"",
+    "              div",
+    "                label class=\"block text-sm font-medium text-gray-600 mb-1\" for=\"email\"",
+    "                  \"Email\"",
+    "                input autofocus=\"autofocus\" class=\"w-full rounded-lg border-gray-200 bg-gray-50 text-sm px-4 py-2.5 focus:ring-2 focus:ring-amber-400 focus:border-transparent transition\" id=\"email\" name=\"email\" placeholder=\"you@example.com\" required=\"required\" type=\"email\"",
+    "              div",
+    "                label class=\"block text-sm font-medium text-gray-600 mb-1\" for=\"password\"",
+    "                  \"Password\"",
+    "                input class=\"w-full rounded-lg border-gray-200 bg-gray-50 text-sm px-4 py-2.5 focus:ring-2 focus:ring-amber-400 focus:border-transparent transition\" id=\"password\" name=\"password\" required=\"required\" type=\"password\"",
+    "              input class=\"w-full px-6 py-2.5 bg-amber-500 text-white font-medium rounded-lg hover:bg-amber-600 transition shadow-sm cursor-pointer\" data-disable-with=\"Sign in\" name=\"commit\" type=\"submit\" value=\"Sign in\""
+   ]
+  },
+  "etag": true
+ },
+ "gzip/05 GET /login": {
+  "status": 200,
+  "headers": [
+   [
+    "cache-control",
+    "max-age=0, private, must-revalidate"
+   ],
+   [
+    "content-type",
+    "text/html; charset=utf-8"
+   ],
+   [
+    "link",
+    "</assets/application-8b441ae0.css>; rel=preload; as=style; nopush,</assets/tailwind-17e2415f.css>; rel=preload; as=style; nopush"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "miss"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": {
+   "name": "_web_session",
+   "attributes": "path=/; secure; httponly; samesite=lax",
+   "session": [
+    [
+     "session_id",
+     "<session_id#1>"
+    ],
+    [
+     "_csrf_token",
+     "<_csrf_token#1>"
+    ]
+   ]
+  },
+  "body": {
+   "lines": [
+    "#document",
+    "  \"<!DOCTYPE html>\"",
+    "  html",
+    "    head",
+    "      title",
+    "        \"Notes\"",
+    "      meta content=\"width=device-width,initial-scale=1\" name=\"viewport\"",
+    "      meta content=\"yes\" name=\"apple-mobile-web-app-capable\"",
+    "      meta content=\"Notes\" name=\"application-name\"",
+    "      meta content=\"yes\" name=\"mobile-web-app-capable\"",
+    "      meta content=\"authenticity_token\" name=\"csrf-param\"",
+    "      meta content=\"csrf:global\" name=\"csrf-token\"",
+    "      link href=\"/icon.png\" rel=\"icon\" type=\"image/png\"",
+    "      link href=\"/icon.svg\" rel=\"icon\" type=\"image/svg+xml\"",
+    "      link href=\"/icon.png\" rel=\"apple-touch-icon\"",
+    "      link data-turbo-track=\"reload\" href=\"/assets/application-8b441ae0.css\" rel=\"stylesheet\"",
+    "      link data-turbo-track=\"reload\" href=\"/assets/tailwind-17e2415f.css\" rel=\"stylesheet\"",
+    "      script data-turbo-track=\"reload\" type=\"importmap\"",
+    "        \"{\\n  \\\"imports\\\": {\\n    \\\"application\\\": \\\"/assets/application-bfcdf840.js\\\",\\n    \\\"@hotwired/turbo-rails\\\": \\\"/assets/turbo.min-9fd88cd5.js\\\",\\n    \\\"@hotwired/stimulus\\\": \\\"/assets/stimulus.min-4b1e420e.js\\\",\\n    \\\"@hotwired/stimulus-loading\\\": \\\"/assets/stimulus-loading-1fc53fe7.js\\\",\\n    \\\"controllers/application\\\": \\\"/assets/controllers/application-3affb389.js\\\",\\n    \\\"controllers/checklist_controller\\\": \\\"/assets/controllers/checklist_controller-1c49d3f6.js\\\",\\n    \\\"controllers/dropdown_controller\\\": \\\"/assets/controllers/dropdown_controller-20e2c12f.js\\\",\\n    \\\"controllers/editor_controller\\\": \\\"/assets/controllers/editor_controller-c5ac4c43.js\\\",\\n    \\\"controllers/hello_controller\\\": \\\"/assets/controllers/hello_controller-708796bd.js\\\",\\n    \\\"controllers\\\": \\\"/assets/controllers/index-ee64e1f1.js\\\"\\n  }\\n}\"",
+    "      link href=\"/assets/application-bfcdf840.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/turbo.min-9fd88cd5.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/stimulus.min-4b1e420e.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/stimulus-loading-1fc53fe7.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/application-3affb389.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/checklist_controller-1c49d3f6.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/dropdown_controller-20e2c12f.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/editor_controller-c5ac4c43.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/hello_controller-708796bd.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/index-ee64e1f1.js\" rel=\"modulepreload\"",
+    "      script type=\"module\"",
+    "        \"import \\\"application\\\"\"",
+    "    body class=\"bg-white min-h-screen\"",
+    "      div class=\"min-h-screen flex items-center justify-center bg-gray-50\"",
+    "        div class=\"w-full max-w-sm\"",
+    "          div class=\"text-center mb-8\"",
+    "            svg class=\"mx-auto w-12 h-12 text-amber-500 mb-3\" fill=\"currentColor\" viewbox=\"0 0 24 24\"",
+    "              path d=\"M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10H7v-2h10v2z\"",
+    "            h1 class=\"text-2xl font-bold text-gray-900\"",
+    "              \"Notes\"",
+    "            p class=\"text-sm text-gray-500 mt-1\"",
+    "              \"Sign in to continue\"",
+    "          div class=\"bg-white rounded-2xl shadow-sm border border-gray-200 p-6\"",
+    "            form accept-charset=\"UTF-8\" action=\"/login\" class=\"space-y-4\" method=\"post\"",
+    "              input name=\"authenticity_token\" type=\"hidden\" value=\"csrf:this-form\"",
+    "              div",
+    "                label class=\"block text-sm font-medium text-gray-600 mb-1\" for=\"email\"",
+    "                  \"Email\"",
+    "                input autofocus=\"autofocus\" class=\"w-full rounded-lg border-gray-200 bg-gray-50 text-sm px-4 py-2.5 focus:ring-2 focus:ring-amber-400 focus:border-transparent transition\" id=\"email\" name=\"email\" placeholder=\"you@example.com\" required=\"required\" type=\"email\"",
+    "              div",
+    "                label class=\"block text-sm font-medium text-gray-600 mb-1\" for=\"password\"",
+    "                  \"Password\"",
+    "                input class=\"w-full rounded-lg border-gray-200 bg-gray-50 text-sm px-4 py-2.5 focus:ring-2 focus:ring-amber-400 focus:border-transparent transition\" id=\"password\" name=\"password\" required=\"required\" type=\"password\"",
+    "              input class=\"w-full px-6 py-2.5 bg-amber-500 text-white font-medium rounded-lg hover:bg-amber-600 transition shadow-sm cursor-pointer\" data-disable-with=\"Sign in\" name=\"commit\" type=\"submit\" value=\"Sign in\""
+   ]
+  },
+  "etag": true
+ },
+ "gzip/06 GET /login": {
+  "status": 200,
+  "headers": [
+   [
+    "cache-control",
+    "max-age=0, private, must-revalidate"
+   ],
+   [
+    "content-type",
+    "text/html; charset=utf-8"
+   ],
+   [
+    "link",
+    "</assets/application-8b441ae0.css>; rel=preload; as=style; nopush,</assets/tailwind-17e2415f.css>; rel=preload; as=style; nopush"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "miss"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": {
+   "name": "_web_session",
+   "attributes": "path=/; secure; httponly; samesite=lax",
+   "session": [
+    [
+     "session_id",
+     "<session_id#1>"
+    ],
+    [
+     "_csrf_token",
+     "<_csrf_token#1>"
+    ]
+   ]
+  },
+  "body": {
+   "lines": [
+    "#document",
+    "  \"<!DOCTYPE html>\"",
+    "  html",
+    "    head",
+    "      title",
+    "        \"Notes\"",
+    "      meta content=\"width=device-width,initial-scale=1\" name=\"viewport\"",
+    "      meta content=\"yes\" name=\"apple-mobile-web-app-capable\"",
+    "      meta content=\"Notes\" name=\"application-name\"",
+    "      meta content=\"yes\" name=\"mobile-web-app-capable\"",
+    "      meta content=\"authenticity_token\" name=\"csrf-param\"",
+    "      meta content=\"csrf:global\" name=\"csrf-token\"",
+    "      link href=\"/icon.png\" rel=\"icon\" type=\"image/png\"",
+    "      link href=\"/icon.svg\" rel=\"icon\" type=\"image/svg+xml\"",
+    "      link href=\"/icon.png\" rel=\"apple-touch-icon\"",
+    "      link data-turbo-track=\"reload\" href=\"/assets/application-8b441ae0.css\" rel=\"stylesheet\"",
+    "      link data-turbo-track=\"reload\" href=\"/assets/tailwind-17e2415f.css\" rel=\"stylesheet\"",
+    "      script data-turbo-track=\"reload\" type=\"importmap\"",
+    "        \"{\\n  \\\"imports\\\": {\\n    \\\"application\\\": \\\"/assets/application-bfcdf840.js\\\",\\n    \\\"@hotwired/turbo-rails\\\": \\\"/assets/turbo.min-9fd88cd5.js\\\",\\n    \\\"@hotwired/stimulus\\\": \\\"/assets/stimulus.min-4b1e420e.js\\\",\\n    \\\"@hotwired/stimulus-loading\\\": \\\"/assets/stimulus-loading-1fc53fe7.js\\\",\\n    \\\"controllers/application\\\": \\\"/assets/controllers/application-3affb389.js\\\",\\n    \\\"controllers/checklist_controller\\\": \\\"/assets/controllers/checklist_controller-1c49d3f6.js\\\",\\n    \\\"controllers/dropdown_controller\\\": \\\"/assets/controllers/dropdown_controller-20e2c12f.js\\\",\\n    \\\"controllers/editor_controller\\\": \\\"/assets/controllers/editor_controller-c5ac4c43.js\\\",\\n    \\\"controllers/hello_controller\\\": \\\"/assets/controllers/hello_controller-708796bd.js\\\",\\n    \\\"controllers\\\": \\\"/assets/controllers/index-ee64e1f1.js\\\"\\n  }\\n}\"",
+    "      link href=\"/assets/application-bfcdf840.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/turbo.min-9fd88cd5.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/stimulus.min-4b1e420e.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/stimulus-loading-1fc53fe7.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/application-3affb389.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/checklist_controller-1c49d3f6.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/dropdown_controller-20e2c12f.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/editor_controller-c5ac4c43.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/hello_controller-708796bd.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/index-ee64e1f1.js\" rel=\"modulepreload\"",
+    "      script type=\"module\"",
+    "        \"import \\\"application\\\"\"",
+    "    body class=\"bg-white min-h-screen\"",
+    "      div class=\"min-h-screen flex items-center justify-center bg-gray-50\"",
+    "        div class=\"w-full max-w-sm\"",
+    "          div class=\"text-center mb-8\"",
+    "            svg class=\"mx-auto w-12 h-12 text-amber-500 mb-3\" fill=\"currentColor\" viewbox=\"0 0 24 24\"",
+    "              path d=\"M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10H7v-2h10v2z\"",
+    "            h1 class=\"text-2xl font-bold text-gray-900\"",
+    "              \"Notes\"",
+    "            p class=\"text-sm text-gray-500 mt-1\"",
+    "              \"Sign in to continue\"",
+    "          div class=\"bg-white rounded-2xl shadow-sm border border-gray-200 p-6\"",
+    "            form accept-charset=\"UTF-8\" action=\"/login\" class=\"space-y-4\" method=\"post\"",
+    "              input name=\"authenticity_token\" type=\"hidden\" value=\"csrf:this-form\"",
+    "              div",
+    "                label class=\"block text-sm font-medium text-gray-600 mb-1\" for=\"email\"",
+    "                  \"Email\"",
+    "                input autofocus=\"autofocus\" class=\"w-full rounded-lg border-gray-200 bg-gray-50 text-sm px-4 py-2.5 focus:ring-2 focus:ring-amber-400 focus:border-transparent transition\" id=\"email\" name=\"email\" placeholder=\"you@example.com\" required=\"required\" type=\"email\"",
+    "              div",
+    "                label class=\"block text-sm font-medium text-gray-600 mb-1\" for=\"password\"",
+    "                  \"Password\"",
+    "                input class=\"w-full rounded-lg border-gray-200 bg-gray-50 text-sm px-4 py-2.5 focus:ring-2 focus:ring-amber-400 focus:border-transparent transition\" id=\"password\" name=\"password\" required=\"required\" type=\"password\"",
+    "              input class=\"w-full px-6 py-2.5 bg-amber-500 text-white font-medium rounded-lg hover:bg-amber-600 transition shadow-sm cursor-pointer\" data-disable-with=\"Sign in\" name=\"commit\" type=\"submit\" value=\"Sign in\""
+   ]
+  },
+  "etag": true
+ },
+ "gzip/07 GET /login": {
+  "status": 200,
+  "headers": [
+   [
+    "cache-control",
+    "max-age=0, private, must-revalidate"
+   ],
+   [
+    "content-type",
+    "text/html; charset=utf-8"
+   ],
+   [
+    "link",
+    "</assets/application-8b441ae0.css>; rel=preload; as=style; nopush,</assets/tailwind-17e2415f.css>; rel=preload; as=style; nopush"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "miss"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": {
+   "name": "_web_session",
+   "attributes": "path=/; secure; httponly; samesite=lax",
+   "session": [
+    [
+     "session_id",
+     "<session_id#1>"
+    ],
+    [
+     "_csrf_token",
+     "<_csrf_token#1>"
+    ]
+   ]
+  },
+  "body": {
+   "lines": [
+    "#document",
+    "  \"<!DOCTYPE html>\"",
+    "  html",
+    "    head",
+    "      title",
+    "        \"Notes\"",
+    "      meta content=\"width=device-width,initial-scale=1\" name=\"viewport\"",
+    "      meta content=\"yes\" name=\"apple-mobile-web-app-capable\"",
+    "      meta content=\"Notes\" name=\"application-name\"",
+    "      meta content=\"yes\" name=\"mobile-web-app-capable\"",
+    "      meta content=\"authenticity_token\" name=\"csrf-param\"",
+    "      meta content=\"csrf:global\" name=\"csrf-token\"",
+    "      link href=\"/icon.png\" rel=\"icon\" type=\"image/png\"",
+    "      link href=\"/icon.svg\" rel=\"icon\" type=\"image/svg+xml\"",
+    "      link href=\"/icon.png\" rel=\"apple-touch-icon\"",
+    "      link data-turbo-track=\"reload\" href=\"/assets/application-8b441ae0.css\" rel=\"stylesheet\"",
+    "      link data-turbo-track=\"reload\" href=\"/assets/tailwind-17e2415f.css\" rel=\"stylesheet\"",
+    "      script data-turbo-track=\"reload\" type=\"importmap\"",
+    "        \"{\\n  \\\"imports\\\": {\\n    \\\"application\\\": \\\"/assets/application-bfcdf840.js\\\",\\n    \\\"@hotwired/turbo-rails\\\": \\\"/assets/turbo.min-9fd88cd5.js\\\",\\n    \\\"@hotwired/stimulus\\\": \\\"/assets/stimulus.min-4b1e420e.js\\\",\\n    \\\"@hotwired/stimulus-loading\\\": \\\"/assets/stimulus-loading-1fc53fe7.js\\\",\\n    \\\"controllers/application\\\": \\\"/assets/controllers/application-3affb389.js\\\",\\n    \\\"controllers/checklist_controller\\\": \\\"/assets/controllers/checklist_controller-1c49d3f6.js\\\",\\n    \\\"controllers/dropdown_controller\\\": \\\"/assets/controllers/dropdown_controller-20e2c12f.js\\\",\\n    \\\"controllers/editor_controller\\\": \\\"/assets/controllers/editor_controller-c5ac4c43.js\\\",\\n    \\\"controllers/hello_controller\\\": \\\"/assets/controllers/hello_controller-708796bd.js\\\",\\n    \\\"controllers\\\": \\\"/assets/controllers/index-ee64e1f1.js\\\"\\n  }\\n}\"",
+    "      link href=\"/assets/application-bfcdf840.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/turbo.min-9fd88cd5.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/stimulus.min-4b1e420e.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/stimulus-loading-1fc53fe7.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/application-3affb389.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/checklist_controller-1c49d3f6.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/dropdown_controller-20e2c12f.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/editor_controller-c5ac4c43.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/hello_controller-708796bd.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/index-ee64e1f1.js\" rel=\"modulepreload\"",
+    "      script type=\"module\"",
+    "        \"import \\\"application\\\"\"",
+    "    body class=\"bg-white min-h-screen\"",
+    "      div class=\"min-h-screen flex items-center justify-center bg-gray-50\"",
+    "        div class=\"w-full max-w-sm\"",
+    "          div class=\"text-center mb-8\"",
+    "            svg class=\"mx-auto w-12 h-12 text-amber-500 mb-3\" fill=\"currentColor\" viewbox=\"0 0 24 24\"",
+    "              path d=\"M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10H7v-2h10v2z\"",
+    "            h1 class=\"text-2xl font-bold text-gray-900\"",
+    "              \"Notes\"",
+    "            p class=\"text-sm text-gray-500 mt-1\"",
+    "              \"Sign in to continue\"",
+    "          div class=\"bg-white rounded-2xl shadow-sm border border-gray-200 p-6\"",
+    "            form accept-charset=\"UTF-8\" action=\"/login\" class=\"space-y-4\" method=\"post\"",
+    "              input name=\"authenticity_token\" type=\"hidden\" value=\"csrf:this-form\"",
+    "              div",
+    "                label class=\"block text-sm font-medium text-gray-600 mb-1\" for=\"email\"",
+    "                  \"Email\"",
+    "                input autofocus=\"autofocus\" class=\"w-full rounded-lg border-gray-200 bg-gray-50 text-sm px-4 py-2.5 focus:ring-2 focus:ring-amber-400 focus:border-transparent transition\" id=\"email\" name=\"email\" placeholder=\"you@example.com\" required=\"required\" type=\"email\"",
+    "              div",
+    "                label class=\"block text-sm font-medium text-gray-600 mb-1\" for=\"password\"",
+    "                  \"Password\"",
+    "                input class=\"w-full rounded-lg border-gray-200 bg-gray-50 text-sm px-4 py-2.5 focus:ring-2 focus:ring-amber-400 focus:border-transparent transition\" id=\"password\" name=\"password\" required=\"required\" type=\"password\"",
+    "              input class=\"w-full px-6 py-2.5 bg-amber-500 text-white font-medium rounded-lg hover:bg-amber-600 transition shadow-sm cursor-pointer\" data-disable-with=\"Sign in\" name=\"commit\" type=\"submit\" value=\"Sign in\""
+   ]
+  },
+  "etag": true
+ },
+ "gzip/08 GET /login": {
+  "status": 200,
+  "headers": [
+   [
+    "cache-control",
+    "max-age=0, private, must-revalidate"
+   ],
+   [
+    "content-encoding",
+    "gzip"
+   ],
+   [
+    "content-type",
+    "text/html; charset=utf-8"
+   ],
+   [
+    "link",
+    "</assets/application-8b441ae0.css>; rel=preload; as=style; nopush,</assets/tailwind-17e2415f.css>; rel=preload; as=style; nopush"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "bypass"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": {
+   "name": "_web_session",
+   "attributes": "path=/; secure; httponly; samesite=lax",
+   "session": [
+    [
+     "session_id",
+     "<session_id#1>"
+    ],
+    [
+     "_csrf_token",
+     "<_csrf_token#1>"
+    ]
+   ]
+  },
+  "body": {
+   "lines": [
+    "#document",
+    "  \"<!DOCTYPE html>\"",
+    "  html",
+    "    head",
+    "      title",
+    "        \"Notes\"",
+    "      meta content=\"width=device-width,initial-scale=1\" name=\"viewport\"",
+    "      meta content=\"yes\" name=\"apple-mobile-web-app-capable\"",
+    "      meta content=\"Notes\" name=\"application-name\"",
+    "      meta content=\"yes\" name=\"mobile-web-app-capable\"",
+    "      meta content=\"authenticity_token\" name=\"csrf-param\"",
+    "      meta content=\"csrf:global\" name=\"csrf-token\"",
+    "      link href=\"/icon.png\" rel=\"icon\" type=\"image/png\"",
+    "      link href=\"/icon.svg\" rel=\"icon\" type=\"image/svg+xml\"",
+    "      link href=\"/icon.png\" rel=\"apple-touch-icon\"",
+    "      link data-turbo-track=\"reload\" href=\"/assets/application-8b441ae0.css\" rel=\"stylesheet\"",
+    "      link data-turbo-track=\"reload\" href=\"/assets/tailwind-17e2415f.css\" rel=\"stylesheet\"",
+    "      script data-turbo-track=\"reload\" type=\"importmap\"",
+    "        \"{\\n  \\\"imports\\\": {\\n    \\\"application\\\": \\\"/assets/application-bfcdf840.js\\\",\\n    \\\"@hotwired/turbo-rails\\\": \\\"/assets/turbo.min-9fd88cd5.js\\\",\\n    \\\"@hotwired/stimulus\\\": \\\"/assets/stimulus.min-4b1e420e.js\\\",\\n    \\\"@hotwired/stimulus-loading\\\": \\\"/assets/stimulus-loading-1fc53fe7.js\\\",\\n    \\\"controllers/application\\\": \\\"/assets/controllers/application-3affb389.js\\\",\\n    \\\"controllers/checklist_controller\\\": \\\"/assets/controllers/checklist_controller-1c49d3f6.js\\\",\\n    \\\"controllers/dropdown_controller\\\": \\\"/assets/controllers/dropdown_controller-20e2c12f.js\\\",\\n    \\\"controllers/editor_controller\\\": \\\"/assets/controllers/editor_controller-c5ac4c43.js\\\",\\n    \\\"controllers/hello_controller\\\": \\\"/assets/controllers/hello_controller-708796bd.js\\\",\\n    \\\"controllers\\\": \\\"/assets/controllers/index-ee64e1f1.js\\\"\\n  }\\n}\"",
+    "      link href=\"/assets/application-bfcdf840.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/turbo.min-9fd88cd5.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/stimulus.min-4b1e420e.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/stimulus-loading-1fc53fe7.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/application-3affb389.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/checklist_controller-1c49d3f6.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/dropdown_controller-20e2c12f.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/editor_controller-c5ac4c43.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/hello_controller-708796bd.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/index-ee64e1f1.js\" rel=\"modulepreload\"",
+    "      script type=\"module\"",
+    "        \"import \\\"application\\\"\"",
+    "    body class=\"bg-white min-h-screen\"",
+    "      div class=\"min-h-screen flex items-center justify-center bg-gray-50\"",
+    "        div class=\"w-full max-w-sm\"",
+    "          div class=\"text-center mb-8\"",
+    "            svg class=\"mx-auto w-12 h-12 text-amber-500 mb-3\" fill=\"currentColor\" viewbox=\"0 0 24 24\"",
+    "              path d=\"M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10H7v-2h10v2z\"",
+    "            h1 class=\"text-2xl font-bold text-gray-900\"",
+    "              \"Notes\"",
+    "            p class=\"text-sm text-gray-500 mt-1\"",
+    "              \"Sign in to continue\"",
+    "          div class=\"bg-white rounded-2xl shadow-sm border border-gray-200 p-6\"",
+    "            form accept-charset=\"UTF-8\" action=\"/login\" class=\"space-y-4\" method=\"post\"",
+    "              input name=\"authenticity_token\" type=\"hidden\" value=\"csrf:this-form\"",
+    "              div",
+    "                label class=\"block text-sm font-medium text-gray-600 mb-1\" for=\"email\"",
+    "                  \"Email\"",
+    "                input autofocus=\"autofocus\" class=\"w-full rounded-lg border-gray-200 bg-gray-50 text-sm px-4 py-2.5 focus:ring-2 focus:ring-amber-400 focus:border-transparent transition\" id=\"email\" name=\"email\" placeholder=\"you@example.com\" required=\"required\" type=\"email\"",
+    "              div",
+    "                label class=\"block text-sm font-medium text-gray-600 mb-1\" for=\"password\"",
+    "                  \"Password\"",
+    "                input class=\"w-full rounded-lg border-gray-200 bg-gray-50 text-sm px-4 py-2.5 focus:ring-2 focus:ring-amber-400 focus:border-transparent transition\" id=\"password\" name=\"password\" required=\"required\" type=\"password\"",
+    "              input class=\"w-full px-6 py-2.5 bg-amber-500 text-white font-medium rounded-lg hover:bg-amber-600 transition shadow-sm cursor-pointer\" data-disable-with=\"Sign in\" name=\"commit\" type=\"submit\" value=\"Sign in\""
+   ]
+  },
+  "etag": true
+ },
+ "gzip/09 HEAD /login": {
+  "status": 200,
+  "headers": [
+   [
+    "cache-control",
+    "max-age=0, private, must-revalidate"
+   ],
+   [
+    "content-type",
+    "text/html; charset=utf-8"
+   ],
+   [
+    "link",
+    "</assets/application-8b441ae0.css>; rel=preload; as=style; nopush,</assets/tailwind-17e2415f.css>; rel=preload; as=style; nopush"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "miss"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": {
+   "name": "_web_session",
+   "attributes": "path=/; secure; httponly; samesite=lax",
+   "session": [
+    [
+     "session_id",
+     "<session_id#1>"
+    ],
+    [
+     "_csrf_token",
+     "<_csrf_token#1>"
+    ]
+   ]
+  },
+  "body": "",
+  "etag": true
+ },
+ "gzip/10 GET /up": {
+  "status": 200,
+  "headers": [
+   [
+    "cache-control",
+    "max-age=0, private, must-revalidate"
+   ],
+   [
+    "content-type",
+    "text/html; charset=utf-8"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "miss"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": null,
+  "body": {
+   "lines": [
+    "#document",
+    "  \"<!DOCTYPE html>\"",
+    "  html",
+    "    body style=\"background-color: green\""
+   ]
+  },
+  "etag": true
+ },
+ "gzip/11 GET /nowhere-at-all": {
+  "status": 404,
+  "headers": [
+   [
+    "content-encoding",
+    "gzip"
+   ],
+   [
+    "content-type",
+    "text/html; charset=UTF-8"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "miss"
+   ]
+  ],
+  "cookie": null,
+  "body": {
+   "lines": [
+    "#document",
+    "  \"<!doctype html>\"",
+    "  html lang=\"en\"",
+    "    head",
+    "      title",
+    "        \"The page you were looking for doesn't exist (404 Not found)\"",
+    "      meta charset=\"utf-8\"",
+    "      meta content=\"initial-scale=1, width=device-width\" name=\"viewport\"",
+    "      meta content=\"noindex, nofollow\" name=\"robots\"",
+    "      style",
+    "        \"\\n\\n      *, *::before, *::after {\\n        box-sizing: border-box;\\n      }\\n\\n      * {\\n        margin: 0;\\n      }\\n\\n      html {\\n        font-size: 16px;\\n      }\\n\\n      body {\\n        background: #FFF;\\n        color: #261B23;\\n        display: grid;\\n        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Aptos, Roboto, \\\"Segoe UI\\\", \\\"Helvetica Neue\\\", Helvetica, Arial, sans-serif, \\\"Apple Color Emoji\\\", \\\"Segoe UI Emoji\\\", \\\"Segoe UI Symbol\\\", \\\"Noto Color Emoji\\\";\\n        font-size: clamp(1rem, 2.5vw, 2rem);\\n        -webkit-font-smoothing: antialiased;\\n        font-style: normal;\\n        font-weight: 400;\\n        letter-spacing: -0.0025em;\\n        line-height: 1.4;\\n        min-height: 100dvh;\\n        place-items: center;\\n        text-rendering: optimizeLegibility;\\n        -webkit-text-size-adjust: 100%;\\n      }\\n\\n      #error-description {\\n        fill: #d30001;\\n      }\\n\\n      #error-id {\\n        fill: #f0eff0;\\n      }\\n\\n      @media (prefers-color-scheme: dark) {\\n        body {\\n          background: #101010;\\n          color: #e0e0e0;\\n        }\\n\\n        #error-description {\\n          fill: #FF6161;\\n        }\\n\\n        #error-id {\\n          fill: #2c2c2c;\\n        }\\n      }\\n\\n      a {\\n        color: inherit;\\n        font-weight: 700;\\n        text-decoration: underline;\\n        text-underline-offset: 0.0925em;\\n      }\\n\\n      b, strong {\\n        font-weight: 700;\\n      }\\n\\n      i, em {\\n        font-style: italic;\\n      }\\n\\n      main {\\n        display: grid;\\n        gap: 1em;\\n        padding: 2em;\\n        place-items: center;\\n        text-align: center;\\n      }\\n\\n      main header {\\n        width: min(100%, 12em);\\n      }\\n\\n      main header svg {\\n        height: auto;\\n        max-width: 100%;\\n        width: 100%;\\n      }\\n\\n      main article {\\n        width: min(100%, 30em);\\n      }\\n\\n      main article p {\\n        font-size: 75%;\\n      }\\n\\n      main article br {\\n        display: none;\\n\\n        @media(min-width: 48em) {\\n          display: inline;\\n        }\\n      }\\n\\n    \"",
+    "    body",
+    "      \"<!-- This file lives in public/404.html -->\"",
+    "      main",
+    "        header",
+    "          svg height=\"172\" viewbox=\"0 0 480 172\" width=\"480\" xmlns=\"http://www.w3.org/2000/svg\"",
+    "            path d=\"m124.48 3.00509-45.6889 100.02991h26.2239v-28.1168h38.119v28.1168h21.628v35.145h-21.628v30.82h-37.308v-30.82h-72.1833v-31.901l50.2851-103.27391zm115.583 168.69891c-40.822 0-64.884-35.146-64.884-85.7015 0-50.5554 24.062-85.700907 64.884-85.700907 40.823 0 64.884 35.145507 64.884 85.700907 0 50.5555-24.061 85.7015-64.884 85.7015zm0-133.2831c-17.572 0-22.709 21.8984-22.709 47.5816 0 25.6835 5.137 47.5815 22.709 47.5815 17.303 0 22.71-21.898 22.71-47.5815 0-25.6832-5.407-47.5816-22.71-47.5816zm165.328-35.41581-45.689 100.02991h26.224v-28.1168h38.119v28.1168h21.628v35.145h-21.628v30.82h-37.308v-30.82h-72.184v-31.901l50.285-103.27391z\" id=\"error-id\"",
+    "            path d=\"m157.758 68.9967v34.0033h-7.199l-14.233-19.8814v19.8814h-8.584v-34.0033h8.307l13.125 18.7184v-18.7184zm28.454 21.5428c0 7.6978-5.15 13.0145-12.737 13.0145-7.532 0-12.738-5.3167-12.738-13.0145s5.206-13.0143 12.738-13.0143c7.587 0 12.737 5.3165 12.737 13.0143zm-8.528 0c0-3.4336-1.496-5.8703-4.209-5.8703-2.659 0-4.154 2.4367-4.154 5.8703s1.495 5.8149 4.154 5.8149c2.713 0 4.209-2.3813 4.209-5.8149zm13.184 3.8766v-9.5807h-3.655v-6.7564h3.655v-6.8671h8.584v6.8671h5.205v6.7564h-5.205v8.307c0 1.9383.941 2.769 2.658 2.769.941 0 1.994-.2216 2.769-.5538v7.3654c-.997.443-2.88.775-4.818.775-5.87 0-9.193-2.769-9.193-9.0819zm37.027 8.5839h-8.806v-34.0033h23.924v7.6978h-15.118v6.7564h13.9v7.5316h-13.9zm41.876-12.4605c0 7.6978-5.15 13.0145-12.737 13.0145-7.532 0-12.738-5.3167-12.738-13.0145s5.206-13.0143 12.738-13.0143c7.587 0 12.737 5.3165 12.737 13.0143zm-8.529 0c0-3.4336-1.495-5.8703-4.208-5.8703-2.659 0-4.154 2.4367-4.154 5.8703s1.495 5.8149 4.154 5.8149c2.713 0 4.208-2.3813 4.208-5.8149zm35.337-12.4605v24.921h-8.695v-2.16c-1.329 1.551-3.821 2.714-6.646 2.714-5.482 0-8.75-3.5999-8.75-9.1379v-16.3371h8.64v14.288c0 2.1045.997 3.5997 3.212 3.5997 1.606 0 3.101-1.0522 3.544-2.769v-15.1187zm4.076 24.921v-24.921h8.694v2.1598c1.385-1.5506 3.822-2.7136 6.701-2.7136 5.538 0 8.806 3.5997 8.806 9.1377v16.3371h-8.639v-14.2327c0-2.049-1.053-3.5443-3.268-3.5443-1.717 0-3.156.9969-3.6 2.7136v15.0634zm44.113 0v-1.994c-1.163 1.329-3.6 2.548-6.147 2.548-7.2 0-11.132-5.8151-11.132-13.0145s3.932-13.0143 11.132-13.0143c2.547 0 4.984 1.2184 6.147 2.5475v-13.0697h8.695v35.997zm0-9.1931v-6.5902c-.665-1.3291-2.16-2.326-3.821-2.326-2.991 0-4.763 2.4368-4.763 5.6488s1.772 5.5934 4.763 5.5934c1.717 0 3.156-.9415 3.821-2.326z\" id=\"error-description\"",
+    "        article",
+    "          p",
+    "            strong",
+    "              \"The page you were looking for doesn't exist.\"",
+    "            \" You may have mistyped the address or the page may have moved. If you're the application owner check the logs for more information.\""
+   ]
+  },
+  "etag": false
+ },
+ "gzip/12 GET /api/v1/notes": {
+  "status": 200,
+  "headers": [
+   [
+    "cache-control",
+    "max-age=0, private, must-revalidate"
+   ],
+   [
+    "content-encoding",
+    "gzip"
+   ],
+   [
+    "content-type",
+    "application/json; charset=utf-8"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept"
+   ],
+   [
+    "x-cache",
+    "miss"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": null,
+  "body": "{\"notes\":[{\"id\":1,\"title\":\"Sourdough starter schedule\",\"body\":\"# Feeding\\n\\nFeed the starter twice a day at a 1:1:1 ratio of starter, flour and water.\\nUse unbleached bread flour; rye makes it more active.\\n\\n## Morning\\n\\n- Discard all but 50 g\\n- Add 50 g flour and 50 g water at 26 °C\\n- Mark the level with a rubber band\\n\\n## Evening\\n\\nRepeat the morning feed. The starter is ready when it doubles within four\\nto six hours and passes the float test.\\n\\n# Baking day\\n\\nMix the levain the night before. Autolyse for an hour, add salt, then four\\nsets of stretch and folds thirty minutes apart. Bulk ferment until the dough\\nhas risen by half, shape, and retard in the fridge overnight.\\n\\nKeep a backup starter in the fridge.\\n\",\"pinned\":true,\"archived\":false,\"trashed\":false,\"trashed_at\":null,\"max_size\":32768,\"user_id\":1,\"created_at\":\"2026-01-05T11:00:00.000Z\",\"updated_at\":\"2026-01-06T21:00:00.000Z\",\"checklist\":false,\"passages_version\":1,\"tags\":[{\"id\":2,\"name\":\"home\",\"color\":\"#16a34a\"},{\"id\":3,\"name\":\"recipes\",\"color\":\"#6b7280\"}],\"shared_users\":[]},{\"id\":43,\"title\":\"Daily log 25\",\"body\":\"Stand-up notes for day 25: reviewed the queue and paired on tests.\",\"pinned\":false,\"archived\":false,\"trashed\":false,\"trashed_at\":null,\"max_size\":32768,\"user_id\":1,\"created_at\":\"nnnn-nn-nnTnn:nn:nn.nnnZ\",\"updated_at\":\"nnnn-nn-nnTnn:nn:nn.nnnZ\",\"checklist\":false,\"passages_version\":1,\"tags\":[],\"shared_users\":[]},{\"id\":42,\"title\":\"Daily log 24\",\"body\":\"Stand-up notes for day 24: reviewed the queue and paired on tests.\",\"pinned\":false,\"archived\":false,\"trashed\":false,\"trashed_at\":null,\"max_size\":32768,\"user_id\":1,\"created_at\":\"nnnn-nn-nnTnn:nn:nn.nnnZ\",\"updated_at\":\"nnnn-nn-nnTnn:nn:nn.nnnZ\",\"checklist\":false,\"passages_version\":1,\"tags\":[],\"shared_users\":[]},{\"id\":41,\"title\":\"Daily log 23\",\"body\":\"Stand-up notes for day 23: reviewed the queue and paired on tests.\",\"pinned\":false,\"archived\":false,\"trashed\":false,\"trashed_at\":null,\"max_size\":32768,\"user_id\":1,\"created_at\":\"2026-01-07T23:00:00.000Z\",\"updated_at\":\"2026-01-07T23:00:00.000Z\",\"checklist\":false,\"passages_version\":1,\"tags\":[],\"shared_users\":[]},{\"id\":40,\"title\":\"Daily log 22\",\"body\":\"Stand-up notes for day 22: reviewed the queue and paired on tests.\",\"pinned\":false,\"archived\":false,\"trashed\":false,\"trashed_at\":null,\"max_size\":32768,\"user_id\":1,\"created_at\":\"2026-01-07T22:00:00.000Z\",\"updated_at\":\"2026-01-07T22:00:00.000Z\",\"checklist\":false,\"passages_version\":1,\"tags\":[],\"shared_users\":[]},{\"id\":39,\"title\":\"Daily log 21\",\"body\":\"Stand-up notes for day 21: reviewed the queue and paired on tests.\",\"pinned\":false,\"archived\":false,\"trashed\":false,\"trashed_at\":null,\"max_size\":32768,\"user_id\":1,\"created_at\":\"2026-01-07T21:00:00.000Z\",\"updated_at\":\"2026-01-07T21:00:00.000Z\",\"checklist\":false,\"passages_version\":1,\"tags\":[],\"shared_users\":[]},{\"id\":38,\"title\":\"Daily log 20\",\"body\":\"Stand-up notes for day 20: reviewed the queue and paired on tests.\",\"pinned\":false,\"archived\":false,\"trashed\":false,\"trashed_at\":null,\"max_size\":32768,\"user_id\":1,\"created_at\":\"2026-01-07T20:00:00.000Z\",\"updated_at\":\"2026-01-07T20:00:00.000Z\",\"checklist\":false,\"passages_version\":1,\"tags\":[],\"shared_users\":[]},{\"id\":37,\"title\":\"Daily log 19\",\"body\":\"Stand-up notes for day 19: reviewed the queue and paired on tests.\",\"pinned\":false,\"archived\":false,\"trashed\":false,\"trashed_at\":null,\"max_size\":32768,\"user_id\":1,\"created_at\":\"2026-01-07T19:00:00.000Z\",\"updated_at\":\"2026-01-07T19:00:00.000Z\",\"checklist\":false,\"passages_version\":1,\"tags\":[],\"shared_users\":[]},{\"id\":36,\"title\":\"Daily log 18\",\"body\":\"Stand-up notes for day 18: reviewed the queue and paired on tests.\",\"pinned\":false,\"archived\":false,\"trashed\":false,\"trashed_at\":null,\"max_size\":32768,\"user_id\":1,\"created_at\":\"2026-01-07T18:00:00.000Z\",\"updated_at\":\"2026-01-07T18:00:00.000Z\",\"checklist\":false,\"passages_version\":1,\"tags\":[],\"shared_users\":[]},{\"id\":35,\"title\":\"Daily log 17\",\"body\":\"Stand-up notes for day 17: reviewed the queue and paired on tests.\",\"pinned\":false,\"archived\":false,\"trashed\":false,\"trashed_at\":null,\"max_size\":32768,\"user_id\":1,\"created_at\":\"2026-01-07T17:00:00.000Z\",\"updated_at\":\"2026-01-07T17:00:00.000Z\",\"checklist\":false,\"passages_version\":1,\"tags\":[],\"shared_users\":[]},{\"id\":34,\"title\":\"Daily log 16\",\"body\":\"Stand-up notes for day 16: reviewed the queue and paired on tests.\",\"pinned\":false,\"archived\":false,\"trashed\":false,\"trashed_at\":null,\"max_size\":32768,\"user_id\":1,\"created_at\":\"2026-01-07T16:00:00.000Z\",\"updated_at\":\"2026-01-07T16:00:00.000Z\",\"checklist\":false,\"passages_version\":1,\"tags\":[],\"shared_users\":[]},{\"id\":33,\"title\":\"Daily log 15\",\"body\":\"Stand-up notes for day 15: reviewed the queue and paired on tests.\",\"pinned\":false,\"archived\":false,\"trashed\":false,\"trashed_at\":null,\"max_size\":32768,\"user_id\":1,\"created_at\":\"2026-01-07T15:00:00.000Z\",\"updated_at\":\"2026-01-07T15:00:00.000Z\",\"checklist\":false,\"passages_version\":1,\"tags\":[],\"shared_users\":[]},{\"id\":32,\"title\":\"Daily log 14\",\"body\":\"Stand-up notes for day 14: reviewed the queue and paired on tests.\",\"pinned\":false,\"archived\":false,\"trashed\":false,\"trashed_at\":null,\"max_size\":32768,\"user_id\":1,\"created_at\":\"2026-01-07T14:00:00.000Z\",\"updated_at\":\"2026-01-07T14:00:00.000Z\",\"checklist\":false,\"passages_version\":1,\"tags\":[],\"shared_users\":[]},{\"id\":31,\"title\":\"Daily log 13\",\"body\":\"Stand-up notes for day 13: reviewed the queue and paired on tests.\",\"pinned\":false,\"archived\":false,\"trashed\":false,\"trashed_at\":null,\"max_size\":32768,\"user_id\":1,\"created_at\":\"2026-01-07T13:00:00.000Z\",\"updated_at\":\"2026-01-07T13:00:00.000Z\",\"checklist\":false,\"passages_version\":1,\"tags\":[],\"shared_users\":[]},{\"id\":30,\"title\":\"Daily log 12\",\"body\":\"Stand-up notes for day 12: reviewed the queue and paired on tests.\",\"pinned\":false,\"archived\":false,\"trashed\":false,\"trashed_at\":null,\"max_size\":32768,\"user_id\":1,\"created_at\":\"2026-01-07T12:00:00.000Z\",\"updated_at\":\"2026-01-07T12:00:00.000Z\",\"checklist\":false,\"passages_version\":1,\"tags\":[],\"shared_users\":[]},{\"id\":29,\"title\":\"Daily log 11\",\"body\":\"Stand-up notes for day 11: reviewed the queue and paired on tests.\",\"pinned\":false,\"archived\":false,\"trashed\":false,\"trashed_at\":null,\"max_size\":32768,\"user_id\":1,\"created_at\":\"2026-01-07T11:00:00.000Z\",\"updated_at\":\"2026-01-07T11:00:00.000Z\",\"checklist\":false,\"passages_version\":1,\"tags\":[],\"shared_users\":[]},{\"id\":28,\"title\":\"Daily log 10\",\"body\":\"Stand-up notes for day 10: reviewed the queue and paired on tests.\",\"pinned\":false,\"archived\":false,\"trashed\":false,\"trashed_at\":null,\"max_size\":32768,\"user_id\":1,\"created_at\":\"2026-01-07T10:00:00.000Z\",\"updated_at\":\"2026-01-07T10:00:00.000Z\",\"checklist\":false,\"passages_version\":1,\"tags\":[],\"shared_users\":[]},{\"id\":27,\"title\":\"Daily log 09\",\"body\":\"Stand-up notes for day 9: reviewed the queue and paired on tests.\",\"pinned\":false,\"archived\":false,\"trashed\":false,\"trashed_at\":null,\"max_size\":32768,\"user_id\":1,\"created_at\":\"2026-01-07T09:00:00.000Z\",\"updated_at\":\"2026-01-07T09:00:00.000Z\",\"checklist\":false,\"passages_version\":1,\"tags\":[],\"shared_users\":[]},{\"id\":26,\"title\":\"Daily log 08\",\"body\":\"Stand-up notes for day 8: reviewed the queue and paired on tests.\",\"pinned\":false,\"archived\":false,\"trashed\":false,\"trashed_at\":null,\"max_size\":32768,\"user_id\":1,\"created_at\":\"2026-01-07T08:00:00.000Z\",\"updated_at\":\"2026-01-07T08:00:00.000Z\",\"checklist\":false,\"passages_version\":1,\"tags\":[],\"shared_users\":[]},{\"id\":25,\"title\":\"Daily log 07\",\"body\":\"Stand-up notes for day 7: reviewed the queue and paired on tests.\",\"pinned\":false,\"archived\":false,\"trashed\":false,\"trashed_at\":null,\"max_size\":32768,\"user_id\":1,\"created_at\":\"2026-01-07T07:00:00.000Z\",\"updated_at\":\"2026-01-07T07:00:00.000Z\",\"checklist\":false,\"passages_version\":1,\"tags\":[],\"shared_users\":[]}],\"pagination\":{\"page\":1,\"limit\":20,\"pages\":3,\"count\":41}}",
+  "etag": true
+ },
+ "gzip/13 GET /api/v1/notes/4": {
+  "status": 200,
+  "headers": [
+   [
+    "cache-control",
+    "max-age=0, private, must-revalidate"
+   ],
+   [
+    "content-type",
+    "application/json; charset=utf-8"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept"
+   ],
+   [
+    "x-cache",
+    "miss"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": null,
+  "body": "{\"id\":4,\"title\":\"Ünïcödé — 日本語 🎌\",\"body\":\"# Café crème\\n\\nCombining: é versus é. Non-breaking space and zero​width space.\\nEmoji: 👩‍💻 🏳️‍🌈 👍🏽 and a flag 🇯🇵.\\n\\n## 日本語の段落\\n\\n京都の秋は紅葉が美しい。清水寺と嵐山を訪れた。\\n\\n## עברית ועربية\\n\\nשלום עולם. مرحبا بالعالم.\\n\\nMath: ∑ x² ≥ 0, arrows → ⇒, quotes “curly” ‘single’ «guillemets».\\n\",\"pinned\":false,\"archived\":false,\"trashed\":false,\"trashed_at\":null,\"max_size\":32768,\"user_id\":1,\"created_at\":\"2026-01-05T14:00:00.999Z\",\"updated_at\":\"2026-01-05T14:00:00.999Z\",\"checklist\":false,\"passages_version\":1,\"tags\":[{\"id\":4,\"name\":\"écriture\",\"color\":\"#DB2777\"}],\"shared_users\":[]}",
+  "etag": true
+ },
+ "gzip/14 GET /api/v1/notes?per_page=1": {
+  "status": 200,
+  "headers": [
+   [
+    "cache-control",
+    "max-age=0, private, must-revalidate"
+   ],
+   [
+    "content-encoding",
+    "gzip"
+   ],
+   [
+    "content-type",
+    "application/json; charset=utf-8"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept"
+   ],
+   [
+    "x-cache",
+    "miss"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": null,
+  "body": "{\"notes\":[{\"id\":1,\"title\":\"Sourdough starter schedule\",\"body\":\"# Feeding\\n\\nFeed the starter twice a day at a 1:1:1 ratio of starter, flour and water.\\nUse unbleached bread flour; rye makes it more active.\\n\\n## Morning\\n\\n- Discard all but 50 g\\n- Add 50 g flour and 50 g water at 26 °C\\n- Mark the level with a rubber band\\n\\n## Evening\\n\\nRepeat the morning feed. The starter is ready when it doubles within four\\nto six hours and passes the float test.\\n\\n# Baking day\\n\\nMix the levain the night before. Autolyse for an hour, add salt, then four\\nsets of stretch and folds thirty minutes apart. Bulk ferment until the dough\\nhas risen by half, shape, and retard in the fridge overnight.\\n\\nKeep a backup starter in the fridge.\\n\",\"pinned\":true,\"archived\":false,\"trashed\":false,\"trashed_at\":null,\"max_size\":32768,\"user_id\":1,\"created_at\":\"2026-01-05T11:00:00.000Z\",\"updated_at\":\"2026-01-06T21:00:00.000Z\",\"checklist\":false,\"passages_version\":1,\"tags\":[{\"id\":2,\"name\":\"home\",\"color\":\"#16a34a\"},{\"id\":3,\"name\":\"recipes\",\"color\":\"#6b7280\"}],\"shared_users\":[]},{\"id\":43,\"title\":\"Daily log 25\",\"body\":\"Stand-up notes for day 25: reviewed the queue and paired on tests.\",\"pinned\":false,\"archived\":false,\"trashed\":false,\"trashed_at\":null,\"max_size\":32768,\"user_id\":1,\"created_at\":\"nnnn-nn-nnTnn:nn:nn.nnnZ\",\"updated_at\":\"nnnn-nn-nnTnn:nn:nn.nnnZ\",\"checklist\":false,\"passages_version\":1,\"tags\":[],\"shared_users\":[]},{\"id\":42,\"title\":\"Daily log 24\",\"body\":\"Stand-up notes for day 24: reviewed the queue and paired on tests.\",\"pinned\":false,\"archived\":false,\"trashed\":false,\"trashed_at\":null,\"max_size\":32768,\"user_id\":1,\"created_at\":\"nnnn-nn-nnTnn:nn:nn.nnnZ\",\"updated_at\":\"nnnn-nn-nnTnn:nn:nn.nnnZ\",\"checklist\":false,\"passages_version\":1,\"tags\":[],\"shared_users\":[]},{\"id\":41,\"title\":\"Daily log 23\",\"body\":\"Stand-up notes for day 23: reviewed the queue and paired on tests.\",\"pinned\":false,\"archived\":false,\"trashed\":false,\"trashed_at\":null,\"max_size\":32768,\"user_id\":1,\"created_at\":\"2026-01-07T23:00:00.000Z\",\"updated_at\":\"2026-01-07T23:00:00.000Z\",\"checklist\":false,\"passages_version\":1,\"tags\":[],\"shared_users\":[]},{\"id\":40,\"title\":\"Daily log 22\",\"body\":\"Stand-up notes for day 22: reviewed the queue and paired on tests.\",\"pinned\":false,\"archived\":false,\"trashed\":false,\"trashed_at\":null,\"max_size\":32768,\"user_id\":1,\"created_at\":\"2026-01-07T22:00:00.000Z\",\"updated_at\":\"2026-01-07T22:00:00.000Z\",\"checklist\":false,\"passages_version\":1,\"tags\":[],\"shared_users\":[]},{\"id\":39,\"title\":\"Daily log 21\",\"body\":\"Stand-up notes for day 21: reviewed the queue and paired on tests.\",\"pinned\":false,\"archived\":false,\"trashed\":false,\"trashed_at\":null,\"max_size\":32768,\"user_id\":1,\"created_at\":\"2026-01-07T21:00:00.000Z\",\"updated_at\":\"2026-01-07T21:00:00.000Z\",\"checklist\":false,\"passages_version\":1,\"tags\":[],\"shared_users\":[]},{\"id\":38,\"title\":\"Daily log 20\",\"body\":\"Stand-up notes for day 20: reviewed the queue and paired on tests.\",\"pinned\":false,\"archived\":false,\"trashed\":false,\"trashed_at\":null,\"max_size\":32768,\"user_id\":1,\"created_at\":\"2026-01-07T20:00:00.000Z\",\"updated_at\":\"2026-01-07T20:00:00.000Z\",\"checklist\":false,\"passages_version\":1,\"tags\":[],\"shared_users\":[]},{\"id\":37,\"title\":\"Daily log 19\",\"body\":\"Stand-up notes for day 19: reviewed the queue and paired on tests.\",\"pinned\":false,\"archived\":false,\"trashed\":false,\"trashed_at\":null,\"max_size\":32768,\"user_id\":1,\"created_at\":\"2026-01-07T19:00:00.000Z\",\"updated_at\":\"2026-01-07T19:00:00.000Z\",\"checklist\":false,\"passages_version\":1,\"tags\":[],\"shared_users\":[]},{\"id\":36,\"title\":\"Daily log 18\",\"body\":\"Stand-up notes for day 18: reviewed the queue and paired on tests.\",\"pinned\":false,\"archived\":false,\"trashed\":false,\"trashed_at\":null,\"max_size\":32768,\"user_id\":1,\"created_at\":\"2026-01-07T18:00:00.000Z\",\"updated_at\":\"2026-01-07T18:00:00.000Z\",\"checklist\":false,\"passages_version\":1,\"tags\":[],\"shared_users\":[]},{\"id\":35,\"title\":\"Daily log 17\",\"body\":\"Stand-up notes for day 17: reviewed the queue and paired on tests.\",\"pinned\":false,\"archived\":false,\"trashed\":false,\"trashed_at\":null,\"max_size\":32768,\"user_id\":1,\"created_at\":\"2026-01-07T17:00:00.000Z\",\"updated_at\":\"2026-01-07T17:00:00.000Z\",\"checklist\":false,\"passages_version\":1,\"tags\":[],\"shared_users\":[]},{\"id\":34,\"title\":\"Daily log 16\",\"body\":\"Stand-up notes for day 16: reviewed the queue and paired on tests.\",\"pinned\":false,\"archived\":false,\"trashed\":false,\"trashed_at\":null,\"max_size\":32768,\"user_id\":1,\"created_at\":\"2026-01-07T16:00:00.000Z\",\"updated_at\":\"2026-01-07T16:00:00.000Z\",\"checklist\":false,\"passages_version\":1,\"tags\":[],\"shared_users\":[]},{\"id\":33,\"title\":\"Daily log 15\",\"body\":\"Stand-up notes for day 15: reviewed the queue and paired on tests.\",\"pinned\":false,\"archived\":false,\"trashed\":false,\"trashed_at\":null,\"max_size\":32768,\"user_id\":1,\"created_at\":\"2026-01-07T15:00:00.000Z\",\"updated_at\":\"2026-01-07T15:00:00.000Z\",\"checklist\":false,\"passages_version\":1,\"tags\":[],\"shared_users\":[]},{\"id\":32,\"title\":\"Daily log 14\",\"body\":\"Stand-up notes for day 14: reviewed the queue and paired on tests.\",\"pinned\":false,\"archived\":false,\"trashed\":false,\"trashed_at\":null,\"max_size\":32768,\"user_id\":1,\"created_at\":\"2026-01-07T14:00:00.000Z\",\"updated_at\":\"2026-01-07T14:00:00.000Z\",\"checklist\":false,\"passages_version\":1,\"tags\":[],\"shared_users\":[]},{\"id\":31,\"title\":\"Daily log 13\",\"body\":\"Stand-up notes for day 13: reviewed the queue and paired on tests.\",\"pinned\":false,\"archived\":false,\"trashed\":false,\"trashed_at\":null,\"max_size\":32768,\"user_id\":1,\"created_at\":\"2026-01-07T13:00:00.000Z\",\"updated_at\":\"2026-01-07T13:00:00.000Z\",\"checklist\":false,\"passages_version\":1,\"tags\":[],\"shared_users\":[]},{\"id\":30,\"title\":\"Daily log 12\",\"body\":\"Stand-up notes for day 12: reviewed the queue and paired on tests.\",\"pinned\":false,\"archived\":false,\"trashed\":false,\"trashed_at\":null,\"max_size\":32768,\"user_id\":1,\"created_at\":\"2026-01-07T12:00:00.000Z\",\"updated_at\":\"2026-01-07T12:00:00.000Z\",\"checklist\":false,\"passages_version\":1,\"tags\":[],\"shared_users\":[]},{\"id\":29,\"title\":\"Daily log 11\",\"body\":\"Stand-up notes for day 11: reviewed the queue and paired on tests.\",\"pinned\":false,\"archived\":false,\"trashed\":false,\"trashed_at\":null,\"max_size\":32768,\"user_id\":1,\"created_at\":\"2026-01-07T11:00:00.000Z\",\"updated_at\":\"2026-01-07T11:00:00.000Z\",\"checklist\":false,\"passages_version\":1,\"tags\":[],\"shared_users\":[]},{\"id\":28,\"title\":\"Daily log 10\",\"body\":\"Stand-up notes for day 10: reviewed the queue and paired on tests.\",\"pinned\":false,\"archived\":false,\"trashed\":false,\"trashed_at\":null,\"max_size\":32768,\"user_id\":1,\"created_at\":\"2026-01-07T10:00:00.000Z\",\"updated_at\":\"2026-01-07T10:00:00.000Z\",\"checklist\":false,\"passages_version\":1,\"tags\":[],\"shared_users\":[]},{\"id\":27,\"title\":\"Daily log 09\",\"body\":\"Stand-up notes for day 9: reviewed the queue and paired on tests.\",\"pinned\":false,\"archived\":false,\"trashed\":false,\"trashed_at\":null,\"max_size\":32768,\"user_id\":1,\"created_at\":\"2026-01-07T09:00:00.000Z\",\"updated_at\":\"2026-01-07T09:00:00.000Z\",\"checklist\":false,\"passages_version\":1,\"tags\":[],\"shared_users\":[]},{\"id\":26,\"title\":\"Daily log 08\",\"body\":\"Stand-up notes for day 8: reviewed the queue and paired on tests.\",\"pinned\":false,\"archived\":false,\"trashed\":false,\"trashed_at\":null,\"max_size\":32768,\"user_id\":1,\"created_at\":\"2026-01-07T08:00:00.000Z\",\"updated_at\":\"2026-01-07T08:00:00.000Z\",\"checklist\":false,\"passages_version\":1,\"tags\":[],\"shared_users\":[]},{\"id\":25,\"title\":\"Daily log 07\",\"body\":\"Stand-up notes for day 7: reviewed the queue and paired on tests.\",\"pinned\":false,\"archived\":false,\"trashed\":false,\"trashed_at\":null,\"max_size\":32768,\"user_id\":1,\"created_at\":\"2026-01-07T07:00:00.000Z\",\"updated_at\":\"2026-01-07T07:00:00.000Z\",\"checklist\":false,\"passages_version\":1,\"tags\":[],\"shared_users\":[]}],\"pagination\":{\"page\":1,\"limit\":20,\"pages\":3,\"count\":41}}",
+  "etag": true
+ },
+ "gzip/15 GET /api/v1/notes": {
+  "status": 401,
+  "headers": [
+   [
+    "cache-control",
+    "no-cache"
+   ],
+   [
+    "content-type",
+    "application/json; charset=utf-8"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "miss"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": null,
+  "body": "{\"error\":\"Unauthorized\"}",
+  "etag": false
+ },
+ "gzip/16 GET /rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MSwicHVyIjoiYmxvYl9pZCJ9fQ==--677c231a062e81837c28b1420385af8f4e7411f1/whiteboard.png": {
+  "status": 302,
+  "headers": [
+   [
+    "cache-control",
+    "max-age=300, private"
+   ],
+   [
+    "content-type",
+    "text/html; charset=utf-8"
+   ],
+   [
+    "location",
+    "https://notes.test/rails/active_storage/disk/<{\"data\": {\"content_type\": \"image/png\", \"disposition\": \"inline; filename=\\\"whiteboard.png\\\"; filename*=UTF-8''whiteboard.png\", \"key\": \"fixture0blob0image0000001\", \"service_name\": \"local\"}, \"exp\": \"in 5 minutes\", \"pur\": \"blob_key\"} signed>/whiteboard.png"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "miss"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": null,
+  "body": "",
+  "etag": false
+ },
+ "gzip/17 GET @location": {
+  "status": 200,
+  "headers": [
+   [
+    "cache-control",
+    "max-age=0, private, must-revalidate"
+   ],
+   [
+    "content-disposition",
+    "inline; filename=\"whiteboard.png\"; filename*=UTF-8''whiteboard.png"
+   ],
+   [
+    "content-type",
+    "image/png"
+   ],
+   [
+    "last-modified",
+    "Mon, 23 Nov 2026 15:01:16 GMT"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "miss"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": null,
+  "body": {
+   "lines": [
+    "�PNG\r",
+    "\u001a",
+    "\u0000\u0000\u0000\rIHDR\u0000\u0000\u0000\u0003\u0000\u0000\u0000\u0002\b\u0002\u0000\u0000\u0000\u0012\u0016�M\u0000\u0000\u0000\u001cIDATx�c``h�`h\b`h``�iаi\b�i\u0000\u0000'\b\u0004�z��\u001a\u0000\u0000\u0000\u0000IEND�B`�"
+   ]
+  },
+  "etag": false
+ },
+ "gzip/18 GET @location": {
+  "status": 206,
+  "headers": [
+   [
+    "cache-control",
+    "max-age=0, private, must-revalidate"
+   ],
+   [
+    "content-disposition",
+    "inline; filename=\"whiteboard.png\"; filename*=UTF-8''whiteboard.png"
+   ],
+   [
+    "content-range",
+    "bytes 0-3/85"
+   ],
+   [
+    "content-type",
+    "image/png"
+   ],
+   [
+    "last-modified",
+    "Mon, 23 Nov 2026 15:01:16 GMT"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "bypass"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": null,
+  "body": "�PNG",
+  "etag": false
+ },
+ "gzip/19 GET /rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MiwicHVyIjoiYmxvYl9pZCJ9fQ==--1eb497be849b5f3d8d817f6869eac3c1c7e7d657/anything.txt": {
+  "status": 302,
+  "headers": [
+   [
+    "cache-control",
+    "max-age=300, private"
+   ],
+   [
+    "content-type",
+    "text/html; charset=utf-8"
+   ],
+   [
+    "location",
+    "https://notes.test/rails/active_storage/disk/<{\"data\": {\"content_type\": \"text/plain\", \"disposition\": \"attachment; filename=\\\"minutes %3F draft.txt\\\"; filename*=UTF-8''minutes%20%E2%80%93%20draft.txt\", \"key\": \"fixture0blob0text00000002\", \"service_name\": \"local\"}, \"exp\": \"in 5 minutes\", \"pur\": \"blob_key\"} signed>/minutes%20%E2%80%93%20draft.txt"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "miss"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": null,
+  "body": "",
+  "etag": false
+ },
+ "gzip/20 GET @location": {
+  "status": 200,
+  "headers": [
+   [
+    "cache-control",
+    "max-age=0, private, must-revalidate"
+   ],
+   [
+    "content-disposition",
+    "attachment; filename=\"minutes %3F draft.txt\"; filename*=UTF-8''minutes%20%E2%80%93%20draft.txt"
+   ],
+   [
+    "content-type",
+    "text/plain"
+   ],
+   [
+    "last-modified",
+    "Mon, 23 Nov 2026 15:01:16 GMT"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "miss"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": null,
+  "body": {
+   "lines": [
+    "Minutes",
+    "Decisions: ship it.",
+    ""
+   ]
+  },
+  "etag": false
+ }
+}

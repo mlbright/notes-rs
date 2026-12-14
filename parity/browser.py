@@ -11,7 +11,7 @@ the forms it holds (CSRF tokens) still submit.
 Each step is compared with the Reference's run of the same step:
 - status and headers (all but date, request id, runtime, ETag and length);
 - Set-Cookie: its attributes, and the session inside it, decrypted with
-  reference-tools/cookie.rb (Ruby's OpenSSL, the fixture's test secret);
+  parity/cookie.mjs (Node's crypto, the fixture's test secret);
   session ids and CSRF tokens become placeholders numbered by first
   appearance, so a reset or a carried-over session still shows;
 - the body: HTML as a normalized tree (attributes sorted, whitespace runs
@@ -53,11 +53,11 @@ RAW = {"pre", "textarea", "script", "style"}
 
 
 class Cookies:
-    """reference-tools/cookie.rb, kept running."""
+    """parity/cookie.mjs, kept running."""
 
     def __init__(self):
         self.proc = subprocess.Popen(
-            [str(PROJECT / "reference-tools/reference"), "ruby", str(PROJECT / "reference-tools/cookie.rb")],
+            ["node", str(PROJECT / "parity/cookie.mjs")],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 
     def call(self, message):

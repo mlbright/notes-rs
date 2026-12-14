@@ -1,0 +1,1328 @@
+{
+ "downloads/01 GET /rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MSwicHVyIjoiYmxvYl9pZCJ9fQ==--677c231a062e81837c28b1420385af8f4e7411f1/whiteboard.png?disposition=attachment": {
+  "status": 302,
+  "headers": [
+   [
+    "cache-control",
+    "max-age=300, private"
+   ],
+   [
+    "content-type",
+    "text/html; charset=utf-8"
+   ],
+   [
+    "location",
+    "https://notes.test/rails/active_storage/disk/<{\"data\": {\"content_type\": \"image/png\", \"disposition\": \"attachment; filename=\\\"whiteboard.png\\\"; filename*=UTF-8''whiteboard.png\", \"key\": \"fixture0blob0image0000001\", \"service_name\": \"local\"}, \"exp\": \"in 5 minutes\", \"pur\": \"blob_key\"} signed>/whiteboard.png"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "miss"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": null,
+  "body": "",
+  "etag": false
+ },
+ "downloads/02 GET @location": {
+  "status": 200,
+  "headers": [
+   [
+    "cache-control",
+    "max-age=0, private, must-revalidate"
+   ],
+   [
+    "content-disposition",
+    "attachment; filename=\"whiteboard.png\"; filename*=UTF-8''whiteboard.png"
+   ],
+   [
+    "content-type",
+    "image/png"
+   ],
+   [
+    "last-modified",
+    "Mon, 23 Nov 2026 15:01:16 GMT"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "miss"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": null,
+  "body": {
+   "lines": [
+    "�PNG\r",
+    "\u001a",
+    "\u0000\u0000\u0000\rIHDR\u0000\u0000\u0000\u0003\u0000\u0000\u0000\u0002\b\u0002\u0000\u0000\u0000\u0012\u0016�M\u0000\u0000\u0000\u001cIDATx�c``h�`h\b`h``�iаi\b�i\u0000\u0000'\b\u0004�z��\u001a\u0000\u0000\u0000\u0000IEND�B`�"
+   ]
+  },
+  "etag": false
+ },
+ "downloads/03 GET @location": {
+  "status": 206,
+  "headers": [
+   [
+    "cache-control",
+    "max-age=0, private, must-revalidate"
+   ],
+   [
+    "content-disposition",
+    "attachment; filename=\"whiteboard.png\"; filename*=UTF-8''whiteboard.png"
+   ],
+   [
+    "content-range",
+    "bytes 0-3/85"
+   ],
+   [
+    "content-type",
+    "image/png"
+   ],
+   [
+    "last-modified",
+    "Mon, 23 Nov 2026 15:01:16 GMT"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "bypass"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": null,
+  "body": "�PNG",
+  "etag": false
+ },
+ "downloads/04 GET @location": {
+  "status": 206,
+  "headers": [
+   [
+    "cache-control",
+    "max-age=0, private, must-revalidate"
+   ],
+   [
+    "content-disposition",
+    "attachment; filename=\"whiteboard.png\"; filename*=UTF-8''whiteboard.png"
+   ],
+   [
+    "content-range",
+    "bytes 75-84/85"
+   ],
+   [
+    "content-type",
+    "image/png"
+   ],
+   [
+    "last-modified",
+    "Mon, 23 Nov 2026 15:01:16 GMT"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "bypass"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": null,
+  "body": "\u0000\u0000IEND�B`�",
+  "etag": false
+ },
+ "downloads/05 GET @location": {
+  "status": 206,
+  "headers": [
+   [
+    "cache-control",
+    "max-age=0, private, must-revalidate"
+   ],
+   [
+    "content-disposition",
+    "attachment; filename=\"whiteboard.png\"; filename*=UTF-8''whiteboard.png"
+   ],
+   [
+    "content-range",
+    "bytes 80-84/85"
+   ],
+   [
+    "content-type",
+    "image/png"
+   ],
+   [
+    "last-modified",
+    "Mon, 23 Nov 2026 15:01:16 GMT"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "bypass"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": null,
+  "body": "D�B`�",
+  "etag": false
+ },
+ "downloads/06 GET @location": {
+  "status": 206,
+  "headers": [
+   [
+    "cache-control",
+    "max-age=0, private, must-revalidate"
+   ],
+   [
+    "content-disposition",
+    "attachment; filename=\"whiteboard.png\"; filename*=UTF-8''whiteboard.png"
+   ],
+   [
+    "content-type",
+    "image/png"
+   ],
+   [
+    "last-modified",
+    "Mon, 23 Nov 2026 15:01:16 GMT"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "bypass"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": null,
+  "body": {
+   "lines": [
+    "\r",
+    "--AaB03x\r",
+    "content-type: text/plain\r",
+    "content-range: bytes 0-1/85\r",
+    "\r",
+    "�P\r",
+    "--AaB03x\r",
+    "content-type: text/plain\r",
+    "content-range: bytes 4-5/85\r",
+    "\r",
+    "\r",
+    "\r",
+    "--AaB03x--\r",
+    ""
+   ]
+  },
+  "etag": false
+ },
+ "downloads/07 GET @location": {
+  "status": 416,
+  "headers": [
+   [
+    "cache-control",
+    "no-cache"
+   ],
+   [
+    "content-disposition",
+    "attachment; filename=\"whiteboard.png\"; filename*=UTF-8''whiteboard.png"
+   ],
+   [
+    "content-range",
+    "bytes */85"
+   ],
+   [
+    "content-type",
+    "image/png"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "bypass"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": null,
+  "body": "Byte range unsatisfiable\n",
+  "etag": false
+ },
+ "downloads/08 GET @location": {
+  "status": 200,
+  "headers": [
+   [
+    "cache-control",
+    "max-age=0, private, must-revalidate"
+   ],
+   [
+    "content-disposition",
+    "attachment; filename=\"whiteboard.png\"; filename*=UTF-8''whiteboard.png"
+   ],
+   [
+    "content-type",
+    "image/png"
+   ],
+   [
+    "last-modified",
+    "Mon, 23 Nov 2026 15:01:16 GMT"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "bypass"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": null,
+  "body": {
+   "lines": [
+    "�PNG\r",
+    "\u001a",
+    "\u0000\u0000\u0000\rIHDR\u0000\u0000\u0000\u0003\u0000\u0000\u0000\u0002\b\u0002\u0000\u0000\u0000\u0012\u0016�M\u0000\u0000\u0000\u001cIDATx�c``h�`h\b`h``�iаi\b�i\u0000\u0000'\b\u0004�z��\u001a\u0000\u0000\u0000\u0000IEND�B`�"
+   ]
+  },
+  "etag": false
+ },
+ "downloads/09 GET @location": {
+  "status": 200,
+  "headers": [
+   [
+    "cache-control",
+    "max-age=0, private, must-revalidate"
+   ],
+   [
+    "content-disposition",
+    "attachment; filename=\"whiteboard.png\"; filename*=UTF-8''whiteboard.png"
+   ],
+   [
+    "content-type",
+    "image/png"
+   ],
+   [
+    "last-modified",
+    "Mon, 23 Nov 2026 15:01:16 GMT"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "bypass"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": null,
+  "body": {
+   "lines": [
+    "�PNG\r",
+    "\u001a",
+    "\u0000\u0000\u0000\rIHDR\u0000\u0000\u0000\u0003\u0000\u0000\u0000\u0002\b\u0002\u0000\u0000\u0000\u0012\u0016�M\u0000\u0000\u0000\u001cIDATx�c``h�`h\b`h``�iаi\b�i\u0000\u0000'\b\u0004�z��\u001a\u0000\u0000\u0000\u0000IEND�B`�"
+   ]
+  },
+  "etag": false
+ },
+ "downloads/10 HEAD @location": {
+  "status": 200,
+  "headers": [
+   [
+    "cache-control",
+    "max-age=0, private, must-revalidate"
+   ],
+   [
+    "content-disposition",
+    "attachment; filename=\"whiteboard.png\"; filename*=UTF-8''whiteboard.png"
+   ],
+   [
+    "content-type",
+    "image/png"
+   ],
+   [
+    "last-modified",
+    "Mon, 23 Nov 2026 15:01:16 GMT"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "miss"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": null,
+  "body": "",
+  "etag": false
+ },
+ "downloads/11 GET /rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MSwicHVyIjoiYmxvYl9pZCJ9fQ==--677c231a062e81837c28b1420385af8f4e7411f1/whiteboard.png": {
+  "status": 302,
+  "headers": [
+   [
+    "cache-control",
+    "max-age=300, private"
+   ],
+   [
+    "content-type",
+    "text/html; charset=utf-8"
+   ],
+   [
+    "location",
+    "https://notes.test/rails/active_storage/disk/<{\"data\": {\"content_type\": \"image/png\", \"disposition\": \"inline; filename=\\\"whiteboard.png\\\"; filename*=UTF-8''whiteboard.png\", \"key\": \"fixture0blob0image0000001\", \"service_name\": \"local\"}, \"exp\": \"in 5 minutes\", \"pur\": \"blob_key\"} signed>/whiteboard.png"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "miss"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": null,
+  "body": "",
+  "etag": false
+ },
+ "downloads/12 GET /rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MSwicHVyIjoiYmxvYl9pZCJ9fQ==--677c231a062e81837c28b1420385af8f4e7411f1/whiteboard.png?disposition=inline": {
+  "status": 302,
+  "headers": [
+   [
+    "cache-control",
+    "max-age=300, private"
+   ],
+   [
+    "content-type",
+    "text/html; charset=utf-8"
+   ],
+   [
+    "location",
+    "https://notes.test/rails/active_storage/disk/<{\"data\": {\"content_type\": \"image/png\", \"disposition\": \"inline; filename=\\\"whiteboard.png\\\"; filename*=UTF-8''whiteboard.png\", \"key\": \"fixture0blob0image0000001\", \"service_name\": \"local\"}, \"exp\": \"in 5 minutes\", \"pur\": \"blob_key\"} signed>/whiteboard.png"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "miss"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": null,
+  "body": "",
+  "etag": false
+ },
+ "downloads/13 GET /rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MiwicHVyIjoiYmxvYl9pZCJ9fQ==--1eb497be849b5f3d8d817f6869eac3c1c7e7d657/anything.txt": {
+  "status": 302,
+  "headers": [
+   [
+    "cache-control",
+    "max-age=300, private"
+   ],
+   [
+    "content-type",
+    "text/html; charset=utf-8"
+   ],
+   [
+    "location",
+    "https://notes.test/rails/active_storage/disk/<{\"data\": {\"content_type\": \"text/plain\", \"disposition\": \"attachment; filename=\\\"minutes %3F draft.txt\\\"; filename*=UTF-8''minutes%20%E2%80%93%20draft.txt\", \"key\": \"fixture0blob0text00000002\", \"service_name\": \"local\"}, \"exp\": \"in 5 minutes\", \"pur\": \"blob_key\"} signed>/minutes%20%E2%80%93%20draft.txt"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "miss"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": null,
+  "body": "",
+  "etag": false
+ },
+ "downloads/14 GET @location": {
+  "status": 200,
+  "headers": [
+   [
+    "cache-control",
+    "max-age=0, private, must-revalidate"
+   ],
+   [
+    "content-disposition",
+    "attachment; filename=\"minutes %3F draft.txt\"; filename*=UTF-8''minutes%20%E2%80%93%20draft.txt"
+   ],
+   [
+    "content-type",
+    "text/plain"
+   ],
+   [
+    "last-modified",
+    "Mon, 23 Nov 2026 15:01:16 GMT"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "miss"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": null,
+  "body": {
+   "lines": [
+    "Minutes",
+    "Decisions: ship it.",
+    ""
+   ]
+  },
+  "etag": false
+ },
+ "downloads/15 GET /rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MywicHVyIjoiYmxvYl9pZCJ9fQ==--47ccb5b08ffe5ca64141bd640a9eb3e9a732acd8/plan.pdf?disposition=inline": {
+  "status": 302,
+  "headers": [
+   [
+    "cache-control",
+    "max-age=300, private"
+   ],
+   [
+    "content-type",
+    "text/html; charset=utf-8"
+   ],
+   [
+    "location",
+    "https://notes.test/rails/active_storage/disk/<{\"data\": {\"content_type\": \"application/pdf\", \"disposition\": \"inline; filename=\\\"plan.pdf\\\"; filename*=UTF-8''plan.pdf\", \"key\": \"fixture0blob0pdf000000003\", \"service_name\": \"local\"}, \"exp\": \"in 5 minutes\", \"pur\": \"blob_key\"} signed>/plan.pdf"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "miss"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": null,
+  "body": "",
+  "etag": false
+ },
+ "downloads/16 GET @location": {
+  "status": 200,
+  "headers": [
+   [
+    "cache-control",
+    "max-age=0, private, must-revalidate"
+   ],
+   [
+    "content-disposition",
+    "inline; filename=\"plan.pdf\"; filename*=UTF-8''plan.pdf"
+   ],
+   [
+    "content-type",
+    "application/pdf"
+   ],
+   [
+    "last-modified",
+    "Mon, 23 Nov 2026 15:01:16 GMT"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "miss"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": null,
+  "body": {
+   "lines": [
+    "%PDF-1.4",
+    "1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj",
+    "2 0 obj<</Type/Pages/Kids[]/Count 0>>endobj",
+    "trailer<</Root 1 0 R>>",
+    "%%EOF",
+    ""
+   ]
+  },
+  "etag": false
+ },
+ "downloads/17 GET /rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MSwicHVyIjoiYmxvYl9pZCJ9fQ==--777c231a062e81837c28b1420385af8f4e7411f1/whiteboard.png": {
+  "status": 404,
+  "headers": [
+   [
+    "cache-control",
+    "no-cache"
+   ],
+   [
+    "content-type",
+    "text/html"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "miss"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": null,
+  "body": "",
+  "etag": false
+ },
+ "downloads/18 GET /rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6OTk5LCJwdXIiOiJibG9iX2lkIn19--ffff/x.png": {
+  "status": 404,
+  "headers": [
+   [
+    "cache-control",
+    "no-cache"
+   ],
+   [
+    "content-type",
+    "text/html"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "miss"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": null,
+  "body": "",
+  "etag": false
+ },
+ "downloads/19 GET /rails/active_storage/disk/garbage--0000000000000000000000000000000000000000/x.png": {
+  "status": 404,
+  "headers": [
+   [
+    "cache-control",
+    "no-cache"
+   ],
+   [
+    "content-type",
+    "image/png"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "miss"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": null,
+  "body": "",
+  "etag": false
+ },
+ "downloads/20 GET /rails/active_storage/disk/garbage--0000000000000000000000000000000000000000/x": {
+  "status": 404,
+  "headers": [
+   [
+    "cache-control",
+    "no-cache"
+   ],
+   [
+    "content-type",
+    "text/html"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "miss"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": null,
+  "body": "",
+  "etag": false
+ },
+ "downloads/21 GET /rails/active_storage/disk/garbage--0000000000000000000000000000000000000000/x.json": {
+  "status": 404,
+  "headers": [
+   [
+    "cache-control",
+    "no-cache"
+   ],
+   [
+    "content-type",
+    "application/json"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "miss"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": null,
+  "body": "",
+  "etag": false
+ },
+ "downloads/22 GET /rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MSwicHVyIjoiYmxvYl9pZCJ9fQ==--777c231a062e81837c28b1420385af8f4e7411f1/whiteboard": {
+  "status": 404,
+  "headers": [
+   [
+    "cache-control",
+    "no-cache"
+   ],
+   [
+    "content-type",
+    "text/html"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "miss"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": null,
+  "body": "",
+  "etag": false
+ },
+ "downloads/23 GET /rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MSwicHVyIjoiYmxvYl9pZCJ9fQ==--777c231a062e81837c28b1420385af8f4e7411f1/whiteboard.json": {
+  "status": 404,
+  "headers": [
+   [
+    "cache-control",
+    "no-cache"
+   ],
+   [
+    "content-type",
+    "text/html"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "miss"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": null,
+  "body": "",
+  "etag": false
+ },
+ "downloads/24 GET /rails/active_storage/blobs/eyJfcmFpbHMiOnsiZGF0YSI6MSwicHVyIjoiYmxvYl9pZCJ9fQ==--677c231a062e81837c28b1420385af8f4e7411f1/whiteboard.png": {
+  "status": 302,
+  "headers": [
+   [
+    "cache-control",
+    "max-age=300, private"
+   ],
+   [
+    "content-type",
+    "text/html; charset=utf-8"
+   ],
+   [
+    "location",
+    "https://notes.test/rails/active_storage/disk/<{\"data\": {\"content_type\": \"image/png\", \"disposition\": \"inline; filename=\\\"whiteboard.png\\\"; filename*=UTF-8''whiteboard.png\", \"key\": \"fixture0blob0image0000001\", \"service_name\": \"local\"}, \"exp\": \"in 5 minutes\", \"pur\": \"blob_key\"} signed>/whiteboard.png"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "miss"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": null,
+  "body": "",
+  "etag": false
+ }
+}

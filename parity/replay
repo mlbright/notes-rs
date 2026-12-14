@@ -1,0 +1,354 @@
+#!/usr/bin/env python3
+"""Runs the Port against recordings/: what the Rails app answered to the same
+requests from the same synthetic seed. Needs no Ruby and no Rails.
+
+  api       every case of parity/cases.json (status, headers, bytes)
+  edits     parity/mutations.py, then the rows and files it leaves
+  pages     the flows of parity/browser_flows.py: sign-in, sessions, forms,
+            pages, downloads, caching, and what each writing flow stores
+  browser   the scenarios of parity/real-browser, in headless Chromium
+
+Each starts from recordings/seed (synthetic: every user is @example.com).
+Stored state is recorded as its difference from that seed.
+
+The clock: pages say how long ago a note changed, so the Port and this script
+run at the time the recording was made (parity/clock.c), in its time zone.
+
+The CPU: ONNX Runtime picks its kernels by instruction set, so another CPU
+computes slightly different embeddings, and may order close Passages
+differently. On the CPU model that made the recording everything must be
+exact. On another, an embedding may differ by a cosine of 0.02, and a
+Retrieval answer must keep its first Passage and nearly all the others; the
+summary says how many answers needed that.
+
+Usage: parity/replay [--accept] [SUITE ...]
+
+  --accept      record the Port's answers where they differ, for a change that
+                is meant to change them: review the diff of recordings/ before
+                committing it
+  --from-rails  record everything from the Rails app in reference/, served by
+                `TZ=UTC reference-tools/serve` (how recordings/ was first made)
+"""
+
+import base64
+import hashlib
+import importlib.machinery
+import importlib.util
+import json
+import math
+import os
+import platform
+import re
+import sqlite3
+import struct
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+PROJECT = Path(__file__).resolve().parent.parent
+RECORDINGS = PROJECT / "recordings"
+CLOCK = PROJECT / "parity/.seed/clock.so"
+SEED = RECORDINGS / "seed"
+NEAR = 0.98  # cosine; the lowest seen was 0.9979 on x86-64 and 0.9826 on ARM
+BCRYPT = re.compile(r"^(\$2a\$\d\d\$)[./A-Za-z0-9]{53}$")
+
+sys.path[:0] = [str(PROJECT / "parity"), str(PROJECT / "tools/rails-to-rust/lib")]
+
+
+def cpu():
+    """A fingerprint of the CPU model, which embeddings depend on."""
+    info = Path("/proc/cpuinfo").read_text()
+    model = re.search(r"^model name\s*:\s*(.+)$", info, re.M)
+    return hashlib.sha256(f"{platform.machine()} {model.group(1) if model else ''}".encode()).hexdigest()[:12]
+
+
+# --- What a side answers -------------------------------------------------
+
+def stored(side):
+    """What the side's Production State holds that the seed does not, and the
+    reverse: whole rows by table, and files."""
+    import snapshot as snap
+    before, after = snap.snapshot(SEED, mutation=True), snap.snapshot(snap.SIDES[side], mutation=True)
+    db = sqlite3.connect(f"file:{snap.SIDES[side] / 'production.sqlite3'}?mode=ro", uri=True)
+    vectors = {hashlib.sha256(v).hexdigest(): base64.b64encode(v).decode()
+               for (v,) in db.execute("SELECT embedding FROM passages WHERE embedding IS NOT NULL")}
+    db.close()
+
+    def shown(v):
+        if isinstance(v, dict) and v.get("sha256") in vectors:
+            return {"embedding": vectors[v["sha256"]]}
+        # A bcrypt digest has a random salt; flows prove it by signing in.
+        return BCRYPT.sub(r"\1<salted>", v) if isinstance(v, str) else v
+
+    def only(rows, others):
+        left = [json.dumps(r, sort_keys=True) for r in others]
+        out = []
+        for row in rows:
+            key = json.dumps(row, sort_keys=True)
+            if key in left:
+                left.remove(key)
+            else:
+                out.append([shown(v) for v in row])
+        return out
+
+    delta = {}
+    for name in sorted(set(before["tables"]) | set(after["tables"])):
+        old, new = (s["tables"].get(name, {"columns": [], "rows": []}) for s in (before, after))
+        change = {"gone": only(old["rows"], new["rows"]), "new": only(new["rows"], old["rows"])}
+        if old["columns"] != new["columns"]:
+            change["columns"] = new["columns"]
+        if any(change.values()):
+            delta[name] = change
+    files = {"gone": sorted(set(before["storage"].items()) - set(after["storage"].items())),
+             "new": sorted(set(after["storage"].items()) - set(before["storage"].items()))}
+    return {"rows": delta, "files": files}
+
+
+def text_of(body):
+    try:
+        return body.decode()
+    except UnicodeDecodeError:
+        return {"base64": base64.b64encode(body).decode()}
+
+
+def api(side):
+    from rails_to_rust.parity import cases_from, mutating, request
+    import browser
+    base = "http://{}:{}".format(*browser.SIDES[side])
+    for case in cases_from(PROJECT / "parity/cases.json"):
+        if mutating(case):
+            browser.reset(side)
+        answer = request(base, case, 15)
+        yield case["id"], {"status": answer["status"], "headers": {k: v for k, v in answer["headers"].items() if v is not None},
+                           "body": text_of(answer["body"])}
+    browser.reset(side)
+
+
+def edits(side):
+    import browser
+    browser.reset(side)
+    subprocess.run([str(PROJECT / "parity/mutations.py"), side], check=True, cwd=PROJECT)
+    log = json.loads((PROJECT / f"parity/.seed/mutations-{side}.json").read_text())
+    state = stored(side)
+    for number, step in enumerate(log, 1):
+        yield f"{number:03d} {step['step']}", step
+    yield "stored", state
+    browser.reset(side)
+
+
+def pages(side):
+    import browser
+    from browser_flows import FLOWS
+    browser.COOKIES = browser.Cookies()
+    browser.reset(side)
+    for name, flow in FLOWS.items():
+        # Thruster's cache outlives a flow: a nonce keeps its URLs new.
+        nonce = base64.b32encode(os.urandom(5)).decode().lower() if flow.get("cache") else ""
+        if flow.get("mutating"):
+            browser.reset(side)
+        for number, (step, seen) in enumerate(zip(flow["steps"], browser.run(flow, [side], nonce)), 1):
+            path = step["path"] if isinstance(step["path"], str) else step.get("label", "(computed)")
+            if nonce:
+                seen = json.loads(json.dumps(seen).replace(nonce, "{nonce}"))
+            yield f"{name}/{number:02d} {step.get('method', 'GET')} {path}", seen
+        if flow.get("mutating"):
+            yield f"{name}/stored", stored(side)
+            browser.reset(side)
+
+
+def browser(side):
+    loader = importlib.machinery.SourceFileLoader("real_browser", str(PROJECT / "parity/real-browser"))
+    real = importlib.util.module_from_spec(importlib.util.spec_from_loader("real_browser", loader))
+    loader.exec_module(real)
+    import browser as http
+    real.prepare([side])
+    for name, actions in real.SCENARIOS.items():
+        http.reset(side)
+        for number, (action, seen) in enumerate(zip(actions, real.play(side, actions)), 1):
+            if seen["failure"] or ("expect" in action and seen["expected"] is not True):
+                seen["unmet"] = True
+            kind = next(k for k in action if k not in ("expect", "masks"))
+            yield f"{name}/{number:02d} {kind}", seen
+        yield f"{name}/stored", stored(side)
+    http.reset(side)
+
+
+SUITES = {"api": api, "edits": edits, "pages": pages, "browser": browser}
+
+
+# --- Recordings ----------------------------------------------------------
+
+def slug(name):
+    return re.sub(r"[^a-z0-9]+", "-", name.lower().replace("'", "")).strip("-")
+
+
+def file_of(suite, name):
+    """pages and browser have a file per flow, the others one each."""
+    return RECORDINGS / suite / f"{slug(name.split('/')[0])}.json" if suite in ("pages", "browser") else RECORDINGS / f"{suite}.json"
+
+
+def lines(value):
+    """Long text as a list of lines, so a change shows as one in a diff."""
+    if isinstance(value, str) and value.count("\n") > 1:
+        return {"lines": value.split("\n")}
+    if isinstance(value, dict):
+        return {k: lines(v) for k, v in value.items()}
+    return [lines(v) for v in value] if isinstance(value, (list, tuple)) else value
+
+
+def save(suite, answers):
+    files = {}
+    for name, value in answers.items():
+        files.setdefault(file_of(suite, name), {})[name] = value
+    for path, content in files.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(content, indent=1, ensure_ascii=False) + "\n")
+    for path in (RECORDINGS / suite).glob("*.json"):
+        if path not in files:
+            path.unlink()
+
+
+def load(suite):
+    paths = [RECORDINGS / f"{suite}.json"] if suite not in ("pages", "browser") else sorted((RECORDINGS / suite).glob("*.json"))
+    out = {}
+    for path in paths:
+        out.update(json.loads(path.read_text()))
+    return out
+
+
+# --- Comparing -----------------------------------------------------------
+
+def cosine(a, b):
+    a, b = (struct.unpack(f"<{len(v) // 4}f", v) for v in map(base64.b64decode, (a, b)))
+    if len(a) != len(b):
+        return 0.0
+    return sum(x * y for x, y in zip(a, b)) / math.sqrt(sum(x * x for x in a) * sum(y * y for y in b))
+
+
+def differences(a, b, near, path=""):
+    """Where the recording (a) and the Port (b) differ. With `near`, an
+    embedding may be close instead of equal."""
+    if a == b:
+        return []
+    if isinstance(a, dict) and isinstance(b, dict):
+        if near and set(a) == set(b) == {"embedding"}:
+            alike = cosine(a["embedding"], b["embedding"])
+            return [] if alike >= NEAR else [f"{path}: embeddings differ, cosine {alike:.4f}"]
+        return [d for k in sorted(set(a) | set(b)) for d in differences(a.get(k, "<missing>"), b.get(k, "<missing>"), near, f"{path}.{k}")]
+    if isinstance(a, list) and isinstance(b, list) and len(a) == len(b):
+        return [d for i, (x, y) in enumerate(zip(a, b)) for d in differences(x, y, near, f"{path}[{i}]")]
+    if isinstance(a, list) and isinstance(b, list) and all(isinstance(x, str) for x in a + b):
+        at = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
+        return [f"{path}, from line {at + 1}: recorded {a[at:at + 3]}, now {b[at:at + 3]}"[:700]]
+    return [f"{path}: recorded {json.dumps(a, ensure_ascii=False)[:300]}, now {json.dumps(b, ensure_ascii=False)[:300]}"]
+
+
+def retrieval(value):
+    """The Passages of a Retrieval answer, or None for any other."""
+    body = value.get("body") if isinstance(value, dict) else None
+    if not isinstance(body, str) or '"passages":[' not in body:
+        return None
+    try:
+        return json.loads(body).get("passages")
+    except ValueError:
+        return None
+
+
+def near_ranking(a, b):
+    """Two Retrieval answers alike but for the CPU: the same first Passage,
+    as many of them, and at most one in eight replaced."""
+    a, b = retrieval(a), retrieval(b)
+    if not a or not b or a[0] != b[0] or len(a) != len(b):
+        return False
+    missing = [p for p in a if p not in b]
+    return len(missing) <= max(1, len(a) // 8)
+
+
+def compare(recorded, now, same_cpu):
+    """(problems, whether the answer needed the CPU's tolerance)"""
+    if recorded is None or now is None:
+        return ["not recorded (run with --accept)" if recorded is None else "recorded, but no longer run"], False
+    exact = differences(recorded, now, near=False)
+    if not exact or same_cpu:
+        return exact, False
+    # The ETag and length follow the body.
+    if recorded.get("status") == now.get("status") and near_ranking(recorded, now):
+        return [], True
+    close = differences(recorded, now, near=True)
+    return close, not close
+
+
+# --- Running -------------------------------------------------------------
+
+def at_recorded_time(meta):
+    """Starts this script again with the clock and zone of the recording."""
+    source = PROJECT / "parity/clock.c"
+    CLOCK.parent.mkdir(parents=True, exist_ok=True)
+    if not CLOCK.exists() or CLOCK.stat().st_mtime < source.stat().st_mtime:
+        subprocess.run(["cc", "-shared", "-fPIC", "-O2", "-o", str(CLOCK), str(source)], check=True)
+    os.environ.update(LD_PRELOAD=str(CLOCK), PARITY_CLOCK_OFFSET=str(meta["recorded_at"] - int(time.time())), TZ=meta["time_zone"])
+    os.execv(sys.executable, [sys.executable, *sys.argv])
+
+
+def main(argv):
+    flags, names = {a for a in argv if a.startswith("-")}, [a for a in argv if not a.startswith("-")]
+    if flags - {"--accept", "--from-rails"} or len(flags) > 1 or set(names) - set(SUITES):
+        raise SystemExit(__doc__)
+    os.chdir(PROJECT)
+    os.environ["PARITY_TIER"] = "recorded"
+    meta_file = RECORDINGS / "meta.json"
+    if "--from-rails" in flags:
+        os.environ["TZ"] = "UTC"
+        time.tzset()
+        from rails_to_rust.common import project
+        meta = {"rails_revision": project(PROJECT)[1]["project"]["reference_sha"], "recorded_at": int(time.time()), "time_zone": "UTC", "cpu": cpu()}
+        for suite in SUITES:
+            answers = {name: lines(json.loads(json.dumps(value))) for name, value in SUITES[suite]("reference")}
+            unmet = [name for name, value in answers.items() if value.get("unmet")]
+            if unmet:
+                raise SystemExit(f"Rails did not do what the scenario expects: {unmet}")
+            save(suite, answers)
+            print(f"{suite}: {len(answers)} answers recorded from Rails", flush=True)
+        meta_file.write_text(json.dumps(meta, indent=1) + "\n")
+        return 0
+
+    meta = json.loads(meta_file.read_text())
+    if "PARITY_CLOCK_OFFSET" not in os.environ:
+        at_recorded_time(meta)
+    same_cpu = cpu() == meta["cpu"]
+    if "--accept" in flags and not same_cpu:
+        raise SystemExit("--accept needs the CPU model the recordings were made on: embeddings depend on it")
+    subprocess.run(["parity/port", "stop"], check=True)
+    subprocess.run(["parity/reset", "candidate"], check=True)
+    subprocess.run(["parity/port", "start"], check=True)
+    failed = 0
+    try:
+        for suite in names or SUITES:
+            recorded = load(suite)
+            now = {name: lines(json.loads(json.dumps(value))) for name, value in SUITES[suite]("candidate")}
+            accepted = changed = tolerated = 0
+            for name in dict.fromkeys([*recorded, *now]):
+                problems, near = compare(recorded.get(name), now.get(name), same_cpu)
+                tolerated += near
+                if problems:
+                    changed += 1
+                    print(f"{'CHANGED' if '--accept' in flags else 'FAIL'} {suite}: {name}")
+                    for problem in problems[:6]:
+                        print(f"    {problem}")
+            if "--accept" in flags:
+                accepted = changed
+                save(suite, now)
+            else:
+                failed += changed
+            total = len(set(recorded) | set(now))
+            print(f"{suite}: {total - changed} of {total} answers as recorded"
+                  + (f", {tolerated} within this CPU's tolerance" if tolerated else "")
+                  + (f", {accepted} accepted" if accepted else ""), flush=True)
+    finally:
+        subprocess.run(["parity/port", "stop"], check=False)
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

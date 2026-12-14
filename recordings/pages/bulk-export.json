@@ -1,0 +1,989 @@
+{
+ "bulk export/01 GET /login": {
+  "status": 200,
+  "headers": [
+   [
+    "cache-control",
+    "max-age=0, private, must-revalidate"
+   ],
+   [
+    "content-type",
+    "text/html; charset=utf-8"
+   ],
+   [
+    "link",
+    "</assets/application-8b441ae0.css>; rel=preload; as=style; nopush,</assets/tailwind-17e2415f.css>; rel=preload; as=style; nopush"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "miss"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": {
+   "name": "_web_session",
+   "attributes": "path=/; secure; httponly; samesite=lax",
+   "session": [
+    [
+     "session_id",
+     "<session_id#1>"
+    ],
+    [
+     "_csrf_token",
+     "<_csrf_token#1>"
+    ]
+   ]
+  },
+  "body": {
+   "lines": [
+    "#document",
+    "  \"<!DOCTYPE html>\"",
+    "  html",
+    "    head",
+    "      title",
+    "        \"Notes\"",
+    "      meta content=\"width=device-width,initial-scale=1\" name=\"viewport\"",
+    "      meta content=\"yes\" name=\"apple-mobile-web-app-capable\"",
+    "      meta content=\"Notes\" name=\"application-name\"",
+    "      meta content=\"yes\" name=\"mobile-web-app-capable\"",
+    "      meta content=\"authenticity_token\" name=\"csrf-param\"",
+    "      meta content=\"csrf:global\" name=\"csrf-token\"",
+    "      link href=\"/icon.png\" rel=\"icon\" type=\"image/png\"",
+    "      link href=\"/icon.svg\" rel=\"icon\" type=\"image/svg+xml\"",
+    "      link href=\"/icon.png\" rel=\"apple-touch-icon\"",
+    "      link data-turbo-track=\"reload\" href=\"/assets/application-8b441ae0.css\" rel=\"stylesheet\"",
+    "      link data-turbo-track=\"reload\" href=\"/assets/tailwind-17e2415f.css\" rel=\"stylesheet\"",
+    "      script data-turbo-track=\"reload\" type=\"importmap\"",
+    "        \"{\\n  \\\"imports\\\": {\\n    \\\"application\\\": \\\"/assets/application-bfcdf840.js\\\",\\n    \\\"@hotwired/turbo-rails\\\": \\\"/assets/turbo.min-9fd88cd5.js\\\",\\n    \\\"@hotwired/stimulus\\\": \\\"/assets/stimulus.min-4b1e420e.js\\\",\\n    \\\"@hotwired/stimulus-loading\\\": \\\"/assets/stimulus-loading-1fc53fe7.js\\\",\\n    \\\"controllers/application\\\": \\\"/assets/controllers/application-3affb389.js\\\",\\n    \\\"controllers/checklist_controller\\\": \\\"/assets/controllers/checklist_controller-1c49d3f6.js\\\",\\n    \\\"controllers/dropdown_controller\\\": \\\"/assets/controllers/dropdown_controller-20e2c12f.js\\\",\\n    \\\"controllers/editor_controller\\\": \\\"/assets/controllers/editor_controller-c5ac4c43.js\\\",\\n    \\\"controllers/hello_controller\\\": \\\"/assets/controllers/hello_controller-708796bd.js\\\",\\n    \\\"controllers\\\": \\\"/assets/controllers/index-ee64e1f1.js\\\"\\n  }\\n}\"",
+    "      link href=\"/assets/application-bfcdf840.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/turbo.min-9fd88cd5.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/stimulus.min-4b1e420e.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/stimulus-loading-1fc53fe7.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/application-3affb389.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/checklist_controller-1c49d3f6.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/dropdown_controller-20e2c12f.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/editor_controller-c5ac4c43.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/hello_controller-708796bd.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/index-ee64e1f1.js\" rel=\"modulepreload\"",
+    "      script type=\"module\"",
+    "        \"import \\\"application\\\"\"",
+    "    body class=\"bg-white min-h-screen\"",
+    "      div class=\"min-h-screen flex items-center justify-center bg-gray-50\"",
+    "        div class=\"w-full max-w-sm\"",
+    "          div class=\"text-center mb-8\"",
+    "            svg class=\"mx-auto w-12 h-12 text-amber-500 mb-3\" fill=\"currentColor\" viewbox=\"0 0 24 24\"",
+    "              path d=\"M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10H7v-2h10v2z\"",
+    "            h1 class=\"text-2xl font-bold text-gray-900\"",
+    "              \"Notes\"",
+    "            p class=\"text-sm text-gray-500 mt-1\"",
+    "              \"Sign in to continue\"",
+    "          div class=\"bg-white rounded-2xl shadow-sm border border-gray-200 p-6\"",
+    "            form accept-charset=\"UTF-8\" action=\"/login\" class=\"space-y-4\" method=\"post\"",
+    "              input name=\"authenticity_token\" type=\"hidden\" value=\"csrf:this-form\"",
+    "              div",
+    "                label class=\"block text-sm font-medium text-gray-600 mb-1\" for=\"email\"",
+    "                  \"Email\"",
+    "                input autofocus=\"autofocus\" class=\"w-full rounded-lg border-gray-200 bg-gray-50 text-sm px-4 py-2.5 focus:ring-2 focus:ring-amber-400 focus:border-transparent transition\" id=\"email\" name=\"email\" placeholder=\"you@example.com\" required=\"required\" type=\"email\"",
+    "              div",
+    "                label class=\"block text-sm font-medium text-gray-600 mb-1\" for=\"password\"",
+    "                  \"Password\"",
+    "                input class=\"w-full rounded-lg border-gray-200 bg-gray-50 text-sm px-4 py-2.5 focus:ring-2 focus:ring-amber-400 focus:border-transparent transition\" id=\"password\" name=\"password\" required=\"required\" type=\"password\"",
+    "              input class=\"w-full px-6 py-2.5 bg-amber-500 text-white font-medium rounded-lg hover:bg-amber-600 transition shadow-sm cursor-pointer\" data-disable-with=\"Sign in\" name=\"commit\" type=\"submit\" value=\"Sign in\""
+   ]
+  },
+  "etag": true
+ },
+ "bulk export/02 POST /login": {
+  "status": 302,
+  "headers": [
+   [
+    "cache-control",
+    "no-cache"
+   ],
+   [
+    "content-type",
+    "text/html; charset=utf-8"
+   ],
+   [
+    "location",
+    "https://notes.test/notes"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "bypass"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": {
+   "name": "_web_session",
+   "attributes": "path=/; secure; httponly; samesite=lax",
+   "session": [
+    [
+     "session_id",
+     "<session_id#1>"
+    ],
+    [
+     "_csrf_token",
+     "<_csrf_token#1>"
+    ],
+    [
+     "user_id",
+     1
+    ],
+    [
+     "last_seen_at",
+     "<time>"
+    ],
+    [
+     "flash",
+     {
+      "discard": [],
+      "flashes": {
+       "notice": "Signed in successfully."
+      }
+     }
+    ]
+   ]
+  },
+  "body": "",
+  "etag": false
+ },
+ "bulk export/03 GET /notes": {
+  "status": 200,
+  "headers": [
+   [
+    "cache-control",
+    "max-age=0, private, must-revalidate"
+   ],
+   [
+    "content-type",
+    "text/html; charset=utf-8"
+   ],
+   [
+    "link",
+    "</assets/application-8b441ae0.css>; rel=preload; as=style; nopush,</assets/tailwind-17e2415f.css>; rel=preload; as=style; nopush"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "miss"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": {
+   "name": "_web_session",
+   "attributes": "path=/; secure; httponly; samesite=lax",
+   "session": [
+    [
+     "session_id",
+     "<session_id#1>"
+    ],
+    [
+     "_csrf_token",
+     "<_csrf_token#1>"
+    ],
+    [
+     "user_id",
+     1
+    ],
+    [
+     "last_seen_at",
+     "<time>"
+    ]
+   ]
+  },
+  "body": {
+   "lines": [
+    "#document",
+    "  \"<!DOCTYPE html>\"",
+    "  html",
+    "    head",
+    "      title",
+    "        \"Notes\"",
+    "      meta content=\"width=device-width,initial-scale=1\" name=\"viewport\"",
+    "      meta content=\"yes\" name=\"apple-mobile-web-app-capable\"",
+    "      meta content=\"Notes\" name=\"application-name\"",
+    "      meta content=\"yes\" name=\"mobile-web-app-capable\"",
+    "      meta content=\"authenticity_token\" name=\"csrf-param\"",
+    "      meta content=\"csrf:global\" name=\"csrf-token\"",
+    "      link href=\"/icon.png\" rel=\"icon\" type=\"image/png\"",
+    "      link href=\"/icon.svg\" rel=\"icon\" type=\"image/svg+xml\"",
+    "      link href=\"/icon.png\" rel=\"apple-touch-icon\"",
+    "      link data-turbo-track=\"reload\" href=\"/assets/application-8b441ae0.css\" rel=\"stylesheet\"",
+    "      link data-turbo-track=\"reload\" href=\"/assets/tailwind-17e2415f.css\" rel=\"stylesheet\"",
+    "      script data-turbo-track=\"reload\" type=\"importmap\"",
+    "        \"{\\n  \\\"imports\\\": {\\n    \\\"application\\\": \\\"/assets/application-bfcdf840.js\\\",\\n    \\\"@hotwired/turbo-rails\\\": \\\"/assets/turbo.min-9fd88cd5.js\\\",\\n    \\\"@hotwired/stimulus\\\": \\\"/assets/stimulus.min-4b1e420e.js\\\",\\n    \\\"@hotwired/stimulus-loading\\\": \\\"/assets/stimulus-loading-1fc53fe7.js\\\",\\n    \\\"controllers/application\\\": \\\"/assets/controllers/application-3affb389.js\\\",\\n    \\\"controllers/checklist_controller\\\": \\\"/assets/controllers/checklist_controller-1c49d3f6.js\\\",\\n    \\\"controllers/dropdown_controller\\\": \\\"/assets/controllers/dropdown_controller-20e2c12f.js\\\",\\n    \\\"controllers/editor_controller\\\": \\\"/assets/controllers/editor_controller-c5ac4c43.js\\\",\\n    \\\"controllers/hello_controller\\\": \\\"/assets/controllers/hello_controller-708796bd.js\\\",\\n    \\\"controllers\\\": \\\"/assets/controllers/index-ee64e1f1.js\\\"\\n  }\\n}\"",
+    "      link href=\"/assets/application-bfcdf840.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/turbo.min-9fd88cd5.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/stimulus.min-4b1e420e.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/stimulus-loading-1fc53fe7.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/application-3affb389.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/checklist_controller-1c49d3f6.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/dropdown_controller-20e2c12f.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/editor_controller-c5ac4c43.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/hello_controller-708796bd.js\" rel=\"modulepreload\"",
+    "      link href=\"/assets/controllers/index-ee64e1f1.js\" rel=\"modulepreload\"",
+    "      script type=\"module\"",
+    "        \"import \\\"application\\\"\"",
+    "    body class=\"bg-white min-h-screen\"",
+    "      header class=\"fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200\"",
+    "        div class=\"flex items-center h-16 px-4 lg:px-6\"",
+    "          div class=\"flex items-center w-60 flex-shrink-0\"",
+    "            button class=\"p-2 rounded-full hover:bg-gray-100 transition mr-2 lg:hidden\" onclick=\"document.getElementById('sidebar').classList.toggle('-translate-x-full'); document.getElementById('sidebar').classList.toggle('translate-x-0');\" type=\"button\"",
+    "              svg class=\"w-5 h-5 text-gray-600\" fill=\"none\" stroke=\"currentColor\" viewbox=\"0 0 24 24\"",
+    "                path d=\"M4 6h16M4 12h16M4 18h16\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"",
+    "            a class=\"flex items-center space-x-2 group\" href=\"/\"",
+    "              svg class=\"w-8 h-8 text-amber-500\" fill=\"currentColor\" viewbox=\"0 0 24 24\"",
+    "                path d=\"M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10H7v-2h10v2z\"",
+    "              span class=\"text-xl text-gray-700 tracking-tight hidden sm:inline\"",
+    "                \"Notes\"",
+    "          div class=\"flex-1 max-w-2xl mx-auto\"",
+    "            form accept-charset=\"UTF-8\" action=\"/notes/search\" data-turbo-frame=\"_top\" method=\"get\"",
+    "              div class=\"relative\"",
+    "                svg class=\"absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400\" fill=\"none\" stroke=\"currentColor\" viewbox=\"0 0 24 24\"",
+    "                  path d=\"M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"",
+    "                input class=\"w-full pl-10 pr-4 py-2.5 bg-gray-100 hover:bg-gray-200 focus:bg-white border-0 rounded-lg text-sm focus:ring-2 focus:ring-amber-400 focus:shadow-md transition placeholder-gray-500\" id=\"q\" name=\"q\" placeholder=\"Search\" type=\"search\"",
+    "          div class=\"flex items-center space-x-2 ml-4\"",
+    "            a class=\"p-2 rounded-full hover:bg-gray-100 transition\" href=\"/admin\" title=\"Admin\"",
+    "              svg class=\"w-5 h-5 text-gray-600\" fill=\"none\" stroke=\"currentColor\" viewbox=\"0 0 24 24\"",
+    "                path d=\"M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"",
+    "                path d=\"M15 12a3 3 0 11-6 0 3 3 0 016 0z\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"",
+    "            div class=\"relative\" data-controller=\"dropdown\"",
+    "              button class=\"w-8 h-8 rounded-full bg-amber-500 text-white flex items-center justify-center text-sm font-medium hover:bg-amber-600 transition\" data-action=\"click->dropdown#toggle\" title=\"Ada Admin\" type=\"button\"",
+    "                \" A \"",
+    "              div class=\"hidden absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg border border-gray-200 py-2 z-50\" data-dropdown-target=\"menu\"",
+    "                div class=\"px-4 py-2 border-b border-gray-100\"",
+    "                  p class=\"text-sm font-medium text-gray-900 truncate\"",
+    "                    \"Ada Admin\"",
+    "                  p class=\"text-xs text-gray-500 truncate\"",
+    "                    \"ada@example.com\"",
+    "                a class=\"block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50\" href=\"/password/edit\"",
+    "                  \"Change password\"",
+    "                a class=\"block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50\" href=\"/session_timeout/edit\"",
+    "                  \"Session timeout\"",
+    "                a class=\"block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50\" href=\"/api/docs\"",
+    "                  \"API docs\"",
+    "                form action=\"/logout\" class=\"button_to\" method=\"post\"",
+    "                  input name=\"_method\" type=\"hidden\" value=\"delete\"",
+    "                  button class=\"w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50\" type=\"submit\"",
+    "                    \"Sign out\"",
+    "                  input name=\"authenticity_token\" type=\"hidden\" value=\"csrf:this-form\"",
+    "      aside class=\"fixed top-16 left-0 w-60 h-[calc(100vh-4rem)] bg-white z-40 transition-transform duration-200 -translate-x-full lg:translate-x-0 overflow-y-auto border-r border-gray-100\" id=\"sidebar\"",
+    "        nav class=\"py-3 px-2\"",
+    "          a class=\"flex items-center px-6 py-2.5 rounded-r-full text-sm transition bg-amber-50 text-amber-800 font-semibold\" href=\"/notes\"",
+    "            svg class=\"w-5 h-5 mr-4 #{(current_page?(notes_path) && !params[:filter]) ? 'text-amber-600' : 'text-gray-500'}\" fill=\"none\" stroke=\"currentColor\" viewbox=\"0 0 24 24\"",
+    "              path d=\"M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"",
+    "            \" Notes \"",
+    "          a class=\"flex items-center px-6 py-2.5 rounded-r-full text-sm transition text-gray-700 hover:bg-gray-100\" href=\"/notes?filter=pinned\"",
+    "            svg class=\"w-5 h-5 mr-4 #{params[:filter] == 'pinned' ? 'text-amber-600' : 'text-gray-500'}\" fill=\"none\" stroke=\"currentColor\" viewbox=\"0 0 24 24\"",
+    "              path d=\"M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"",
+    "            \" Pinned \"",
+    "          div class=\"border-t border-gray-100 my-2\"",
+    "          a class=\"flex items-center px-6 py-2.5 rounded-r-full text-sm transition text-gray-700 hover:bg-gray-100\" href=\"/tags\"",
+    "            svg class=\"w-5 h-5 mr-4 #{current_page?(tags_path) ? 'text-amber-600' : 'text-gray-500'}\" fill=\"none\" stroke=\"currentColor\" viewbox=\"0 0 24 24\"",
+    "              path d=\"M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"",
+    "            \" Tags \"",
+    "          a class=\"flex items-center px-6 py-2.5 rounded-r-full text-sm transition text-gray-700 hover:bg-gray-100\" href=\"/notes?filter=archived\"",
+    "            svg class=\"w-5 h-5 mr-4 #{params[:filter] == 'archived' ? 'text-amber-600' : 'text-gray-500'}\" fill=\"none\" stroke=\"currentColor\" viewbox=\"0 0 24 24\"",
+    "              path d=\"M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"",
+    "            \" Archive \"",
+    "          a class=\"flex items-center px-6 py-2.5 rounded-r-full text-sm transition text-gray-700 hover:bg-gray-100\" href=\"/notes?filter=trash\"",
+    "            svg class=\"w-5 h-5 mr-4 #{params[:filter] == 'trash' ? 'text-amber-600' : 'text-gray-500'}\" fill=\"none\" stroke=\"currentColor\" viewbox=\"0 0 24 24\"",
+    "              path d=\"M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"",
+    "            \" Trash \"",
+    "      main class=\"pt-20 lg:pl-60 min-h-screen\"",
+    "        div class=\"max-w-6xl mx-auto px-6 py-4\"",
+    "          div class=\"mb-4 p-3 bg-green-50 border border-green-200 text-green-700 rounded-lg text-sm flex items-center\"",
+    "            svg class=\"w-4 h-4 mr-2 flex-shrink-0\" fill=\"none\" stroke=\"currentColor\" viewbox=\"0 0 24 24\"",
+    "              path d=\"M5 13l4 4L19 7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"",
+    "            \" Signed in successfully. \"",
+    "          div class=\"max-w-xl mx-auto mb-8\"",
+    "            a class=\"block bg-white rounded-lg shadow border border-gray-200 px-4 py-3 text-sm text-gray-400 hover:shadow-md transition\" href=\"/notes/new\"",
+    "              \" Take a note\\u2026 \"",
+    "          div class=\"flex flex-wrap gap-2 mb-6 justify-center\"",
+    "            a class=\"inline-block px-3 py-1 text-xs rounded-full font-medium transition bg-gray-900 text-white\" href=\"/notes\"",
+    "              \"All\"",
+    "            a class=\"inline-block px-3 py-1 text-xs rounded-full font-medium transition hover:opacity-80\" href=\"/notes?tag=home\" style=\"background-color: #16a34a18; color: #16a34a; \"",
+    "              \"home\"",
+    "            a class=\"inline-block px-3 py-1 text-xs rounded-full font-medium transition hover:opacity-80\" href=\"/notes?tag=recipes\" style=\"background-color: #6b728018; color: #6b7280; \"",
+    "              \"recipes\"",
+    "            a class=\"inline-block px-3 py-1 text-xs rounded-full font-medium transition hover:opacity-80\" href=\"/notes?tag=work\" style=\"background-color: #2563eb18; color: #2563eb; \"",
+    "              \"work\"",
+    "            a class=\"inline-block px-3 py-1 text-xs rounded-full font-medium transition hover:opacity-80\" href=\"/notes?tag=%C3%A9criture\" style=\"background-color: #DB277718; color: #DB2777; \"",
+    "              \"\\u00e9criture\"",
+    "          div class=\"columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-4 space-y-4\"",
+    "            a class=\"block break-inside-avoid bg-white rounded-lg border border-gray-200 hover:shadow-lg transition-shadow duration-200 cursor-pointer group overflow-hidden\" data-turbo-frame=\"_top\" href=\"/notes/43\"",
+    "              div class=\"p-4\"",
+    "                h3 class=\"font-medium text-gray-900 text-sm leading-snug mb-2 line-clamp-2\"",
+    "                  \"Daily log 25\"",
+    "                div class=\"text-gray-600 text-xs leading-relaxed line-clamp-8 prose prose-sm prose-gray max-w-none\\n                  prose-p:my-1 prose-ul:my-1 prose-ol:my-1 prose-li:my-0\\n                  prose-headings:text-xs prose-headings:font-semibold prose-headings:my-1\\n                  prose-pre:text-xs prose-pre:my-1 prose-code:text-xs\\n                  prose-blockquote:my-1 prose-blockquote:text-xs\"",
+    "                  p",
+    "                    \"Stand-up notes for day 25: reviewed the queue and paired on tests.\"",
+    "              div class=\"px-4 pb-3 flex items-center justify-between\"",
+    "                span class=\"text-gray-400 text-xs\"",
+    "                  \"11 months ago\"",
+    "                div class=\"flex items-center space-x-2\"",
+    "            a class=\"block break-inside-avoid bg-white rounded-lg border border-gray-200 hover:shadow-lg transition-shadow duration-200 cursor-pointer group overflow-hidden\" data-turbo-frame=\"_top\" href=\"/notes/42\"",
+    "              div class=\"p-4\"",
+    "                h3 class=\"font-medium text-gray-900 text-sm leading-snug mb-2 line-clamp-2\"",
+    "                  \"Daily log 24\"",
+    "                div class=\"text-gray-600 text-xs leading-relaxed line-clamp-8 prose prose-sm prose-gray max-w-none\\n                  prose-p:my-1 prose-ul:my-1 prose-ol:my-1 prose-li:my-0\\n                  prose-headings:text-xs prose-headings:font-semibold prose-headings:my-1\\n                  prose-pre:text-xs prose-pre:my-1 prose-code:text-xs\\n                  prose-blockquote:my-1 prose-blockquote:text-xs\"",
+    "                  p",
+    "                    \"Stand-up notes for day 24: reviewed the queue and paired on tests.\"",
+    "              div class=\"px-4 pb-3 flex items-center justify-between\"",
+    "                span class=\"text-gray-400 text-xs\"",
+    "                  \"11 months ago\"",
+    "                div class=\"flex items-center space-x-2\"",
+    "            a class=\"block break-inside-avoid bg-white rounded-lg border border-gray-200 hover:shadow-lg transition-shadow duration-200 cursor-pointer group overflow-hidden\" data-turbo-frame=\"_top\" href=\"/notes/41\"",
+    "              div class=\"p-4\"",
+    "                h3 class=\"font-medium text-gray-900 text-sm leading-snug mb-2 line-clamp-2\"",
+    "                  \"Daily log 23\"",
+    "                div class=\"text-gray-600 text-xs leading-relaxed line-clamp-8 prose prose-sm prose-gray max-w-none\\n                  prose-p:my-1 prose-ul:my-1 prose-ol:my-1 prose-li:my-0\\n                  prose-headings:text-xs prose-headings:font-semibold prose-headings:my-1\\n                  prose-pre:text-xs prose-pre:my-1 prose-code:text-xs\\n                  prose-blockquote:my-1 prose-blockquote:text-xs\"",
+    "                  p",
+    "                    \"Stand-up notes for day 23: reviewed the queue and paired on tests.\"",
+    "              div class=\"px-4 pb-3 flex items-center justify-between\"",
+    "                span class=\"text-gray-400 text-xs\"",
+    "                  \"11 months ago\"",
+    "                div class=\"flex items-center space-x-2\"",
+    "            a class=\"block break-inside-avoid bg-white rounded-lg border border-gray-200 hover:shadow-lg transition-shadow duration-200 cursor-pointer group overflow-hidden\" data-turbo-frame=\"_top\" href=\"/notes/40\"",
+    "              div class=\"p-4\"",
+    "                h3 class=\"font-medium text-gray-900 text-sm leading-snug mb-2 line-clamp-2\"",
+    "                  \"Daily log 22\"",
+    "                div class=\"text-gray-600 text-xs leading-relaxed line-clamp-8 prose prose-sm prose-gray max-w-none\\n                  prose-p:my-1 prose-ul:my-1 prose-ol:my-1 prose-li:my-0\\n                  prose-headings:text-xs prose-headings:font-semibold prose-headings:my-1\\n                  prose-pre:text-xs prose-pre:my-1 prose-code:text-xs\\n                  prose-blockquote:my-1 prose-blockquote:text-xs\"",
+    "                  p",
+    "                    \"Stand-up notes for day 22: reviewed the queue and paired on tests.\"",
+    "              div class=\"px-4 pb-3 flex items-center justify-between\"",
+    "                span class=\"text-gray-400 text-xs\"",
+    "                  \"11 months ago\"",
+    "                div class=\"flex items-center space-x-2\"",
+    "            a class=\"block break-inside-avoid bg-white rounded-lg border border-gray-200 hover:shadow-lg transition-shadow duration-200 cursor-pointer group overflow-hidden\" data-turbo-frame=\"_top\" href=\"/notes/39\"",
+    "              div class=\"p-4\"",
+    "                h3 class=\"font-medium text-gray-900 text-sm leading-snug mb-2 line-clamp-2\"",
+    "                  \"Daily log 21\"",
+    "                div class=\"text-gray-600 text-xs leading-relaxed line-clamp-8 prose prose-sm prose-gray max-w-none\\n                  prose-p:my-1 prose-ul:my-1 prose-ol:my-1 prose-li:my-0\\n                  prose-headings:text-xs prose-headings:font-semibold prose-headings:my-1\\n                  prose-pre:text-xs prose-pre:my-1 prose-code:text-xs\\n                  prose-blockquote:my-1 prose-blockquote:text-xs\"",
+    "                  p",
+    "                    \"Stand-up notes for day 21: reviewed the queue and paired on tests.\"",
+    "              div class=\"px-4 pb-3 flex items-center justify-between\"",
+    "                span class=\"text-gray-400 text-xs\"",
+    "                  \"11 months ago\"",
+    "                div class=\"flex items-center space-x-2\"",
+    "            a class=\"block break-inside-avoid bg-white rounded-lg border border-gray-200 hover:shadow-lg transition-shadow duration-200 cursor-pointer group overflow-hidden\" data-turbo-frame=\"_top\" href=\"/notes/38\"",
+    "              div class=\"p-4\"",
+    "                h3 class=\"font-medium text-gray-900 text-sm leading-snug mb-2 line-clamp-2\"",
+    "                  \"Daily log 20\"",
+    "                div class=\"text-gray-600 text-xs leading-relaxed line-clamp-8 prose prose-sm prose-gray max-w-none\\n                  prose-p:my-1 prose-ul:my-1 prose-ol:my-1 prose-li:my-0\\n                  prose-headings:text-xs prose-headings:font-semibold prose-headings:my-1\\n                  prose-pre:text-xs prose-pre:my-1 prose-code:text-xs\\n                  prose-blockquote:my-1 prose-blockquote:text-xs\"",
+    "                  p",
+    "                    \"Stand-up notes for day 20: reviewed the queue and paired on tests.\"",
+    "              div class=\"px-4 pb-3 flex items-center justify-between\"",
+    "                span class=\"text-gray-400 text-xs\"",
+    "                  \"11 months ago\"",
+    "                div class=\"flex items-center space-x-2\"",
+    "            a class=\"block break-inside-avoid bg-white rounded-lg border border-gray-200 hover:shadow-lg transition-shadow duration-200 cursor-pointer group overflow-hidden\" data-turbo-frame=\"_top\" href=\"/notes/37\"",
+    "              div class=\"p-4\"",
+    "                h3 class=\"font-medium text-gray-900 text-sm leading-snug mb-2 line-clamp-2\"",
+    "                  \"Daily log 19\"",
+    "                div class=\"text-gray-600 text-xs leading-relaxed line-clamp-8 prose prose-sm prose-gray max-w-none\\n                  prose-p:my-1 prose-ul:my-1 prose-ol:my-1 prose-li:my-0\\n                  prose-headings:text-xs prose-headings:font-semibold prose-headings:my-1\\n                  prose-pre:text-xs prose-pre:my-1 prose-code:text-xs\\n                  prose-blockquote:my-1 prose-blockquote:text-xs\"",
+    "                  p",
+    "                    \"Stand-up notes for day 19: reviewed the queue and paired on tests.\"",
+    "              div class=\"px-4 pb-3 flex items-center justify-between\"",
+    "                span class=\"text-gray-400 text-xs\"",
+    "                  \"11 months ago\"",
+    "                div class=\"flex items-center space-x-2\"",
+    "            a class=\"block break-inside-avoid bg-white rounded-lg border border-gray-200 hover:shadow-lg transition-shadow duration-200 cursor-pointer group overflow-hidden\" data-turbo-frame=\"_top\" href=\"/notes/36\"",
+    "              div class=\"p-4\"",
+    "                h3 class=\"font-medium text-gray-900 text-sm leading-snug mb-2 line-clamp-2\"",
+    "                  \"Daily log 18\"",
+    "                div class=\"text-gray-600 text-xs leading-relaxed line-clamp-8 prose prose-sm prose-gray max-w-none\\n                  prose-p:my-1 prose-ul:my-1 prose-ol:my-1 prose-li:my-0\\n                  prose-headings:text-xs prose-headings:font-semibold prose-headings:my-1\\n                  prose-pre:text-xs prose-pre:my-1 prose-code:text-xs\\n                  prose-blockquote:my-1 prose-blockquote:text-xs\"",
+    "                  p",
+    "                    \"Stand-up notes for day 18: reviewed the queue and paired on tests.\"",
+    "              div class=\"px-4 pb-3 flex items-center justify-between\"",
+    "                span class=\"text-gray-400 text-xs\"",
+    "                  \"11 months ago\"",
+    "                div class=\"flex items-center space-x-2\"",
+    "            a class=\"block break-inside-avoid bg-white rounded-lg border border-gray-200 hover:shadow-lg transition-shadow duration-200 cursor-pointer group overflow-hidden\" data-turbo-frame=\"_top\" href=\"/notes/35\"",
+    "              div class=\"p-4\"",
+    "                h3 class=\"font-medium text-gray-900 text-sm leading-snug mb-2 line-clamp-2\"",
+    "                  \"Daily log 17\"",
+    "                div class=\"text-gray-600 text-xs leading-relaxed line-clamp-8 prose prose-sm prose-gray max-w-none\\n                  prose-p:my-1 prose-ul:my-1 prose-ol:my-1 prose-li:my-0\\n                  prose-headings:text-xs prose-headings:font-semibold prose-headings:my-1\\n                  prose-pre:text-xs prose-pre:my-1 prose-code:text-xs\\n                  prose-blockquote:my-1 prose-blockquote:text-xs\"",
+    "                  p",
+    "                    \"Stand-up notes for day 17: reviewed the queue and paired on tests.\"",
+    "              div class=\"px-4 pb-3 flex items-center justify-between\"",
+    "                span class=\"text-gray-400 text-xs\"",
+    "                  \"11 months ago\"",
+    "                div class=\"flex items-center space-x-2\"",
+    "            a class=\"block break-inside-avoid bg-white rounded-lg border border-gray-200 hover:shadow-lg transition-shadow duration-200 cursor-pointer group overflow-hidden\" data-turbo-frame=\"_top\" href=\"/notes/34\"",
+    "              div class=\"p-4\"",
+    "                h3 class=\"font-medium text-gray-900 text-sm leading-snug mb-2 line-clamp-2\"",
+    "                  \"Daily log 16\"",
+    "                div class=\"text-gray-600 text-xs leading-relaxed line-clamp-8 prose prose-sm prose-gray max-w-none\\n                  prose-p:my-1 prose-ul:my-1 prose-ol:my-1 prose-li:my-0\\n                  prose-headings:text-xs prose-headings:font-semibold prose-headings:my-1\\n                  prose-pre:text-xs prose-pre:my-1 prose-code:text-xs\\n                  prose-blockquote:my-1 prose-blockquote:text-xs\"",
+    "                  p",
+    "                    \"Stand-up notes for day 16: reviewed the queue and paired on tests.\"",
+    "              div class=\"px-4 pb-3 flex items-center justify-between\"",
+    "                span class=\"text-gray-400 text-xs\"",
+    "                  \"11 months ago\"",
+    "                div class=\"flex items-center space-x-2\"",
+    "            a class=\"block break-inside-avoid bg-white rounded-lg border border-gray-200 hover:shadow-lg transition-shadow duration-200 cursor-pointer group overflow-hidden\" data-turbo-frame=\"_top\" href=\"/notes/33\"",
+    "              div class=\"p-4\"",
+    "                h3 class=\"font-medium text-gray-900 text-sm leading-snug mb-2 line-clamp-2\"",
+    "                  \"Daily log 15\"",
+    "                div class=\"text-gray-600 text-xs leading-relaxed line-clamp-8 prose prose-sm prose-gray max-w-none\\n                  prose-p:my-1 prose-ul:my-1 prose-ol:my-1 prose-li:my-0\\n                  prose-headings:text-xs prose-headings:font-semibold prose-headings:my-1\\n                  prose-pre:text-xs prose-pre:my-1 prose-code:text-xs\\n                  prose-blockquote:my-1 prose-blockquote:text-xs\"",
+    "                  p",
+    "                    \"Stand-up notes for day 15: reviewed the queue and paired on tests.\"",
+    "              div class=\"px-4 pb-3 flex items-center justify-between\"",
+    "                span class=\"text-gray-400 text-xs\"",
+    "                  \"11 months ago\"",
+    "                div class=\"flex items-center space-x-2\"",
+    "            a class=\"block break-inside-avoid bg-white rounded-lg border border-gray-200 hover:shadow-lg transition-shadow duration-200 cursor-pointer group overflow-hidden\" data-turbo-frame=\"_top\" href=\"/notes/32\"",
+    "              div class=\"p-4\"",
+    "                h3 class=\"font-medium text-gray-900 text-sm leading-snug mb-2 line-clamp-2\"",
+    "                  \"Daily log 14\"",
+    "                div class=\"text-gray-600 text-xs leading-relaxed line-clamp-8 prose prose-sm prose-gray max-w-none\\n                  prose-p:my-1 prose-ul:my-1 prose-ol:my-1 prose-li:my-0\\n                  prose-headings:text-xs prose-headings:font-semibold prose-headings:my-1\\n                  prose-pre:text-xs prose-pre:my-1 prose-code:text-xs\\n                  prose-blockquote:my-1 prose-blockquote:text-xs\"",
+    "                  p",
+    "                    \"Stand-up notes for day 14: reviewed the queue and paired on tests.\"",
+    "              div class=\"px-4 pb-3 flex items-center justify-between\"",
+    "                span class=\"text-gray-400 text-xs\"",
+    "                  \"11 months ago\"",
+    "                div class=\"flex items-center space-x-2\"",
+    "            a class=\"block break-inside-avoid bg-white rounded-lg border border-gray-200 hover:shadow-lg transition-shadow duration-200 cursor-pointer group overflow-hidden\" data-turbo-frame=\"_top\" href=\"/notes/31\"",
+    "              div class=\"p-4\"",
+    "                h3 class=\"font-medium text-gray-900 text-sm leading-snug mb-2 line-clamp-2\"",
+    "                  \"Daily log 13\"",
+    "                div class=\"text-gray-600 text-xs leading-relaxed line-clamp-8 prose prose-sm prose-gray max-w-none\\n                  prose-p:my-1 prose-ul:my-1 prose-ol:my-1 prose-li:my-0\\n                  prose-headings:text-xs prose-headings:font-semibold prose-headings:my-1\\n                  prose-pre:text-xs prose-pre:my-1 prose-code:text-xs\\n                  prose-blockquote:my-1 prose-blockquote:text-xs\"",
+    "                  p",
+    "                    \"Stand-up notes for day 13: reviewed the queue and paired on tests.\"",
+    "              div class=\"px-4 pb-3 flex items-center justify-between\"",
+    "                span class=\"text-gray-400 text-xs\"",
+    "                  \"11 months ago\"",
+    "                div class=\"flex items-center space-x-2\"",
+    "            a class=\"block break-inside-avoid bg-white rounded-lg border border-gray-200 hover:shadow-lg transition-shadow duration-200 cursor-pointer group overflow-hidden\" data-turbo-frame=\"_top\" href=\"/notes/30\"",
+    "              div class=\"p-4\"",
+    "                h3 class=\"font-medium text-gray-900 text-sm leading-snug mb-2 line-clamp-2\"",
+    "                  \"Daily log 12\"",
+    "                div class=\"text-gray-600 text-xs leading-relaxed line-clamp-8 prose prose-sm prose-gray max-w-none\\n                  prose-p:my-1 prose-ul:my-1 prose-ol:my-1 prose-li:my-0\\n                  prose-headings:text-xs prose-headings:font-semibold prose-headings:my-1\\n                  prose-pre:text-xs prose-pre:my-1 prose-code:text-xs\\n                  prose-blockquote:my-1 prose-blockquote:text-xs\"",
+    "                  p",
+    "                    \"Stand-up notes for day 12: reviewed the queue and paired on tests.\"",
+    "              div class=\"px-4 pb-3 flex items-center justify-between\"",
+    "                span class=\"text-gray-400 text-xs\"",
+    "                  \"11 months ago\"",
+    "                div class=\"flex items-center space-x-2\"",
+    "            a class=\"block break-inside-avoid bg-white rounded-lg border border-gray-200 hover:shadow-lg transition-shadow duration-200 cursor-pointer group overflow-hidden\" data-turbo-frame=\"_top\" href=\"/notes/29\"",
+    "              div class=\"p-4\"",
+    "                h3 class=\"font-medium text-gray-900 text-sm leading-snug mb-2 line-clamp-2\"",
+    "                  \"Daily log 11\"",
+    "                div class=\"text-gray-600 text-xs leading-relaxed line-clamp-8 prose prose-sm prose-gray max-w-none\\n                  prose-p:my-1 prose-ul:my-1 prose-ol:my-1 prose-li:my-0\\n                  prose-headings:text-xs prose-headings:font-semibold prose-headings:my-1\\n                  prose-pre:text-xs prose-pre:my-1 prose-code:text-xs\\n                  prose-blockquote:my-1 prose-blockquote:text-xs\"",
+    "                  p",
+    "                    \"Stand-up notes for day 11: reviewed the queue and paired on tests.\"",
+    "              div class=\"px-4 pb-3 flex items-center justify-between\"",
+    "                span class=\"text-gray-400 text-xs\"",
+    "                  \"11 months ago\"",
+    "                div class=\"flex items-center space-x-2\"",
+    "            a class=\"block break-inside-avoid bg-white rounded-lg border border-gray-200 hover:shadow-lg transition-shadow duration-200 cursor-pointer group overflow-hidden\" data-turbo-frame=\"_top\" href=\"/notes/28\"",
+    "              div class=\"p-4\"",
+    "                h3 class=\"font-medium text-gray-900 text-sm leading-snug mb-2 line-clamp-2\"",
+    "                  \"Daily log 10\"",
+    "                div class=\"text-gray-600 text-xs leading-relaxed line-clamp-8 prose prose-sm prose-gray max-w-none\\n                  prose-p:my-1 prose-ul:my-1 prose-ol:my-1 prose-li:my-0\\n                  prose-headings:text-xs prose-headings:font-semibold prose-headings:my-1\\n                  prose-pre:text-xs prose-pre:my-1 prose-code:text-xs\\n                  prose-blockquote:my-1 prose-blockquote:text-xs\"",
+    "                  p",
+    "                    \"Stand-up notes for day 10: reviewed the queue and paired on tests.\"",
+    "              div class=\"px-4 pb-3 flex items-center justify-between\"",
+    "                span class=\"text-gray-400 text-xs\"",
+    "                  \"11 months ago\"",
+    "                div class=\"flex items-center space-x-2\"",
+    "            a class=\"block break-inside-avoid bg-white rounded-lg border border-gray-200 hover:shadow-lg transition-shadow duration-200 cursor-pointer group overflow-hidden\" data-turbo-frame=\"_top\" href=\"/notes/27\"",
+    "              div class=\"p-4\"",
+    "                h3 class=\"font-medium text-gray-900 text-sm leading-snug mb-2 line-clamp-2\"",
+    "                  \"Daily log 09\"",
+    "                div class=\"text-gray-600 text-xs leading-relaxed line-clamp-8 prose prose-sm prose-gray max-w-none\\n                  prose-p:my-1 prose-ul:my-1 prose-ol:my-1 prose-li:my-0\\n                  prose-headings:text-xs prose-headings:font-semibold prose-headings:my-1\\n                  prose-pre:text-xs prose-pre:my-1 prose-code:text-xs\\n                  prose-blockquote:my-1 prose-blockquote:text-xs\"",
+    "                  p",
+    "                    \"Stand-up notes for day 9: reviewed the queue and paired on tests.\"",
+    "              div class=\"px-4 pb-3 flex items-center justify-between\"",
+    "                span class=\"text-gray-400 text-xs\"",
+    "                  \"11 months ago\"",
+    "                div class=\"flex items-center space-x-2\"",
+    "            a class=\"block break-inside-avoid bg-white rounded-lg border border-gray-200 hover:shadow-lg transition-shadow duration-200 cursor-pointer group overflow-hidden\" data-turbo-frame=\"_top\" href=\"/notes/26\"",
+    "              div class=\"p-4\"",
+    "                h3 class=\"font-medium text-gray-900 text-sm leading-snug mb-2 line-clamp-2\"",
+    "                  \"Daily log 08\"",
+    "                div class=\"text-gray-600 text-xs leading-relaxed line-clamp-8 prose prose-sm prose-gray max-w-none\\n                  prose-p:my-1 prose-ul:my-1 prose-ol:my-1 prose-li:my-0\\n                  prose-headings:text-xs prose-headings:font-semibold prose-headings:my-1\\n                  prose-pre:text-xs prose-pre:my-1 prose-code:text-xs\\n                  prose-blockquote:my-1 prose-blockquote:text-xs\"",
+    "                  p",
+    "                    \"Stand-up notes for day 8: reviewed the queue and paired on tests.\"",
+    "              div class=\"px-4 pb-3 flex items-center justify-between\"",
+    "                span class=\"text-gray-400 text-xs\"",
+    "                  \"11 months ago\"",
+    "                div class=\"flex items-center space-x-2\"",
+    "            a class=\"block break-inside-avoid bg-white rounded-lg border border-gray-200 hover:shadow-lg transition-shadow duration-200 cursor-pointer group overflow-hidden\" data-turbo-frame=\"_top\" href=\"/notes/25\"",
+    "              div class=\"p-4\"",
+    "                h3 class=\"font-medium text-gray-900 text-sm leading-snug mb-2 line-clamp-2\"",
+    "                  \"Daily log 07\"",
+    "                div class=\"text-gray-600 text-xs leading-relaxed line-clamp-8 prose prose-sm prose-gray max-w-none\\n                  prose-p:my-1 prose-ul:my-1 prose-ol:my-1 prose-li:my-0\\n                  prose-headings:text-xs prose-headings:font-semibold prose-headings:my-1\\n                  prose-pre:text-xs prose-pre:my-1 prose-code:text-xs\\n                  prose-blockquote:my-1 prose-blockquote:text-xs\"",
+    "                  p",
+    "                    \"Stand-up notes for day 7: reviewed the queue and paired on tests.\"",
+    "              div class=\"px-4 pb-3 flex items-center justify-between\"",
+    "                span class=\"text-gray-400 text-xs\"",
+    "                  \"11 months ago\"",
+    "                div class=\"flex items-center space-x-2\"",
+    "            a class=\"block break-inside-avoid bg-white rounded-lg border border-gray-200 hover:shadow-lg transition-shadow duration-200 cursor-pointer group overflow-hidden\" data-turbo-frame=\"_top\" href=\"/notes/24\"",
+    "              div class=\"p-4\"",
+    "                h3 class=\"font-medium text-gray-900 text-sm leading-snug mb-2 line-clamp-2\"",
+    "                  \"Daily log 06\"",
+    "                div class=\"text-gray-600 text-xs leading-relaxed line-clamp-8 prose prose-sm prose-gray max-w-none\\n                  prose-p:my-1 prose-ul:my-1 prose-ol:my-1 prose-li:my-0\\n                  prose-headings:text-xs prose-headings:font-semibold prose-headings:my-1\\n                  prose-pre:text-xs prose-pre:my-1 prose-code:text-xs\\n                  prose-blockquote:my-1 prose-blockquote:text-xs\"",
+    "                  p",
+    "                    \"Stand-up notes for day 6: reviewed the queue and paired on tests.\"",
+    "              div class=\"px-4 pb-3 flex items-center justify-between\"",
+    "                span class=\"text-gray-400 text-xs\"",
+    "                  \"11 months ago\"",
+    "                div class=\"flex items-center space-x-2\"",
+    "          div class=\"mt-10 flex justify-center\"",
+    "            nav aria-label=\"Pages\" class=\"pagy series-nav\"",
+    "              a aria-disabled=\"true\" aria-label=\"Previous\" role=\"link\"",
+    "                \"<\"",
+    "              a aria-current=\"page\" aria-disabled=\"true\" role=\"link\"",
+    "                \"1\"",
+    "              a href=\"/notes?page=2\" rel=\"next\"",
+    "                \"2\"",
+    "              a href=\"/notes?page=3\"",
+    "                \"3\"",
+    "              a aria-label=\"Next\" href=\"/notes?page=2\" rel=\"next\"",
+    "                \">\""
+   ]
+  },
+  "etag": true
+ },
+ "bulk export/04 POST /notes/bulk_export": {
+  "status": 200,
+  "headers": [
+   [
+    "cache-control",
+    "max-age=0, private, must-revalidate"
+   ],
+   [
+    "content-disposition",
+    "attachment; filename=\"notes-export-2026-12-14.zip\"; filename*=UTF-8''notes-export-2026-12-14.zip"
+   ],
+   [
+    "content-transfer-encoding",
+    "binary"
+   ],
+   [
+    "content-type",
+    "application/zip"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "bypass"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": {
+   "name": "_web_session",
+   "attributes": "path=/; secure; httponly; samesite=lax",
+   "session": [
+    [
+     "session_id",
+     "<session_id#1>"
+    ],
+    [
+     "_csrf_token",
+     "<_csrf_token#1>"
+    ],
+    [
+     "user_id",
+     1
+    ],
+    [
+     "last_seen_at",
+     "<time>"
+    ]
+   ]
+  },
+  "body": "zip 504b03042d00000008000000000073675ba7ffffffffffffffff1d001400536f7572646f7567682073746172746572207363686564756c652e6d6401001000a6020000000000008f010000000000004d924daed4301084f73e4549b30d1120c10256eff1b341b3e1e7009db8135b71e2c86ecf905b71064e46db33c0289bb6d5ddf55539277c8b25d95866872c948413f2e8d896c0c69cf099d9fa6d36a61610c7ffbae4ea4706c1d201122d5ebdd30f89c447c4e96f5f8729a80268b3b8925ef4e64766946d084c55084362b2b7aef7480763a58533bc608d491546f117ee15e684734c5ba379818f3e8f942c28040c45f0e62566bd7eb2b6950faaedd8a42be7ebb7f8fdeb83769e292dcd50e00b075cbd383591ca3068e3a0834df1d3856f8a5f79671daf03eb8d029346d2e3fb43263ea39a397075bc55071aacfacc6dbbdf3029939188ec7fc2699d1be04e396b4f5dadd45584b354c378a6a50a69c4c69c75e68e4bbaaa969b9f9d60e04973eaf154248643b3d5a3ee6d021d4803c914a4ab137782cc926f4f945846d720a6186c65f0490eac7e2b0a01dad5578fe71216759b56de445f4e7c68f2edaf318ed4b4cfba7b38e0284c1db2a39dbbb65605ea2bdd81a7e4edcc88174e8d5d4d7e61de35f781c6a5ecff837cecefcd1f504b03042d00000008000000000012440df5ffffffffffffffff1c0014004465706c6f79696e672077697468204b756265726e657465732e6d640100100085020000000000008b010000000000007592c16adc301086ef7a8a9f2c249766732fc610d2530329dd147ae9c15a69bc122b4bae344ad95b1ea4bda7af9527e9c89b6d42a160c1d89a7fe69b7fbcc2079a433af8b8c30fcf0eb7754b391253516a854d0a21559670851b47665fb0a53165823dc994dad488612f3ac3013b62ccc9165c4674514f54666da81fa0a3854971f479023d503ea093bccb96d2c3176c48dbc35a7d7114518a43e752e17e91b1f601ec0821edca5aa961188a53a78ef9c888c29a6b79019b28f255f71af7ea6fbea562b2df52c37cc320d3b2130e79b4804e4d051f8bb7b4f41e291a7a879858ee9dc0b6d985a4797334aa79b8d5662f80ffb2d568d3ffc80664e29a6301a7a5d39ce9c1a7da2c998337fa9e78bd6ce07a64ca6f9dffaad9b8454339a78cac59402518bda48a91938f5556795a9a09a934caa6304ec71d1d0b7f3ebf4667b31ec5f02b3c3ffe9429a93c3ffe92f80917dfabbcda0b7c7b19efc6e9ac8db008b2d38c8ff79fee20f624db3e89bd7a961fc48f236519301cdea3438ff3a5f4939cdfcb56cf96b2e56cadfe00504b03042d00000008000000000073fc72c3ffffffffffffffff180014004d61726b646f776e206b69746368656e2073696e6b2e6d6401001000eb0300000000000062020000000000006d536d6f9b400cfe7ebfc24ba5aa410951b26a1f58481775aa3669ada6adfb9475ad0117ae1c77ecee28a984f2db6748a3b5522d01e797b31fdb0f477089b6cc4caba1943e2d488393ba14e22779da7a280833a97311bf92de9d1a9d81a2475262fa4284383a3a8273651c6587dbc0262102aaea029d74c10482c0796b741e0ce72031be08faf36ec7f6262d77bb09c47121f342f1e3298be309dca526a3bb09388d25dda6e8e8b635360364208be07d701a8a3528a909480f65a506840239a4b5580b46eca56ec8312e4ba1101d9c1bd5541a3a58731dcd886d5f8ef573d29e8332e8447768ad9bbe92a88bfe1f3917c2201dbc94f95edfee5d1c95c0ef0ed2d7518bc5a0074fc13e4aac600d7f1be3095ae90bcebce1b6ca9b93c2fbda45b3196db1aa1585a9a96635fae20ce3f971122f60742dbda2d1b89f096741d0e4787a3c15e723364cc1681abebe3542cc43b890d679b10861bf51c100a6875b49a314f9bd0935ef88ac10ebc69b1e8d8be02d38c8ee09b46d1b1eacc6e6c38a2a94ead38bd050fcd20eefa95f5919c1265532e51e1ff0115d6a65ed235464fdc97c3cb4039b0c3dde9cf4efa8e7e6acf095fa98300d3e9c4ebe7fb97a482bd5669f4fe371287e600b5fae2fbf45b0dce75aed738db6a3f172f66c8265b24a8ccace96b3841559e5e06c1a6ffb19596b6c7ca8bf826360d8641de308c5d70a738ae0dd062193985bacdedeccb333ac753e1662b7dbd926791275e31d8cbc5419c13de99446bd4b880b633ccf98a6ca98b2676fdfe3e6cffc069cc72737a8ccd9de12c195f14c724c14311e31fc76d796e7dbdfabd1f6756be6cd3d739849601b4624fe01504b03042d000000080000000000343743fbffffffffffffffff21001400c39c6ec3af63c3b664c3a920e2809420e697a5e69cace8aa9e20f09f8e8c2e6d6401001000b70100000000000080010000000000004550cb4ec25010dddfaf9884ad36aed91a97fa0f15ae582dadb6e06bd522082a8a108d9a801812638b0f44c5a0061774ebfe96edbd5270a59fe0c0c6c54cce9c3339733221f0ca9ad788782f51cf056e1d43707a15946f87f50bf8ad1ee60909c1b4bc805ac4f09c3825645a8fcf2b9aa2c5c2403f6d58a3869934c1732598d3b5c97983cacb28762fcd15394241d6a2b0450d9d5bfbeb4a34b108635a2233717d4909e389a2cbad83df6ae91d71e1e9a75d188ff9dc484250e88c2d645850e51872d906564bc258a1ffa4c2be0fee5bc3a30e215f6fb7dfdb1d2406d7fbc26e0c9e33c3e2aeb0f3838f43619f0a3b2dac54d0ce040fcffdc69bb09d7eeba8df6c8a5469e8d4452a2fec2a2e8cdd598d1599c3ce591dd809abf94ddfe9edf92e21cc6565642aa38d138415097a1994ef7cc7bf8651eba5fdd751ef6530e8ac9c580c03cf1561a3fb087cf70aa62640360c7ddd04be53029e2d4dc06a524f509cad722469a89bdcaa203e33f1912ae5d639746f62494555699c26cceebb44fe00504b03042d00000008000000000033b129faffffffffffffffff1300140047726f77696e6720746f6d61746f65732e6d64010010007b11000000000000cb00000000000000edd6314e04310c85e1dea778d2b43017a04214b44820517b27ce6ea4900c8ec3688eb4e7d88b11ad809a8a06b77ff25991d278c2a3d62d9523acbeb15569444f998ba176034713859d04999b216a6d36e381e3e57cdb6ccf82e524aafb0f86a6550a62d26677f0417f38e87206db951f6a2f81759f89a609af3cc68e0f267af97645242088ac374825aabc77196fd8be2e824b40ec39a3f532c3952b57ae5cb972e5ead7eaba7ddce343c6ca92eb38ddaa06a2e7be8a2e9c53543ea69c9aa5c59b376fdebc79fb2f8d3e01504b03042d000000080000000000af0eea1dffffffffffffffff0f0014005061636b696e67206c6973742e6d6401001000650000000000000052000000000000002dcb310a80400c05d17e4ff1c1dabb580ab245d020d125862482c757d1f2c14c8781e65d744593c8527a4ca8308ab0c3f3e555410b59b2c3dab9fe859328b667e56f1a2b525e05cc45939712a7c6eccc5a6e504b03042d000000080000000000a42fcd48ffffffffffffffff160014005469746c65206f6e6c792c206e6f20626f64792e6d640100100017000000000000001900000000000000535608c92cc94955c8cfcba9d451c8cb5748ca4fa9e4e20200504b03042d000000080000000000cc22d0caffffffffffffffff090014006e6f74652d382e6d6401001000240000000000000026000000000000007354c8cb2f495528cf2cc9c82f2d51485428c92cc949d5e30a4e4dcecf4b51c8c9cc4bd50300504b03042d00000008000000000094e5580bffffffffffffffff090014006e6f74652d392e6d6401001000100000000000000012000000000000000bcfc82c492d2e484c4e5528c92cc9490500504b03042d000000080000000000f35bad06ffffffffffffffff0f00140043524c4620656e64696e67732e6d640100100031000000000000002d000000000000005356700ef2715348cd4bc9cc4b2fe6e2525608cfcc4bc92f2fe6e5e2e5f2c9cc4b55c8cf4b85b24acaf379b900504b03042d0000000800000000004bd2f10dffffffffffffffff130014004b796f746f20747269702069646561732e6d6401001000ce000000000000009300000000000000254d3b0ec2300cdd738a27b1a2de010624c48ad85d6a122b4d5c392e556f4f5bb6f77f273c5675859b4c9081a985f092268edbdc9214c1bd9209986c5c21159e1845ad4a8de8f9a3c687f4365d8676de71c54263c63c054fa6734c47c0d54410c9b9757852fed7dc68df545c8cb6bb950a61db3cbc9e4aaf8a68fae52e5c553308b66aa6ed413c6d2c9334ce82416a65ebc20f504b03042d000000080000000000809e956cffffffffffffffff170014005461782072657475726e20636865636b6c6973742e6d640100100053000000000000004b00000000000000158acd0980300c85ef9de28157710d177081d0065ad4549257707cebf1fb5970c80b570e37e4aaf9bc5a30a55d58d567c8da1ec68a8910b321178242bdd5384541e9266cddfeb77b89ed03504b03042d00000008000000000086398860ffffffffffffffff190014004d656574696e67206167656e6461202866696e616c292e6d64010010003c000000000000003d000000000000005356f04d4d2dc9cc4b57484c4fcd4b4954d048cbcc4bccd1e4e232d453702a4d494f2de132d253f0c82c02aae132d653f04f4bcb4c4e55c8cd2f4b0500504b03042d00000008000000000075f84bb9ffffffffffffffff160014005368617265642067726f63657279206c6973742e6d640100100032000000000000003100000000000000535608ce482c4a4d51482fca4f4e2daa54c8c92c2ee1e2d255c84f2c51c8cdccc90632735273f3f38a818ca4c4e2cc1c00504b03042d000000080000000000fa94af1effffffffffffffff140014005768697465626f6172642070686f746f732e6d640100100036000000000000003400000000000000535608cfc82c494dca4f2c4a5128c8c82fc92fe6e20a00d30a6945f9b90a2519a90a05398979799979e90ac5a9c5c599f9797a00504b03042d000000080000000000eba525a0ffffffffffffffff0e001400536d616c6c206c696d69742e6d64010010003c000000000000003a00000000000000535608ce4dccc951c8c9cccd2ce1e20ac9c82c5648ca4fa954282e49ac2c5628cd4b492d52c82c295630335148ce482c4a4c2e010a8055eb0100504b03042d000000080000000000b780252cffffffffffffffff0f0014004461696c79206c6f672030312e6d640100100051000000000000004d000000000000000dca310e80200c05d09d53fcc45923abb337f0044da84a422842abe1f6b2bebc093bc5d491e4c2ea9d3b947298ad208b72c32915813afc86ca6fe48f03f4663cc6c6181585621d2819e36b5b7e504b03042d000000080000000000a2a358bbffffffffffffffff0f0014004461696c79206c6f672030322e6d640100100051000000000000004e000000000000000dca410a80201005d0bda7f8d0ba0897adbb412718702a411cd399c2dbe7f6f126ec145347920bab77ee50ca61b6822cca0da75404eaf01b2abf913f0ed09bf1181b6354148a75a0648caf6df901504b03042d0000000800000000006ebf5c7fffffffffffffffff0f0014004461696c79206c6f672030332e6d640100100051000000000000004e000000000000000dca410a80201005d0bda7f8d0ba08dcb5ee069d60c0a904714c670a6f9fdbc79bb0534c1d492eacdeb9432987d90ab228379c5211a8c36fa8fc46fe38406fc6636c8c515128d6819231beb6e507504b03042d000000080000000000c9e3d34effffffffffffffff0f0014004461696c79206c6f672030342e6d640100100051000000000000004e000000000000000dca310e80200c05d09d53fcc459e3c0e4ec0d3c4113aa92108ad06ab8bdac2f6fc24e317524b9b07ae70ea51c662bc8a2dc704a45a00ebfa1f21bf9e300bd198fb1314645a158074ac6f8da961f504b03042d00000008000000000005ffd78affffffffffffffff0f0014004461696c79206c6f672030352e6d640100100051000000000000004e000000000000000dca310e80200c05d09d53fcc459e3c2e2ec0d3c4113aa92108ad06ab8bdac2f6fc24e317524b9b07ae70ea51c662bc8a2dc704a45a00ebfa1f21bf9e300bd198fb1314645a158074ac6f8da961f504b03042d00000008000000000010dcaa1dffffffffffffffff0f0014004461696c79206c6f672030362e6d640100100051000000000000004e000000000000000dca310e80200c05d09d53fcc459e3c4e0ec0d3c4113aa92108ad06ab8bdac2f6fc24e317524b9b07ae70ea51c662bc8a2dc704a45a00ebfa1f21bf9e300bd198fb1314645a158074ac6f8da961f504b03042d000000080000000000dcc0aed9ffffffffffffffff0f0014004461696c79206c6f672030372e6d640100100051000000000000004e000000000000000dca410a80201005d0bda7f8d0ba6827b4ee069d60c0a904714c670a6f9fdbc79bb0534c1d492eacdeb9432987d90ab228379c5211a8c36fa8fc46fe38406fc6636c8c515128d6819231beb6e507504b03042d0000000800000000005e65b47effffffffffffffff0f0014004461696c79206c6f672030382e6d640100100051000000000000004e000000000000000dca410a80201005d0bda7f8d0ba6829adbb412718702a411cd399c2dbe7f6f126ec145347920bab77ee50ca61b6822cca0da75404eaf01b2abf913f0ed09bf1181b6354148a75a0648caf6df901504b03042d0000000800000000009279b0baffffffffffffffff0f0014004461696c79206c6f672030392e6d640100100051000000000000004d000000000000000dca310e80200c05d09d53fcc459e38ab337f0044da84a422842abe1f6b2bebc093bc5d491e4c2ea9d3b947298ad208b72c32915813afc86ca6fe48f03f4663cc6c6181585621d2819e36b5b7e504b03042d0000000800000000007f39f2e5ffffffffffffffff0f0014004461696c79206c6f672031302e6d640100100052000000000000004d000000000000000d8b3d0e80200c46774ef125ce1a5d9dbd81276842151242118a86dbdbf5fd4c3828a6812437b6d5b95329fbb91764516eb8a4c2d330b5a3f21bf9630f0d8ca77367588b42b11a940c1bb42d3f504b03042d000000080000000000edc1ce91ffffffffffffffff0f0014004461696c79206c6f672031312e6d640100100052000000000000004d000000000000000d8b3d0e80200c46774ef125ce9ab03a73034fd084aa248422140db7b7ebfb591028e5892c17bc77ee502a711d1545943b4e6988344ded68fc26fe38426fc6337830ac45a5d40c4a810ddab71f504b03042d0000000800000000005bc88b0dffffffffffffffff0f0014004461696c79206c6f672031322e6d640100100052000000000000004e000000000000000d8b3d0e80200c46774ef125ce9ae8e8ec0d3c4113aa90108a5034dcdeaeef67c241310d24b9b16ece9d4ad9cfbd208b72c325159e86a91d95dfc81f7b68603c9d3bc35a148ad5a064d8a06df901504b03042d000000080000000000c930b779ffffffffffffffff0f0014004461696c79206c6f672031332e6d640100100052000000000000004e000000000000000d8b4d0a80201046f79ee283d605d1ae7537e804034e2988633a16debed9be9f0907c53490e4c6ba39772a653ff7822cca0d9754781aa676547e237feca181f174ee0c6b51285683926183b6e507504b03042d00000008000000000076dd70eeffffffffffffffff0f0014004461696c79206c6f672031342e6d640100100052000000000000004e000000000000000d8b4d0a80201046f79ee283d60541abd6dda0130c38a5208ee95878fb66fb7e261c14d340921bebe6dca994fddc0bb228375c52e16998da51f98dfcb18706c6d3b933ac45a1580d4a860dda961f504b03042d000000080000000000e4254c9affffffffffffffff0f0014004461696c79206c6f672031352e6d640100100052000000000000004e000000000000000d8b3d0e80200c46774ef125ce9a38b8387b034fd0842a248422140db7b7ebfb9970504c03496eac9b73a752f6732fc8a2dc704985a7616a47e537f2c71e1a184fe7ceb016856235281936685b7e504b03042d000000080000000000522c0906ffffffffffffffff0f0014004461696c79206c6f672031362e6d640100100052000000000000004e000000000000000d8b3d0e80200c46774ef125ce9ab838387b034fd0842a248422140db7b7ebfb9970504c03496eac9b73a752f6732fc8a2dc704985a7616a47e537f2c71e1a184fe7ceb016856235281936685b7e504b03042d000000080000000000c0d43572ffffffffffffffff0f0014004461696c79206c6f672031372e6d640100100052000000000000004e000000000000000d8b4d0a80201046f79ee283d605ad82d6dda0130c38a5208ee95878fb66fb7e261c14d340921bebe6dca994fddc0bb228375c52e16998da51f98dfcb18706c6d3b933ac45a1580d4a860dda961f504b03042d0000000800000000006df1f7f2ffffffffffffffff0f0014004461696c79206c6f672031382e6d640100100052000000000000004e000000000000000d8b4d0a80201046f79ee283d605eda27537e804034e2988633a16debed9be9f0907c53490e4c6ba39772a653ff7822cca0d9754781aa676547e237feca181f174ee0c6b51285683926183b6e507504b03042d000000080000000000ff09cb86ffffffffffffffff0f0014004461696c79206c6f672031392e6d640100100052000000000000004e000000000000000d8b3d0e80200c46774ef125ce9a38eaec0d3c4113aa90108a5034dcdeaeef67c241310d24b9b16ece9d4ad9cfbd208b72c325159e86a91d95dfc81f7b68603c9d3bc35a148ad5a064d8a06df901504b03042d000000080000000000cf6a6cc7ffffffffffffffff0f0014004461696c79206c6f672032302e6d640100100052000000000000004e000000000000000d8b3d0e80200c46774ef125ce1ae3e8ec0d3c4113aa90108a5034dcdeaeef67c241310d24b9b1adce9d4ad9cfbd208b72c325159e86a91d95dfc81f7b68603c9d3bc35a148ad5a064d8a06df901504b03042d0000000800000000005d9250b3ffffffffffffffff0f0014004461696c79206c6f672032312e6d640100100052000000000000004e000000000000000d8b3d0e80200c46774ef125ce9ae8e8ec0d3c4113aa90108a5034dcdeaeef67c241310d24b9b1adce9d4ad9cfbd208b72c325159e86a91d95dfc81f7b68603c9d3bc35a148ad5a064d8a06df901504b03042d000000080000000000eb9b152fffffffffffffffff0f0014004461696c79206c6f672032322e6d640100100052000000000000004d000000000000000d8b3d0e80200c46774ef125ce3a303a73034fd084aa248422140db7b7ebfb591028e5892c17bc77ee502a711d1545943b4e6988344ded68fc26fe38426fc6337830ac45a5d40c4a810ddab71f504b03042d0000000800000000007963295bffffffffffffffff0f0014004461696c79206c6f672032332e6d640100100052000000000000004e000000000000000d8b3d0e80200c46774ef125ce3ae8e6ec0d3c4113aa90108a5034dcdeaeef67c241310d24b9b16ece9d4ad9cfbd208b72c325159e86a91d95dfc81f7b68603c9d3bc35a148ad5a064d8a06df901504b03042d000000080000000000c68eeeccffffffffffffffff0f0014004461696c79206c6f672032342e6d640100100052000000000000004e000000000000000d8b3d0e80200c46774ef125ce3a1827676fe0099a5085845084a2e1f6767d3f130e8a6920c98d7573ee54ca7eee0559941b2ea9f0344ceda8fc46fed84303e3e9dc19d6a250ac0625c3066dcb0f504b03042d0000000800000000005476d2b8ffffffffffffffff0f0014004461696c79206c6f672032352e6d640100100052000000000000004e000000000000000d8b3d0e80200c46774ef125ce3a98b8387b034fd0842a248422140db7b7ebfb9970504c03496eac9b73a752f6732fc8a2dc704985a7616a47e537f2c71e1a184fe7ceb016856235281936685b7e504b010234032d00000008000000000073675ba7ffffffffffffffff1d0014000000000001000000a48100000000536f7572646f7567682073746172746572207363686564756c652e6d6401001000a6020000000000008f01000000000000504b010234032d00000008000000000012440df5ffffffffffffffff1c0014000000000001000000a481de0100004465706c6f79696e672077697468204b756265726e657465732e6d640100100085020000000000008b01000000000000504b010234032d00000008000000000073fc72c3ffffffffffffffff180014000000000001000000a481b70300004d61726b646f776e206b69746368656e2073696e6b2e6d6401001000eb030000000000006202000000000000504b010234032d000000080000000000343743fbffffffffffffffff210014000000000001000000a48163060000c39c6ec3af63c3b664c3a920e2809420e697a5e69cace8aa9e20f09f8e8c2e6d6401001000b7010000000000008001000000000000504b010234032d00000008000000000033b129faffffffffffffffff130014000000000001000000a4813608000047726f77696e6720746f6d61746f65732e6d64010010007b11000000000000cb00000000000000504b010234032d000000080000000000af0eea1dffffffffffffffff0f0014000000000001000000a481460900005061636b696e67206c6973742e6d640100100065000000000000005200000000000000504b010234032d000000080000000000a42fcd48ffffffffffffffff160014000000000001000000a481d90900005469746c65206f6e6c792c206e6f20626f64792e6d640100100017000000000000001900000000000000504b010234032d000000080000000000cc22d0caffffffffffffffff090014000000000001000000a4813a0a00006e6f74652d382e6d640100100024000000000000002600000000000000504b010234032d00000008000000000094e5580bffffffffffffffff090014000000000001000000a4819b0a00006e6f74652d392e6d640100100010000000000000001200000000000000504b010234032d000000080000000000f35bad06ffffffffffffffff0f0014000000000001000000a481e80a000043524c4620656e64696e67732e6d640100100031000000000000002d00000000000000504b010234032d0000000800000000004bd2f10dffffffffffffffff130014000000000001000000a481560b00004b796f746f20747269702069646561732e6d6401001000ce000000000000009300000000000000504b010234032d000000080000000000809e956cffffffffffffffff170014000000000001000000a4812e0c00005461782072657475726e20636865636b6c6973742e6d640100100053000000000000004b00000000000000504b010234032d00000008000000000086398860ffffffffffffffff190014000000000001000000a481c20c00004d656574696e67206167656e6461202866696e616c292e6d64010010003c000000000000003d00000000000000504b010234032d00000008000000000075f84bb9ffffffffffffffff160014000000000001000000a4814a0d00005368617265642067726f63657279206c6973742e6d640100100032000000000000003100000000000000504b010234032d000000080000000000fa94af1effffffffffffffff140014000000000001000000a481c30d00005768697465626f6172642070686f746f732e6d640100100036000000000000003400000000000000504b010234032d000000080000000000eba525a0ffffffffffffffff0e0014000000000001000000a4813d0e0000536d616c6c206c696d69742e6d64010010003c000000000000003a00000000000000504b010234032d000000080000000000b780252cffffffffffffffff0f0014000000000001000000a481b70e00004461696c79206c6f672030312e6d640100100051000000000000004d00000000000000504b010234032d000000080000000000a2a358bbffffffffffffffff0f0014000000000001000000a481450f00004461696c79206c6f672030322e6d640100100051000000000000004e00000000000000504b010234032d0000000800000000006ebf5c7fffffffffffffffff0f0014000000000001000000a481d40f00004461696c79206c6f672030332e6d640100100051000000000000004e00000000000000504b010234032d000000080000000000c9e3d34effffffffffffffff0f0014000000000001000000a481631000004461696c79206c6f672030342e6d640100100051000000000000004e00000000000000504b010234032d00000008000000000005ffd78affffffffffffffff0f0014000000000001000000a481f21000004461696c79206c6f672030352e6d640100100051000000000000004e00000000000000504b010234032d00000008000000000010dcaa1dffffffffffffffff0f0014000000000001000000a481811100004461696c79206c6f672030362e6d640100100051000000000000004e00000000000000504b010234032d000000080000000000dcc0aed9ffffffffffffffff0f0014000000000001000000a481101200004461696c79206c6f672030372e6d640100100051000000000000004e00000000000000504b010234032d0000000800000000005e65b47effffffffffffffff0f0014000000000001000000a4819f1200004461696c79206c6f672030382e6d640100100051000000000000004e00000000000000504b010234032d0000000800000000009279b0baffffffffffffffff0f0014000000000001000000a4812e1300004461696c79206c6f672030392e6d640100100051000000000000004d00000000000000504b010234032d0000000800000000007f39f2e5ffffffffffffffff0f0014000000000001000000a481bc1300004461696c79206c6f672031302e6d640100100052000000000000004d00000000000000504b010234032d000000080000000000edc1ce91ffffffffffffffff0f0014000000000001000000a4814a1400004461696c79206c6f672031312e6d640100100052000000000000004d00000000000000504b010234032d0000000800000000005bc88b0dffffffffffffffff0f0014000000000001000000a481d81400004461696c79206c6f672031322e6d640100100052000000000000004e00000000000000504b010234032d000000080000000000c930b779ffffffffffffffff0f0014000000000001000000a481671500004461696c79206c6f672031332e6d640100100052000000000000004e00000000000000504b010234032d00000008000000000076dd70eeffffffffffffffff0f0014000000000001000000a481f61500004461696c79206c6f672031342e6d640100100052000000000000004e00000000000000504b010234032d000000080000000000e4254c9affffffffffffffff0f0014000000000001000000a481851600004461696c79206c6f672031352e6d640100100052000000000000004e00000000000000504b010234032d000000080000000000522c0906ffffffffffffffff0f0014000000000001000000a481141700004461696c79206c6f672031362e6d640100100052000000000000004e00000000000000504b010234032d000000080000000000c0d43572ffffffffffffffff0f0014000000000001000000a481a31700004461696c79206c6f672031372e6d640100100052000000000000004e00000000000000504b010234032d0000000800000000006df1f7f2ffffffffffffffff0f0014000000000001000000a481321800004461696c79206c6f672031382e6d640100100052000000000000004e00000000000000504b010234032d000000080000000000ff09cb86ffffffffffffffff0f0014000000000001000000a481c11800004461696c79206c6f672031392e6d640100100052000000000000004e00000000000000504b010234032d000000080000000000cf6a6cc7ffffffffffffffff0f0014000000000001000000a481501900004461696c79206c6f672032302e6d640100100052000000000000004e00000000000000504b010234032d0000000800000000005d9250b3ffffffffffffffff0f0014000000000001000000a481df1900004461696c79206c6f672032312e6d640100100052000000000000004e00000000000000504b010234032d000000080000000000eb9b152fffffffffffffffff0f0014000000000001000000a4816e1a00004461696c79206c6f672032322e6d640100100052000000000000004d00000000000000504b010234032d0000000800000000007963295bffffffffffffffff0f0014000000000001000000a481fc1a00004461696c79206c6f672032332e6d640100100052000000000000004e00000000000000504b010234032d000000080000000000c68eeeccffffffffffffffff0f0014000000000001000000a4818b1b00004461696c79206c6f672032342e6d640100100052000000000000004e00000000000000504b010234032d0000000800000000005476d2b8ffffffffffffffff0f0014000000000001000000a4811a1c00004461696c79206c6f672032352e6d640100100052000000000000004e00000000000000504b050600000000290029004f0d0000a91c00000000 times now",
+  "etag": true
+ },
+ "bulk export/05 POST /notes/bulk_export": {
+  "status": 200,
+  "headers": [
+   [
+    "cache-control",
+    "max-age=0, private, must-revalidate"
+   ],
+   [
+    "content-disposition",
+    "attachment; filename=\"notes-export-2026-12-14.zip\"; filename*=UTF-8''notes-export-2026-12-14.zip"
+   ],
+   [
+    "content-transfer-encoding",
+    "binary"
+   ],
+   [
+    "content-type",
+    "application/zip"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "bypass"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": {
+   "name": "_web_session",
+   "attributes": "path=/; secure; httponly; samesite=lax",
+   "session": [
+    [
+     "session_id",
+     "<session_id#1>"
+    ],
+    [
+     "_csrf_token",
+     "<_csrf_token#1>"
+    ],
+    [
+     "user_id",
+     1
+    ],
+    [
+     "last_seen_at",
+     "<time>"
+    ]
+   ]
+  },
+  "body": "zip 504b03042d00000008000000000073675ba7ffffffffffffffff1d001400536f7572646f7567682073746172746572207363686564756c652e6d6401001000a6020000000000008f010000000000004d924daed4301084f73e4549b30d1120c10256eff1b341b3e1e7009db8135b71e2c86ecf905b71064e46db33c0289bb6d5ddf55539277c8b25d95866872c948413f2e8d896c0c69cf099d9fa6d36a61610c7ffbae4ea4706c1d201122d5ebdd30f89c447c4e96f5f8729a80268b3b8925ef4e64766946d084c55084362b2b7aef7480763a58533bc608d491546f117ee15e684734c5ba379818f3e8f942c28040c45f0e62566bd7eb2b6950faaedd8a42be7ebb7f8fdeb83769e292dcd50e00b075cbd383591ca3068e3a0834df1d3856f8a5f79671daf03eb8d029346d2e3fb43263ea39a397075bc55071aacfacc6dbbdf3029939188ec7fc2699d1be04e396b4f5dadd45584b354c378a6a50a69c4c69c75e68e4bbaaa969b9f9d60e04973eaf154248643b3d5a3ee6d021d4803c914a4ab137782cc926f4f945846d720a6186c65f0490eac7e2b0a01dad5578fe71216759b56de445f4e7c68f2edaf318ed4b4cfba7b38e0284c1db2a39dbbb65605ea2bdd81a7e4edcc88174e8d5d4d7e61de35f781c6a5ecff837cecefcd1f504b03042d00000008000000000073fc72c3ffffffffffffffff180014004d61726b646f776e206b69746368656e2073696e6b2e6d6401001000eb0300000000000062020000000000006d536d6f9b400cfe7ebfc24ba5aa410951b26a1f58481775aa3669ada6adfb9475ad0117ae1c77ecee28a984f2db6748a3b5522d01e797b31fdb0f477089b6cc4caba1943e2d488393ba14e22779da7a280833a97311bf92de9d1a9d81a2475262fa4284383a3a8273651c6587dbc0262102aaea029d74c10482c0796b741e0ce72031be08faf36ec7f6262d77bb09c47121f342f1e3298be309dca526a3bb09388d25dda6e8e8b635360364208be07d701a8a3528a909480f65a506840239a4b5580b46eca56ec8312e4ba1101d9c1bd5541a3a58731dcd886d5f8ef573d29e8332e8447768ad9bbe92a88bfe1f3917c2201dbc94f95edfee5d1c95c0ef0ed2d7518bc5a0074fc13e4aac600d7f1be3095ae90bcebce1b6ca9b93c2fbda45b3196db1aa1585a9a96635fae20ce3f971122f60742dbda2d1b89f096741d0e4787a3c15e723364cc1681abebe3542cc43b890d679b10861bf51c100a6875b49a314f9bd0935ef88ac10ebc69b1e8d8be02d38c8ee09b46d1b1eacc6e6c38a2a94ead38bd050fcd20eefa95f5919c1265532e51e1ff0115d6a65ed235464fdc97c3cb4039b0c3dde9cf4efa8e7e6acf095fa98300d3e9c4ebe7fb97a482bd5669f4fe371287e600b5fae2fbf45b0dce75aed738db6a3f172f66c8265b24a8ccace96b3841559e5e06c1a6ffb19596b6c7ca8bf826360d8641de308c5d70a738ae0dd062193985bacdedeccb333ac753e1662b7dbd926791275e31d8cbc5419c13de99446bd4b880b633ccf98a6ca98b2676fdfe3e6cffc069cc72737a8ccd9de12c195f14c724c14311e31fc76d796e7dbdfabd1f6756be6cd3d739849601b4624fe01504b03042d00000008000000000010dcaa1dffffffffffffffff0f0014004461696c79206c6f672030362e6d640100100051000000000000004e000000000000000dca310e80200c05d09d53fcc459e3c4e0ec0d3c4113aa92108ad06ab8bdac2f6fc24e317524b9b07ae70ea51c662bc8a2dc704a45a00ebfa1f21bf9e300bd198fb1314645a158074ac6f8da961f504b010234032d00000008000000000073675ba7ffffffffffffffff1d0014000000000001000000a48100000000536f7572646f7567682073746172746572207363686564756c652e6d6401001000a6020000000000008f01000000000000504b010234032d00000008000000000073fc72c3ffffffffffffffff180014000000000001000000a481de0100004d61726b646f776e206b69746368656e2073696e6b2e6d6401001000eb030000000000006202000000000000504b010234032d00000008000000000010dcaa1dffffffffffffffff0f0014000000000001000000a4818a0400004461696c79206c6f672030362e6d640100100051000000000000004e00000000000000504b050600000000030003000a010000190500000000 times now",
+  "etag": true
+ },
+ "bulk export/06 POST /notes/bulk_export": {
+  "status": 200,
+  "headers": [
+   [
+    "cache-control",
+    "max-age=0, private, must-revalidate"
+   ],
+   [
+    "content-disposition",
+    "attachment; filename=\"notes-export-2026-12-14.zip\"; filename*=UTF-8''notes-export-2026-12-14.zip"
+   ],
+   [
+    "content-transfer-encoding",
+    "binary"
+   ],
+   [
+    "content-type",
+    "application/zip"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "bypass"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": {
+   "name": "_web_session",
+   "attributes": "path=/; secure; httponly; samesite=lax",
+   "session": [
+    [
+     "session_id",
+     "<session_id#1>"
+    ],
+    [
+     "_csrf_token",
+     "<_csrf_token#1>"
+    ],
+    [
+     "user_id",
+     1
+    ],
+    [
+     "last_seen_at",
+     "<time>"
+    ]
+   ]
+  },
+  "body": "zip 504b03042d00000008000000000012440df5ffffffffffffffff1c0014004465706c6f79696e672077697468204b756265726e657465732e6d640100100085020000000000008b010000000000007592c16adc301086ef7a8a9f2c249766732fc610d2530329dd147ae9c15a69bc122b4bae344ad95b1ea4bda7af9527e9c89b6d42a160c1d89a7fe69b7fbcc2079a433af8b8c30fcf0eb7754b391253516a854d0a21559670851b47665fb0a53165823dc994dad488612f3ac3013b62ccc9165c4674514f54666da81fa0a3854971f479023d503ea093bccb96d2c3176c48dbc35a7d7114518a43e752e17e91b1f601ec0821edca5aa961188a53a78ef9c888c29a6b79019b28f255f71af7ea6fbea562b2df52c37cc320d3b2130e79b4804e4d051f8bb7b4f41e291a7a879858ee9dc0b6d985a4797334aa79b8d5662f80ffb2d568d3ffc80664e29a6301a7a5d39ce9c1a7da2c998337fa9e78bd6ce07a64ca6f9dffaad9b8454339a78cac59402518bda48a91938f5556795a9a09a934caa6304ec71d1d0b7f3ebf4667b31ec5f02b3c3ffe9429a93c3ffe92f80917dfabbcda0b7c7b19efc6e9ac8db008b2d38c8ff79fee20f624db3e89bd7a961fc48f236519301cdea3438ff3a5f4939cdfcb56cf96b2e56cadfe00504b010234032d00000008000000000012440df5ffffffffffffffff1c0014000000000001000000a481000000004465706c6f79696e672077697468204b756265726e657465732e6d640100100085020000000000008b01000000000000504b050600000000010001005e000000d90100000000 times now",
+  "etag": true
+ },
+ "bulk export/07 POST /notes/bulk_export": {
+  "status": 200,
+  "headers": [
+   [
+    "cache-control",
+    "max-age=0, private, must-revalidate"
+   ],
+   [
+    "content-disposition",
+    "attachment; filename=\"notes-export-2026-12-14.zip\"; filename*=UTF-8''notes-export-2026-12-14.zip"
+   ],
+   [
+    "content-transfer-encoding",
+    "binary"
+   ],
+   [
+    "content-type",
+    "application/zip"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "bypass"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": {
+   "name": "_web_session",
+   "attributes": "path=/; secure; httponly; samesite=lax",
+   "session": [
+    [
+     "session_id",
+     "<session_id#1>"
+    ],
+    [
+     "_csrf_token",
+     "<_csrf_token#1>"
+    ],
+    [
+     "user_id",
+     1
+    ],
+    [
+     "last_seen_at",
+     "<time>"
+    ]
+   ]
+  },
+  "body": "zip 504b03042d00000008000000000075f84bb9ffffffffffffffff160014005368617265642067726f63657279206c6973742e6d640100100032000000000000003100000000000000535608ce482c4a4d51482fca4f4e2daa54c8c92c2ee1e2d255c84f2c51c8cdccc90632735273f3f38a818ca4c4e2cc1c00504b010234032d00000008000000000075f84bb9ffffffffffffffff160014000000000001000000a481000000005368617265642067726f63657279206c6973742e6d640100100032000000000000003100000000000000504b0506000000000100010058000000790000000000 times now",
+  "etag": true
+ },
+ "bulk export/08 POST /notes/bulk_export": {
+  "status": 422,
+  "headers": [
+   [
+    "content-type",
+    "text/html; charset=UTF-8"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept-Encoding"
+   ],
+   [
+    "x-cache",
+    "bypass"
+   ]
+  ],
+  "cookie": null,
+  "body": {
+   "lines": [
+    "#document",
+    "  \"<!doctype html>\"",
+    "  html lang=\"en\"",
+    "    head",
+    "      title",
+    "        \"The change you wanted was rejected (422 Unprocessable Entity)\"",
+    "      meta charset=\"utf-8\"",
+    "      meta content=\"initial-scale=1, width=device-width\" name=\"viewport\"",
+    "      meta content=\"noindex, nofollow\" name=\"robots\"",
+    "      style",
+    "        \"\\n\\n      *, *::before, *::after {\\n        box-sizing: border-box;\\n      }\\n\\n      * {\\n        margin: 0;\\n      }\\n\\n      html {\\n        font-size: 16px;\\n      }\\n\\n      body {\\n        background: #FFF;\\n        color: #261B23;\\n        display: grid;\\n        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Aptos, Roboto, \\\"Segoe UI\\\", \\\"Helvetica Neue\\\", Helvetica, Arial, sans-serif, \\\"Apple Color Emoji\\\", \\\"Segoe UI Emoji\\\", \\\"Segoe UI Symbol\\\", \\\"Noto Color Emoji\\\";\\n        font-size: clamp(1rem, 2.5vw, 2rem);\\n        -webkit-font-smoothing: antialiased;\\n        font-style: normal;\\n        font-weight: 400;\\n        letter-spacing: -0.0025em;\\n        line-height: 1.4;\\n        min-height: 100dvh;\\n        place-items: center;\\n        text-rendering: optimizeLegibility;\\n        -webkit-text-size-adjust: 100%;\\n      }\\n\\n      #error-description {\\n        fill: #d30001;\\n      }\\n\\n      #error-id {\\n        fill: #f0eff0;\\n      }\\n\\n      @media (prefers-color-scheme: dark) {\\n        body {\\n          background: #101010;\\n          color: #e0e0e0;\\n        }\\n\\n        #error-description {\\n          fill: #FF6161;\\n        }\\n\\n        #error-id {\\n          fill: #2c2c2c;\\n        }\\n      }\\n\\n      a {\\n        color: inherit;\\n        font-weight: 700;\\n        text-decoration: underline;\\n        text-underline-offset: 0.0925em;\\n      }\\n\\n      b, strong {\\n        font-weight: 700;\\n      }\\n\\n      i, em {\\n        font-style: italic;\\n      }\\n\\n      main {\\n        display: grid;\\n        gap: 1em;\\n        padding: 2em;\\n        place-items: center;\\n        text-align: center;\\n      }\\n\\n      main header {\\n        width: min(100%, 12em);\\n      }\\n\\n      main header svg {\\n        height: auto;\\n        max-width: 100%;\\n        width: 100%;\\n      }\\n\\n      main article {\\n        width: min(100%, 30em);\\n      }\\n\\n      main article p {\\n        font-size: 75%;\\n      }\\n\\n      main article br {\\n        display: none;\\n\\n        @media(min-width: 48em) {\\n          display: inline;\\n        }\\n      }\\n\\n    \"",
+    "    body",
+    "      \"<!-- This file lives in public/422.html -->\"",
+    "      main",
+    "        header",
+    "          svg height=\"172\" viewbox=\"0 0 480 172\" width=\"480\" xmlns=\"http://www.w3.org/2000/svg\"",
+    "            path d=\"m124.48 3.00509-45.6889 100.02991h26.2239v-28.1168h38.119v28.1168h21.628v35.145h-21.628v30.82h-37.308v-30.82h-72.1833v-31.901l50.2851-103.27391zm130.453 51.63681c0-8.9215-6.218-15.4099-15.681-15.4099-10.273 0-15.95 7.5698-16.491 16.4913h-44.608c3.244-30.8199 25.683-55.421707 61.099-55.421707 36.498 0 59.477 20.816907 59.477 51.636807 0 21.3577-14.869 36.7676-31.901 52.7186l-27.305 27.035h59.747v37.308h-120.306v-27.846l57.044-56.7736c11.084-11.8954 18.925-20.0059 18.925-29.7385zm140.455 0c0-8.9215-6.218-15.4099-15.68-15.4099-10.274 0-15.951 7.5698-16.492 16.4913h-44.608c3.245-30.8199 25.684-55.421707 61.1-55.421707 36.497 0 59.477 20.816907 59.477 51.636807 0 21.3577-14.87 36.7676-31.902 52.7186l-27.305 27.035h59.747v37.308h-120.305v-27.846l57.043-56.7736c11.085-11.8954 18.925-20.0059 18.925-29.7385z\" id=\"error-id\"",
+    "            path d=\"m19.3936 103.554c-8.9715 0-14.84183-5.0952-14.84183-14.4544v-20.1029h8.86083v19.3276c0 4.8181 2.2706 7.3102 5.981 7.3102 3.6551 0 5.9257-2.4921 5.9257-7.3102v-19.3276h8.8608v20.1583c0 9.3038-5.8149 14.399-14.7865 14.399zm18.734-.554v-24.921h8.6947v2.1598c1.3845-1.5506 3.8212-2.7136 6.701-2.7136 5.538 0 8.8054 3.5997 8.8054 9.1377v16.3371h-8.6393v-14.2327c0-2.049-1.0522-3.5443-3.2674-3.5443-1.7168 0-3.1567.9969-3.5997 2.7136v15.0634zm36.8584-1.994v10.799h-8.6946v-33.726h8.6946v1.9937c1.163-1.3291 3.5997-2.5475 6.1472-2.5475 7.1994 0 11.1314 5.8703 11.1314 13.0143 0 7.0886-3.932 13.0145-11.1314 13.0145-2.5475 0-4.9842-1.219-6.1472-2.548zm0-13.7893v6.5902c.6646 1.3845 2.1599 2.326 3.8213 2.326 2.9905 0 4.7626-2.3814 4.7626-5.5934s-1.7721-5.6488-4.7626-5.6488c-1.7168 0-3.1567.9969-3.8213 2.326zm36.789-9.2485v8.3624c-1.052-.5538-2.215-.7753-3.6-.7753-2.381 0-3.987 1.0522-4.43 2.8244v14.6203h-8.6949v-24.921h8.6949v2.2152c1.218-1.6614 3.156-2.769 5.648-2.769 1.108 0 1.994.2215 2.382.443zm26.769 12.5713c0 7.6978-5.15 13.0145-12.737 13.0145-7.532 0-12.738-5.3167-12.738-13.0145s5.206-13.0143 12.738-13.0143c7.587 0 12.737 5.3165 12.737 13.0143zm-8.528 0c0-3.4336-1.496-5.8703-4.209-5.8703-2.659 0-4.154 2.4367-4.154 5.8703s1.495 5.8149 4.154 5.8149c2.713 0 4.209-2.3813 4.209-5.8149zm10.352 0c0-7.6978 5.095-13.0143 12.571-13.0143 6.701 0 10.855 3.9874 11.574 9.8023h-8.417c-.222-1.4953-1.385-2.6029-3.157-2.6029-2.437 0-3.987 2.2706-3.987 5.8149s1.55 5.7595 3.987 5.7595c1.772 0 2.935-1.0522 3.157-2.5475h8.417c-.719 5.7596-4.873 9.8025-11.574 9.8025-7.476 0-12.571-5.3167-12.571-13.0145zm42.013 3.7658h8.03c-.886 5.7597-5.206 9.2487-11.685 9.2487-7.643 0-12.682-5.2613-12.682-13.0145 0-7.6978 5.316-13.0143 12.516-13.0143 7.642 0 11.962 5.095 11.962 12.5159v2.1598h-16.116c.277 2.9905 1.828 4.5965 4.32 4.5965 1.772 0 3.156-.7753 3.655-2.4921zm-3.821-10.0237c-2.049 0-3.434 1.2737-3.988 3.5997h7.532c-.111-2.0491-1.385-3.5997-3.544-3.5997zm13.428 11.0206h8.473c.387 1.3845 1.606 2.1598 3.156 2.1598 1.44 0 2.548-.5538 2.548-1.7168 0-.9414-.72-1.2737-1.938-1.5506l-4.874-.9969c-4.153-.886-6.867-2.8797-6.867-7.2547 0-5.3165 4.763-8.4178 10.633-8.4178 6.812 0 10.522 3.1567 11.297 8.0855h-8.03c-.277-1.0522-1.052-1.9937-3.046-1.9937-1.273 0-2.326.5538-2.326 1.6614 0 .7753.554 1.163 1.717 1.3845l4.929 1.163c4.541 1.0522 6.978 3.4335 6.978 7.4763 0 5.3168-4.818 8.2518-10.91 8.2518-6.369 0-10.965-2.88-11.74-8.2518zm24.269 0h8.474c.387 1.3845 1.606 2.1598 3.156 2.1598 1.44 0 2.548-.5538 2.548-1.7168 0-.9414-.72-1.2737-1.939-1.5506l-4.873-.9969c-4.154-.886-6.867-2.8797-6.867-7.2547 0-5.3165 4.763-8.4178 10.633-8.4178 6.812 0 10.522 3.1567 11.297 8.0855h-8.03c-.277-1.0522-1.052-1.9937-3.046-1.9937-1.273 0-2.326.5538-2.326 1.6614 0 .7753.554 1.163 1.717 1.3845l4.929 1.163c4.541 1.0522 6.978 3.4335 6.978 7.4763 0 5.3168-4.818 8.2518-10.91 8.2518-6.369 0-10.965-2.88-11.741-8.2518zm47.918 7.6978h-8.363v-1.274c-.831.831-3.323 1.717-5.981 1.717-4.929 0-9.082-2.769-9.082-8.0301 0-4.818 4.153-7.9193 9.581-7.9193 2.049 0 4.485.6646 5.482 1.3845v-1.606c0-1.606-.941-2.9905-3.046-2.9905-1.606 0-2.547.7199-2.935 1.8275h-8.196c.72-4.8181 4.984-8.6393 11.408-8.6393 7.089 0 11.132 3.7659 11.132 10.2453zm-8.363-6.9779v-1.4399c-.554-1.0522-2.049-1.7167-3.655-1.7167-1.717 0-3.434.7199-3.434 2.3813 0 1.7168 1.717 2.4367 3.434 2.4367 1.606 0 3.101-.6645 3.655-1.6614zm20.742 4.9839v1.994h-8.695v-35.997h8.695v13.0697c1.163-1.3291 3.6-2.5475 6.147-2.5475 7.2 0 11.132 5.8149 11.132 13.0143s-3.932 13.0145-11.132 13.0145c-2.547 0-4.984-1.219-6.147-2.548zm0-13.7893v6.5902c.665 1.3845 2.105 2.326 3.821 2.326 2.991 0 4.763-2.3814 4.763-5.5934s-1.772-5.6488-4.763-5.6488c-1.661 0-3.156.9969-3.821 2.326zm28.759-20.2137v35.997h-8.695v-35.997zm19.172 27.3023h8.03c-.886 5.7597-5.206 9.2487-11.685 9.2487-7.643 0-12.682-5.2613-12.682-13.0145 0-7.6978 5.316-13.0143 12.515-13.0143 7.643 0 11.962 5.095 11.962 12.5159v2.1598h-16.115c.277 2.9905 1.827 4.5965 4.32 4.5965 1.772 0 3.156-.7753 3.655-2.4921zm-3.822-10.0237c-2.049 0-3.433 1.2737-3.987 3.5997h7.532c-.111-2.0491-1.385-3.5997-3.545-3.5997zm25.461-15.2849h24.311v7.6424h-15.561v5.3165h14.232v7.4763h-14.232v5.8703h15.561v7.6978h-24.311zm27.942 34.0033v-24.921h8.694v2.1598c1.385-1.5506 3.822-2.7136 6.701-2.7136 5.538 0 8.806 3.5997 8.806 9.1377v16.3371h-8.639v-14.2327c0-2.049-1.053-3.5443-3.268-3.5443-1.717 0-3.157.9969-3.6 2.7136v15.0634zm29.991-8.5839v-9.5807h-3.655v-6.7564h3.655v-6.8671h8.584v6.8671h5.206v6.7564h-5.206v8.307c0 1.9383.941 2.769 2.658 2.769.942 0 1.994-.2216 2.769-.5538v7.3654c-.997.443-2.88.775-4.818.775-5.87 0-9.193-2.769-9.193-9.0819zm26.161-16.3371v24.921h-8.694v-24.921zm.61-6.7564c0 2.8244-2.271 4.652-4.929 4.652s-4.929-1.8276-4.929-4.652c0-2.8797 2.271-4.7073 4.929-4.7073s4.929 1.8276 4.929 4.7073zm5.382 23.0935v-9.5807h-3.655v-6.7564h3.655v-6.8671h8.584v6.8671h5.206v6.7564h-5.206v8.307c0 1.9383.941 2.769 2.658 2.769.941 0 1.994-.2216 2.769-.5538v7.3654c-.997.443-2.88.775-4.818.775-5.87 0-9.193-2.769-9.193-9.0819zm29.22 17.3889h-8.584l3.655-9.414-9.303-24.312h9.026l4.763 14.1773 4.652-14.1773h8.639z\" id=\"error-description\"",
+    "        article",
+    "          p",
+    "            strong",
+    "              \"The change you wanted was rejected.\"",
+    "            \" Maybe you tried to change something you didn't have access to. If you're the application owner check the logs for more information.\""
+   ]
+  },
+  "etag": false
+ }
+}
