@@ -8,6 +8,6 @@ parity/results/
 !.env.example
 parity/.snapshot/
 parity/.rollback/
-vendor/
+/vendor/
 parity/.browser/
 parity/.switch/

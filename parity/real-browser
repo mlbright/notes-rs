@@ -211,7 +211,7 @@ SCENARIOS = {
         {"click": "input[type=submit][value=Add]", "expect": "document.body.textContent.includes('from the browser')"},
         {"click": "form[action^='/tags/'] button[data-turbo-confirm]", "expect": "!document.body.textContent.includes('from the browser')"},
         {"goto": "/notes/5"},
-        {"files": [ATTACH, [str(FIXTURES / "tone.wav"), str(PROJECT / "reference/web/public/icon.png")]]},
+        {"files": [ATTACH, [str(FIXTURES / "tone.wav"), str(PROJECT / "public/icon.png")]]},
         {"click": "input[type=submit][value=Attach]", "expect": "document.body.textContent.includes('tone.wav')"},
         {"wait": 1500},
         {"goto": "/notes/5"},

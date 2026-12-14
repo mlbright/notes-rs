@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Starts or stops the Port as the parity candidate: target/debug/notes on
 # 127.0.0.1:7070 (target/release/notes with PORT_PROFILE=release, for the
-# benchmark), serving parity/.seed/candidate with the Reference's model
-# files and the vendored ONNX Runtime. Logs go to parity/.seed/logs/port.log.
+# benchmark), serving parity/.seed/candidate with public/, and the model and ONNX
+# Runtime bin/fetch-runtime installs. Logs go to parity/.seed/logs/port.log.
 #
 # Usage: [PORT_PROFILE=release] parity/port start|stop|restart|task purge|sweep
 set -euo pipefail
@@ -36,12 +36,12 @@ stop() {
   return 1
 }
 
-# The candidate's environment: its fixture state, the Reference's model
-# files, the vendored ONNX Runtime and the fixture's test-only secret.
+# The candidate's environment: its fixture state, the repository's own public
+# files, model and ONNX Runtime, and the fixture's test-only secret.
 candidate() {
   NOTES_STORAGE="${project}/parity/.seed/candidate" \
-    NOTES_MODELS="${project}/reference/web/vendor/models" \
-    NOTES_PUBLIC="${project}/reference/web/public" \
+    NOTES_MODELS="${project}/vendor/models" \
+    NOTES_PUBLIC="${project}/public" \
     ORT_DYLIB_PATH="${project}/vendor/onnxruntime/libonnxruntime.so" \
     APP_HOST=notes.test PORT=7070 \
     SECRET_KEY_BASE="$(cat "${project}/reference-tools/test-secret-key-base")" \

@@ -86,7 +86,7 @@ pub const IMPORTMAP: &[(&str, &str)] = &[
 impl Assets {
     pub fn load(public: &Path) -> Result<Assets, String> {
         let path = public.join("assets/.manifest.json");
-        let text = std::fs::read_to_string(&path).map_err(|e| format!("could not read {}: {e} (run assets:precompile)", path.display()))?;
+        let text = std::fs::read_to_string(&path).map_err(|e| format!("could not read {}: {e} (run bin/build-assets)", path.display()))?;
         let manifest: HashMap<String, Value> = serde_json::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))?;
         let digested = manifest
             .into_iter()

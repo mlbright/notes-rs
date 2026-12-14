@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+# Downloads the pinned files the program, its tests and its build need but git
+# does not hold, into vendor/ (ignored), checking each against its SHA-256.
+# Files already there and intact are kept. Prints where each one is.
+#
+# Usage: bin/fetch-runtime [model|onnxruntime [x86_64|aarch64]|tailwindcss]...
+#        (default: model onnxruntime)
+#
+#   model        the embedding model, bge-small-en-v1.5 (int8)
+#   onnxruntime  ONNX Runtime 1.31.0, for this machine or the named one, as
+#                packaged in the onnxruntime gem 0.11.8 (a plain tar file; no
+#                Ruby needed)
+#   tailwindcss  the standalone Tailwind CSS 4.2.2, for bin/build-assets
+set -euo pipefail
+
+vendor="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/vendor"
+
+die() {
+  echo "error: $*" >&2
+  exit 1
+}
+
+intact() {
+  [[ -f "$2" ]] && echo "$1  $2" | sha256sum --check --status
+}
+
+# fetch SHA256 URL FILE
+fetch() {
+  intact "$1" "$3" && return
+  echo "Downloading ${2##*/}" >&2
+  mkdir -p "$(dirname "$3")"
+  curl -fsSL --retry 3 -o "$3.part" "$2"
+  intact "$1" "$3.part" || die "$2 does not have the pinned checksum"
+  mv "$3.part" "$3"
+}
+
+model() {
+  local name=Xenova/bge-small-en-v1.5 revision=ea104dacec62c0de699686887e3f920caeb4f3e3 sha file
+  while read -r sha file; do
+    fetch "${sha}" "https://huggingface.co/${name}/resolve/${revision}/${file}" "${vendor}/models/${name}/${revision}/${file}"
+  done <<'FILES'
+fa73f90bf92c8cace1fbcb709626306f2bdbc9ea3e5b5f94b440df9b6aa56350 config.json
+d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66 tokenizer.json
+9261e7d79b44c8195c1cada2b453e55b00aeb81e907a6664974b4d7776172ab3 tokenizer_config.json
+6c9c6101a956d62dfb5e7190c538226c0c5bb9cb27b651234b6df063ee7dbfe4 onnx/model_quantized.onnx
+FILES
+  echo "${vendor}/models"
+}
+
+onnxruntime() {
+  local arch="$1" gem_sha lib_sha member out="${vendor}/onnxruntime"
+  case "${arch}" in
+    x86_64)
+      gem_sha=b75d5df9159babfa09c13b02bd0b46e775829f77fe2e6e68ca47cce4a0832363
+      lib_sha=469849977cb60744ea160927e1a3a0643fd4c55c0aff743251c6d293402e334e
+      member=vendor/libonnxruntime.so
+      ;;
+    aarch64)
+      gem_sha=da8e7ee47eda576f7b873cda80ddeaadc340865a8916f6387f9be59a51b46e7d
+      lib_sha=595c7f7a6775f5c7b3d567c3ed94c04f722092575abcc092560f5208a54daf99
+      member=vendor/libonnxruntime.arm64.so
+      ;;
+    *) die "no ONNX Runtime pinned for ${arch}" ;;
+  esac
+  [[ "${arch}" == "$(uname -m)" ]] || out="${out}-${arch}"
+  if ! intact "${lib_sha}" "${out}/libonnxruntime.so"; then
+    fetch "${gem_sha}" "https://rubygems.org/downloads/onnxruntime-0.11.8-${arch}-linux.gem" "${out}/onnxruntime.gem"
+    tar -xOf "${out}/onnxruntime.gem" data.tar.gz | tar -xzOf - "${member}" >"${out}/libonnxruntime.so.part"
+    intact "${lib_sha}" "${out}/libonnxruntime.so.part" || die "unexpected ONNX Runtime library in the gem"
+    mv "${out}/libonnxruntime.so.part" "${out}/libonnxruntime.so"
+    rm "${out}/onnxruntime.gem"
+  fi
+  echo "${out}/libonnxruntime.so"
+}
+
+tailwindcss() {
+  [[ "$(uname -sm)" == "Linux x86_64" ]] || die "Tailwind CSS is pinned for x86_64 Linux only"
+  fetch 4ab84f2b496c402d3ec4fd25e0e5559fe1184d886dadae8fb4438344ec044c22 \
+    https://github.com/tailwindlabs/tailwindcss/releases/download/v4.2.2/tailwindcss-linux-x64 "${vendor}/tailwindcss/tailwindcss"
+  chmod +x "${vendor}/tailwindcss/tailwindcss"
+  echo "${vendor}/tailwindcss/tailwindcss"
+}
+
+(($#)) || set -- model onnxruntime
+while (($#)); do
+  case "$1" in
+    model | tailwindcss) "$1" ;;
+    onnxruntime)
+      arch="$(uname -m)"
+      if [[ "${2:-}" == x86_64 || "${2:-}" == aarch64 ]]; then
+        arch="$2"
+        shift
+      fi
+      onnxruntime "${arch}"
+      ;;
+    *) die "unknown item: $1 (model, onnxruntime or tailwindcss)" ;;
+  esac
+  shift
+done

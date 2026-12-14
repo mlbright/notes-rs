@@ -318,7 +318,7 @@ def main(side):
     # browser form sends, odd filenames, media for each analyzer), an
     # existing blob by its signed id, the controller's checks and Ruby's
     # errors, then listing and removing.
-    png = (PROJECT / "reference/web/public/icon.png").read_bytes()
+    png = (PROJECT / "public/icon.png").read_bytes()
     step("attach-text", "POST", "/api/v1/notes/48/attachments", multipart=[("files[]", ("notes.txt", "text/plain", b"hello\n"))])
     step("attach-image", "POST", "/api/v1/notes/48/attachments", multipart=[("files[]", ("icon.png", "image/png", png))])
     step("attach-with-hidden-field", "POST", "/api/v1/notes/48/attachments",

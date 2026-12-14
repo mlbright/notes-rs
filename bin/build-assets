@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""Builds public/ from frontend/ (see frontend/README.md).
+
+Usage: bin/build-assets          rebuild public/
+       bin/build-assets --check  fail if public/ is not what frontend/ builds
+"""
+
+import filecmp
+import hashlib
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+PROJECT = Path(__file__).resolve().parent.parent
+FRONTEND, PUBLIC = PROJECT / "frontend", PROJECT / "public"
+# Part of every digest: changing it renames every asset.
+VERSION = b"1.0"
+SOURCE_MAP = re.compile(rb"(//|/\*)# sourceMappingURL=(.+\.map)(\s*?\*/)?\s*?(?=\n?\Z)")
+
+
+def digested(logical, content):
+    """`turbo.min.js` -> `turbo.min-9fd88cd5.js`, as Propshaft names it."""
+    digest = hashlib.sha1(content + VERSION).hexdigest()[:8]
+    return re.sub(r"\.(\w+(\.map)?)$", rf"-{digest}.\1", logical)
+
+
+def build(out):
+    tailwind = subprocess.run([PROJECT / "bin/fetch-runtime", "tailwindcss"], check=True, capture_output=True, text=True).stdout.strip()
+    css = out / "tailwind.css"
+    subprocess.run([tailwind, "-i", FRONTEND / "stylesheets/tailwind.css", "-o", css, "--minify"],
+                   cwd=PROJECT, check=True, capture_output=True)
+    sources = {"tailwind.css": css.read_bytes(), "application.css": (FRONTEND / "stylesheets/application.css").read_bytes()}
+    css.unlink()
+    for root in (FRONTEND / "javascript", FRONTEND / "vendor"):
+        for path in sorted(root.rglob("*")):
+            if path.name.endswith((".js", ".js.map")):
+                sources[path.relative_to(root).as_posix()] = path.read_bytes()
+    names = {logical: digested(logical, content) for logical, content in sources.items()}
+
+    def source_map(match):
+        return match[1] + b"# sourceMappingURL=/assets/" + names[match[2].decode()].encode() + (match[3] or b"")
+
+    for logical, content in sources.items():
+        path = out / "assets" / names[logical]
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(content if logical.endswith(".map") else SOURCE_MAP.sub(source_map, content))
+    manifest = {logical: {"digested_path": names[logical], "integrity": None} for logical in sorted(names)}
+    (out / "assets/.manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    for path in (FRONTEND / "static").iterdir():
+        shutil.copyfile(path, out / path.name)
+
+
+def files(root):
+    return {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
+
+
+def main():
+    if sys.argv[1:] not in ([], ["--check"]):
+        raise SystemExit(__doc__)
+    with tempfile.TemporaryDirectory() as temporary:
+        out = Path(temporary) / "public"
+        out.mkdir()
+        build(out)
+        built, current = files(out), files(PUBLIC)
+        changed = sorted((built ^ current) | {f for f in built & current if not filecmp.cmp(out / f, PUBLIC / f, shallow=False)})
+        if sys.argv[1:] == ["--check"]:
+            if changed:
+                raise SystemExit("public/ is out of date (run bin/build-assets): " + ", ".join(changed))
+            print(f"public/ is up to date ({len(built)} files)")
+            return
+        if PUBLIC.exists():
+            shutil.rmtree(PUBLIC)
+        shutil.copytree(out, PUBLIC)
+        print(f"public/: {len(built)} files, {len(changed)} changed" + "".join(f"\n  {f}" for f in changed))
+
+
+if __name__ == "__main__":
+    main()

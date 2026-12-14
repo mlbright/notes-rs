@@ -5,12 +5,12 @@
 
 use crate::web::{Failure, Response};
 
-const PAGE_400: &[u8] = include_bytes!("../../../reference/web/public/400.html");
-const PAGE_404: &[u8] = include_bytes!("../../../reference/web/public/404.html");
-const PAGE_422: &[u8] = include_bytes!("../../../reference/web/public/422.html");
-const PAGE_500: &[u8] = include_bytes!("../../../reference/web/public/500.html");
+const PAGE_400: &[u8] = include_bytes!("../../../public/400.html");
+const PAGE_404: &[u8] = include_bytes!("../../../public/404.html");
+const PAGE_422: &[u8] = include_bytes!("../../../public/422.html");
+const PAGE_500: &[u8] = include_bytes!("../../../public/500.html");
 /// `allow_browser`'s page, rendered by the controller (`render file:`).
-pub const UNSUPPORTED_BROWSER: &[u8] = include_bytes!("../../../reference/web/public/406-unsupported-browser.html");
+pub const UNSUPPORTED_BROWSER: &[u8] = include_bytes!("../../../public/406-unsupported-browser.html");
 
 #[derive(Debug, PartialEq, Eq)]
 enum Format {

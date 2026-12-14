@@ -222,7 +222,7 @@ def md5_b64(data):
     return base64.b64encode(hashlib.md5(data).digest()).decode()
 
 
-PNG = (Path(__file__).resolve().parent.parent / "reference/web/public/icon.png").read_bytes()
+PNG = (Path(__file__).resolve().parent.parent / "public/icon.png").read_bytes()
 CSRF = lambda b: {"X-CSRF-Token": b.meta_token(), "Accept": "application/json"}
 DIRECT = "/rails/active_storage/direct_uploads"
 url_of = lambda name: lambda b: b.saved[name]["direct_upload"]["url"].replace("https://notes.test", "")

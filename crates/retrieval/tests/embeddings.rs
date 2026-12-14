@@ -1,8 +1,7 @@
 //! Reference-generated expectations (vectors/embeddings.json): token IDs and
 //! stored float32 vectors for documents and queries.
 //!
-//! Needs the model in reference/web/vendor/models (parity/build-seed installs
-//! it) and ONNX Runtime in vendor/onnxruntime (reference-tools/vendor-onnxruntime).
+//! Needs the model and ONNX Runtime in vendor/ (bin/fetch-runtime).
 //! Override with NOTES_MODELS_DIR and ORT_DYLIB_PATH. Fails when they are absent.
 
 use std::path::PathBuf;
@@ -15,7 +14,7 @@ fn project() -> PathBuf {
 }
 
 fn paths() -> (PathBuf, PathBuf) {
-    let models = std::env::var_os("NOTES_MODELS_DIR").map(PathBuf::from).unwrap_or_else(|| project().join("reference/web/vendor/models"));
+    let models = std::env::var_os("NOTES_MODELS_DIR").map(PathBuf::from).unwrap_or_else(|| project().join("vendor/models"));
     let library =
         std::env::var_os("ORT_DYLIB_PATH").map(PathBuf::from).unwrap_or_else(|| project().join("vendor/onnxruntime/libonnxruntime.so"));
     assert!(embedder::model_dir(&models).is_dir(), "model not installed in {}", models.display());
