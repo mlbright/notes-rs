@@ -1,6 +1,7 @@
 //! The Port's server: binds BIND:PORT (127.0.0.1:7070 by default) and serves
 //! the notes app from the Production State named by NOTES_STORAGE, with the
-//! recurring jobs in process. `notes task purge|sweep` runs one job instead.
+//! recurring jobs in process. `notes task purge|sweep` runs one job instead, and
+//! `notes user add|password` manages accounts.
 
 use std::net::SocketAddr;
 use std::sync::Arc;
@@ -10,6 +11,7 @@ use axum::body::{Body, to_bytes};
 use axum::extract::{ConnectInfo, State as AxumState};
 use axum::http::{HeaderName, HeaderValue, Request, Response, StatusCode};
 use notes::jobs;
+use notes::operator;
 use notes::state::{Config, State};
 use notes::web;
 
@@ -105,12 +107,32 @@ fn task(name: &str) -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
+/// `notes user add|password` against the database in NOTES_STORAGE; the app
+/// may be running.
+fn user(command: &str, email: &str, rest: &[&str]) -> Result<(), Box<dyn std::error::Error>> {
+    let storage = std::env::var_os("NOTES_STORAGE").ok_or("NOTES_STORAGE must name the storage directory")?;
+    let db = db::Database::open(std::path::Path::new(&storage), 1)?;
+    match (command, rest) {
+        ("password", []) => {
+            operator::set_password(&db, email, &operator::read_password()?)?;
+            eprintln!("{email} has a new password");
+        }
+        ("add", [name]) | ("add", [name, "admin"]) => {
+            operator::add(&db, email, name, rest.len() == 2, &operator::read_password()?)?;
+            eprintln!("{email} can now sign in");
+        }
+        _ => return Err("usage: notes user password EMAIL | notes user add EMAIL NAME [admin]".into()),
+    }
+    Ok(())
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.iter().map(String::as_str).collect::<Vec<_>>().as_slice() {
         [] => serve(),
         ["task", name] => task(name),
-        _ => Err("usage: notes [task purge|sweep]".into()),
+        ["user", command @ ("add" | "password"), email, rest @ ..] => user(command, email, rest),
+        _ => Err("usage: notes [task purge|sweep | user password EMAIL | user add EMAIL NAME [admin]]".into()),
     }
 }
 

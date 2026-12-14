@@ -20,6 +20,7 @@ pub mod mime;
 pub mod multipart;
 pub mod note_write;
 pub mod notes_html;
+pub mod operator;
 pub mod other_html;
 pub mod pages;
 pub mod pagy;
