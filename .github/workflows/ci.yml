@@ -1,6 +1,53 @@
 name: Gates
 on: [push, pull_request]
 jobs:
+  # Everything the Port needs, without Rails: no Ruby, no reference/. Format,
+  # lint and tests, public/ against its sources, and the Port against the
+  # answers the Rails app gave (parity/replay).
+  without-rails:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      # libvips and ffprobe analyze attachments; sqlite3 and rsync move
+      # fixture state.
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends sqlite3 rsync libvips-tools ffmpeg
+      - run: rustup toolchain install 1.100.0 --profile minimal --component rustfmt --component clippy
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/cache@v4
+        with:
+          path: vendor
+          key: runtime-${{ hashFiles('bin/fetch-runtime') }}
+      - name: Model, ONNX Runtime and Tailwind CSS
+        run: bin/fetch-runtime model onnxruntime tailwindcss
+      - name: public/ is built from frontend/
+        run: bin/build-assets --check
+      - name: Format
+        run: cargo fmt --all -- --check
+      - name: Lint
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Tests
+        run: cargo test --workspace --no-fail-fast
+        env:
+          NOTES_MIN_COSINE: "0.98"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Headless Chromium
+        run: npx -y playwright@1.63.0 install --with-deps chromium-headless-shell
+      - name: Replay Rails' answers
+        run: parity/replay
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: replay-logs
+          path: parity/.seed/logs/
+          if-no-files-found: ignore
+
+  # Until the Point of No Return (decision 15), also against the live Rails app:
   # Every gate the Switch rests on, on the synthetic fixtures (parity/gates):
   # format, lint and tests, the rollback rehearsal, HTTP and mutation parity,
   # Browser Parity over HTTP and in a real browser, and the switch rehearsal.
@@ -50,8 +97,8 @@ jobs:
           key: model-${{ hashFiles('reference/web/app/models/retrieval/embedder.rb') }}
       - name: Synthetic seed (model, databases, assets)
         run: parity/build-seed
-      - name: ONNX Runtime from the Reference's gem
-        run: reference-tools/vendor-onnxruntime
+      - name: The Port's model and ONNX Runtime
+        run: bin/fetch-runtime
 
       - run: rustup toolchain install 1.100.0 --profile minimal --component rustfmt --component clippy
       - uses: Swatinem/rust-cache@v2

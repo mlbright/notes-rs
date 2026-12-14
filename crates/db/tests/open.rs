@@ -1,6 +1,6 @@
-//! Opens the synthetic seed (recordings/seed) and checks
-//! the connection matches the Reference's: SQLite 3.53.2 with FTS5, sqlite-vec
-//! v0.1.9, and the Rails 8 pragmas.
+//! Opens the synthetic seed (recordings/seed) and checks the connection matches
+//! the Reference's: SQLite 3.53.2 with FTS5, sqlite-vec v0.1.9, and the Rails 8
+//! pragmas.
 
 use std::path::PathBuf;
 

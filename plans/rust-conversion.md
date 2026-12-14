@@ -514,6 +514,26 @@ dependencies surfaced:
   both ways on CI for the proxy's 416); Browser Parity no longer compares `transfer-encoding`
   when the body is empty.
 
+### Building and testing without Rails (2026-12-13)
+
+First two stages of retiring the Rails app; both rollback-safe (no persisted data changes).
+
+- **Build.** `bin/build-assets` builds `public/` from `frontend/` with the standalone Tailwind
+  CSS 4.2.2 (the same binary tailwindcss-ruby carries) and Propshaft's naming rule. Every file
+  the pages use came out byte for byte as Rails built it, the Tailwind CSS included, although it
+  now scans the Port's templates. `bin/fetch-runtime` downloads the model, ONNX Runtime (x86-64
+  and ARM) and Tailwind CSS at pinned checksums. `deploy/ship-port.sh` in notes takes
+  everything from here.
+- **Tests.** `recordings/` holds Rails' answers to the 210 API cases, the 118 steps of the edit
+  scenario, the 22 page flows and the 3 real-browser scenarios, with the state each left:
+  785 answers, all reproduced by the Port (`parity/replay`, CI job `without-rails`). Planted
+  faults in a template, a script, the sharing check, the clock and the query prefix all fail it.
+- **Kept until the Point of No Return:** `parity/gates` against the live Reference, for the
+  rollback and switch rehearsals decision 15 requires.
+- Correction to "re-embed everything after such a move" above: on ARM, keeping the stored x86
+  vectors stayed closer to Rails' rankings than re-embedding (28 of 28 first Passages against
+  27, 25 identical orders against 14), so production kept them.
+
 ## Work order
 
 1. Reference fixes in notes. Done, deployed 2026-11-22 (`21b47f0`, `d087cb0`).

@@ -2,15 +2,23 @@
 
 An agent-driven port of the Rails application pinned in `reference/` (Rails root `reference/web`).
 
-Status: the first vertical slice is ported. The JSON API's notes endpoints and Retrieval
-(`/api/v1/notes…`, `/api/v1/passages`) pass HTTP Parity (168 cases) and mutation parity
-(a 60-step scenario, the recurring jobs included) against the pinned Reference; the 10-minute
-Retrieval sweep and the daily trash purge run in process; everything else answers 501. See
+Status: complete and in production since December 2026. Nothing here needs Ruby to build,
+test or deploy; the Rails app in `reference/` is only used by the live comparison
+(`parity/gates`) while rolling back to it is still possible. See
 [plans/rust-conversion.md](plans/rust-conversion.md).
 
 ```sh
+bin/fetch-runtime           # the embedding model and ONNX Runtime -> vendor/
+cargo test --workspace
+bin/build-assets            # frontend/ -> public/ (styles, scripts, icons, error pages)
+parity/replay               # the Port against the answers Rails gave (recordings/)
+parity/replay --accept      # record an intended change; review the diff of recordings/
+```
+
+The live comparison, with the Reference running:
+
+```sh
 bin/rails-to-rust doctor
-cargo run -p notes          # listens on loopback:7070, returns 501 until ported
 ```
 
 Read [AGENTS.md](AGENTS.md) and use `$rails-to-rust`. The Reference runs through
@@ -19,7 +27,6 @@ Read [AGENTS.md](AGENTS.md) and use `$rails-to-rust`. The Reference runs through
 
 ```sh
 parity/build-seed               # synthetic seed -> parity/.seed/base
-reference-tools/vendor-onnxruntime  # the Reference's libonnxruntime -> vendor/
 reference-tools/serve &         # the Reference on :7071 (reference-tools/stop)
 parity/port start               # the Port on :7070
 parity/port task sweep          # run one recurring job (sweep|purge) on the Port's fixture
@@ -39,6 +46,3 @@ Track implementation and evidence in [plans/contracts.json](plans/contracts.json
 - `X-Request-Id`, `X-Runtime` and `Date` differ per request on both sides, as in production.
 - The Port does not compress responses yet; Thruster gzips them with random padding, so
   compressed bytes will never match and only decompressed bodies are comparable.
-
-Not a deployable replacement yet: the HTML application, sessions, the remaining API
-controllers and downloads are still to come.

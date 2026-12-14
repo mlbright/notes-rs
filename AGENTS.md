@@ -24,3 +24,8 @@ configuration is `migration.toml`.
 - cargo fmt, strict Clippy and workspace tests should pass. The scaffold returning 501 is
   intentional; green compilation alone does not prove a port works. Run bin/rails-to-rust verify
   for the configured migration gates and report missing fixture-dependent coverage explicitly.
+- `parity/replay` runs the Port against recordings/ (what Rails answered) and needs no Rails;
+  run it for every change. When a change is meant to alter an answer, `parity/replay --accept`
+  records it: review that diff and commit it with the change. Never accept an unexplained one.
+- public/ is built: edit frontend/ and run `bin/build-assets` (also after changing a
+  template's CSS classes), then commit both.
