@@ -211,8 +211,8 @@ make switch-to-rails  # Port → Rails
 
 The Port can serve `~/notes` on an ARM machine that has no Ruby, Rust or
 compiler. This machine builds it; `deploy/ship-port.sh HOST` copies the program
-and ONNX Runtime to `~/notes/port/`, plus the compiled assets and embedding
-model, and renders `notes-port.service` listening on `127.0.0.1:3002`. It does
+and ONNX Runtime to `~/notes/port/`, plus its public files and embedding model
+(all from the Port's checkout, none from `web/`), and renders `notes-port.service` listening on `127.0.0.1:3002`. It does
 not start or enable the unit, but restarts it if it is running, so the same
 command deploys later versions.
 
