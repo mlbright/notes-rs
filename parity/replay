@@ -73,10 +73,12 @@ def stored():
     """What the app has stored that the seed does not hold, and the reverse:
     whole rows by table, and files."""
     before, after = snap.snapshot(SEED), snap.snapshot(snap.STORAGE)
-    db = sqlite3.connect(f"file:{snap.STORAGE / 'production.sqlite3'}?mode=ro", uri=True)
-    vectors = {hashlib.sha256(v).hexdigest(): base64.b64encode(v).decode()
-               for (v,) in db.execute("SELECT embedding FROM passages WHERE embedding IS NOT NULL")}
-    db.close()
+    vectors = {}
+    for storage in (SEED, snap.STORAGE):
+        db = sqlite3.connect(f"file:{storage / 'production.sqlite3'}?mode=ro", uri=True)
+        vectors |= {hashlib.sha256(v).hexdigest(): base64.b64encode(v).decode()
+                    for (v,) in db.execute("SELECT embedding FROM passages WHERE embedding IS NOT NULL")}
+        db.close()
 
     def shown(v):
         if isinstance(v, dict) and v.get("sha256") in vectors:
@@ -268,6 +270,22 @@ def near_ranking(a, b):
     return len(missing) <= max(1, len(a) // 8)
 
 
+def without_reembedded(value):
+    """A stored answer less the Passages only embedded again in place: the CPU
+    of the recording gives the seed's very bytes, so they are not in it, but
+    another's differ a little, which would list them as gone and as new."""
+    passages = value.get("rows", {}).get("passages") if isinstance(value, dict) else None
+    if not passages:
+        return value
+    gone, new = list(passages["gone"]), list(passages["new"])
+    for row in passages["gone"]:
+        twin = next((n for n in new if not differences(row, n, near=True)), None)
+        if twin:
+            gone.remove(row)
+            new.remove(twin)
+    return {**value, "rows": {**value["rows"], "passages": {**passages, "gone": gone, "new": new}}}
+
+
 def compare(recorded, now, same_cpu):
     """(problems, whether the answer needed the CPU's tolerance)"""
     if recorded is None or now is None:
@@ -278,7 +296,7 @@ def compare(recorded, now, same_cpu):
     # The ETag and length follow the body.
     if recorded.get("status") == now.get("status") and near_ranking(recorded, now):
         return [], True
-    close = differences(recorded, now, near=True)
+    close = differences(without_reembedded(recorded), without_reembedded(now), near=True)
     return close, not close
 
 
