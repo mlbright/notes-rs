@@ -283,14 +283,22 @@ def disk_token(m):
 
 
 def file_time(side, path, value):
-    """Last-Modified of a file from public/: each side serves a copy of its
-    own, so it is checked against that copy's time and shown as such."""
-    root = (PROJECT / PUBLIC[side]).resolve()
-    name = unquote(urlsplit(path).path).lstrip("/")
-    files = [f for f in ((root / name).resolve(), (root / f"{name}.html").resolve()) if f.is_relative_to(root) and f.is_file()]
-    if not files:
+    """Last-Modified of a file from public/ or of a stored attachment: each
+    side serves a copy of its own, and git keeps no file times, so it is
+    checked against that copy's time and shown as such."""
+    import snapshot as snap
+    disk = DISK_TOKEN.match(path)
+    if disk:
+        key = json.loads(base64.b64decode(disk.group(1)))["_rails"]["data"]["key"]
+        candidates = [snap.SIDES[side] / key[0:2] / key[2:4] / key]
+    else:
+        root = (PROJECT / PUBLIC[side]).resolve()
+        name = unquote(urlsplit(path).path).lstrip("/")
+        candidates = [f for f in ((root / name).resolve(), (root / f"{name}.html").resolve()) if f.is_relative_to(root)]
+    file = next((f for f in candidates if f.is_file()), None)
+    if not file:
         return value
-    return "<the file's time>" if value == formatdate(int(files[0].stat().st_mtime), usegmt=True) else f"{value} (not the file's time)"
+    return "<the file's time>" if value == formatdate(int(file.stat().st_mtime), usegmt=True) else f"{value} (not the file's time)"
 
 
 def record(browser, labels, result, side, path):
