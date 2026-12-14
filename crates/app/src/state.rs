@@ -13,32 +13,31 @@ use crate::web::{Request, Response};
 /// Where the Production State is and how the Port serves it.
 #[derive(Clone, Debug)]
 pub struct Config {
-    /// The Reference's `web/storage`: databases and Active Storage files.
+    /// The database and the attachment files.
     pub storage: PathBuf,
-    /// The Reference's `web/vendor/models`.
+    /// The embedding model's directory (bin/fetch-runtime model).
     pub models: PathBuf,
     /// The ONNX Runtime shared library (vendor/onnxruntime).
     pub onnxruntime: PathBuf,
-    /// The Rails app's `public` directory: static files and precompiled
-    /// assets.
+    /// `public/`: styles, scripts, icons and error pages (bin/build-assets).
     pub public: PathBuf,
     /// APP_HOST: the only Host accepted, when set.
     pub app_host: Option<String>,
-    /// SECRET_KEY_BASE: the Rails app's, so sessions carry over both ways.
+    /// SECRET_KEY_BASE: signs and encrypts sessions, forms and file URLs.
     pub secret_key_base: String,
     pub bind: String,
     pub port: u16,
 }
 
 impl Config {
-    /// From the environment, as the Port's unit sets it.
+    /// From the environment, as the service's unit sets it.
     pub fn from_env() -> Result<Config, String> {
         let var = |name: &str| std::env::var(name).ok().filter(|v| !v.is_empty());
-        let storage = var("NOTES_STORAGE").ok_or("NOTES_STORAGE must name the Rails app's storage directory")?;
-        let models = var("NOTES_MODELS").ok_or("NOTES_MODELS must name the Rails app's vendor/models directory")?;
+        let storage = var("NOTES_STORAGE").ok_or("NOTES_STORAGE must name the storage directory")?;
+        let models = var("NOTES_MODELS").ok_or("NOTES_MODELS must name the embedding model's directory")?;
         let onnxruntime = var("ORT_DYLIB_PATH").ok_or("ORT_DYLIB_PATH must name libonnxruntime.so")?;
-        let public = var("NOTES_PUBLIC").ok_or("NOTES_PUBLIC must name the Rails app's public directory")?;
-        let secret_key_base = var("SECRET_KEY_BASE").ok_or("SECRET_KEY_BASE must be the Rails app's secret_key_base")?;
+        let public = var("NOTES_PUBLIC").ok_or("NOTES_PUBLIC must name the public directory")?;
+        let secret_key_base = var("SECRET_KEY_BASE").ok_or("SECRET_KEY_BASE is not set")?;
         let port = var("PORT").unwrap_or_else(|| "7070".into()).parse().map_err(|_| "PORT must be a number")?;
         Ok(Config {
             storage: storage.into(),

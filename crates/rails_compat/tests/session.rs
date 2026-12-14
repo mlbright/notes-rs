@@ -8,7 +8,7 @@ use rails_compat::csrf::{self, Token};
 use rails_compat::message::{CookieCipher, Read, escape, parse_cookies, pbkdf2_sha256, unescape};
 use serde_json::Value;
 
-const SECRET: &str = include_str!("../../../reference-tools/test-secret-key-base");
+const SECRET: &str = include_str!("../../../parity/test-secret-key-base");
 /// The one cookie format the Port does not read (see message.rs).
 const KNOWN_DIFFERENCES: &[&str] = &["legacy AES-256-CBC"];
 

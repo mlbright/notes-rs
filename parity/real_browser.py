@@ -1,34 +1,23 @@
-#!/usr/bin/env python3
-"""Browser Parity in a real browser: Playwright's headless Chromium shell,
-driven over the DevTools protocol (parity/real-browser.mjs), signs in, opens
-menus, navigates with Turbo, types into the editor, toggles checklist items
-through their Stimulus controller, confirms Turbo's dialogs, uploads files
-and signs out, on the Reference and on the Port. After every action the
-pages must match (URL, title, DOM normalized as parity/browser.py
-normalizes HTML, console errors, dialogs), and after each scenario the
-Production States.
+"""The app in a real browser: Playwright's headless Chromium shell, driven over
+the DevTools protocol (parity/real-browser.mjs), signs in, opens menus,
+navigates with Turbo, types into the editor, toggles checklist items through
+their Stimulus controller, confirms Turbo's dialogs, uploads files and signs
+out (run by parity/replay). play() gives what the page holds after each action:
+URL, title, DOM normalized as parity/browser.py does, console errors, dialogs.
 
-The app assumes HTTPS (secure cookies, https redirects), so each side gets a
-TLS proxy with a throwaway self-signed certificate (parity/.browser): :8443
-to the Reference fixture (:7071), :8444 to the Port (:7070). The browser
-resolves only notes.test, to its side's proxy; every other host is
-unreachable, so a note's external image logs a name-resolution error on
-both sides. Synthetic seed only: both fixture servers running
-(reference-tools/serve, parity/port start). Chromium runs without its
-sandbox, which Ubuntu's AppArmor denies (as Playwright runs it).
+The app assumes HTTPS (secure cookies, https redirects), so it gets a TLS proxy
+on :8444 with a throwaway self-signed certificate. The browser resolves only
+notes.test, to that proxy; every other host is unreachable, so a note's
+external image logs a name-resolution error. Chromium runs without its sandbox,
+which Ubuntu's AppArmor denies (as Playwright runs it).
 
 Scenarios: browsing (sign-in, the account menu, Turbo navigation, filters,
-Search, the editor's character count, error pages); writing (a new note,
-edits, checklist items toggled by their Stimulus controller, tags made and
-deleted through Turbo Streams and a confirm dialog, an upload and its
-removal, the trash, sign-out); settings and sharing (Turbo-method links to
-pin, archive and show checkboxes, sharing and revoking, duplicating,
-restoring a version, the session timeout, a wrong password, the admin
-dashboard). Each action may carry an expectation that must hold on the
-Reference, so the suite shows the behaviour happened, not only that the
-two sides agree.
-
-Usage: parity/real-browser [scenario ...]   (both sides end on the seed)
+Search, the editor's character count, error pages); writing (a new note, edits,
+checklist items, tags made and deleted through Turbo Streams and a confirm
+dialog, an upload and its removal, the trash, sign-out); settings and sharing
+(Turbo-method links to pin, archive and show checkboxes, sharing and revoking,
+duplicating, restoring a version, the session timeout, a wrong password, the
+admin dashboard). An action's `expect` must hold in the page.
 """
 
 import json
@@ -38,20 +27,18 @@ import shutil
 import socket
 import ssl
 import subprocess
-import sys
 import threading
 import time
 from pathlib import Path
 
-PROJECT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(PROJECT / "parity"))
-import browser  # noqa: E402
-import snapshot as snap  # noqa: E402
-from browser_flows import SWEEP  # noqa: E402
+import browser
+from browser_flows import SWEEP
 
-WORK = PROJECT / "parity/.browser"
+PROJECT = Path(__file__).resolve().parent.parent
+
+WORK = PROJECT / "parity/.run/browser"
 CHROME = Path.home() / ".cache/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell"
-PROXIES = {"reference": (8443, 7071), "candidate": (8444, 7070)}
+TLS_PORT = 8444
 FIXTURES = PROJECT / "parity/fixtures"
 
 
@@ -101,15 +88,15 @@ def proxy(listen, backend, context):
     threading.Thread(target=serve, daemon=True).start()
 
 
-def chrome(side):
-    # parity/replay moves the clock of the Port and the harness only.
+def chrome():
+    # parity/replay moves the clock of the app and the harness only.
     environment = {k: v for k, v in os.environ.items() if k != "LD_PRELOAD"}
-    profile = WORK / f"profile-{side}"
+    profile = WORK / "profile"
     shutil.rmtree(profile, ignore_errors=True)
     profile.mkdir(parents=True)
     process = subprocess.Popen([
         str(CHROME), f"--user-data-dir={profile}", "--remote-debugging-port=0",
-        f"--host-resolver-rules=MAP notes.test:443 127.0.0.1:{PROXIES[side][0]}, MAP * ~NOTFOUND",
+        f"--host-resolver-rules=MAP notes.test:443 127.0.0.1:{TLS_PORT}, MAP * ~NOTFOUND",
         # Ubuntu's AppArmor denies the user namespaces Chromium's sandbox needs;
         # Playwright launches without it too. This browser reaches only the
         # local synthetic fixtures.
@@ -127,17 +114,17 @@ def chrome(side):
     raise SystemExit("real-browser: Chromium did not start")
 
 
-def drive(side, actions):
-    process, endpoint = chrome(side)
+def drive(actions):
+    process, endpoint = chrome()
     try:
-        spec = WORK / f"actions-{side}.json"
+        spec = WORK / "actions.json"
         spec.write_text(json.dumps({"origin": "https://notes.test", "user_agent": browser.MODERN, "actions": actions}))
-        output = WORK / f"results-{side}.json"
+        output = WORK / "results.json"
         output.unlink(missing_ok=True)
         out = subprocess.run(["node", str(PROJECT / "parity/real-browser.mjs"), endpoint, str(spec), str(output)],
                              capture_output=True, text=True, timeout=600)
         if out.returncode != 0:
-            raise SystemExit(f"real-browser: the driver failed on the {side}: {out.stderr[-2000:]}")
+            raise SystemExit(f"real-browser: the driver failed: {out.stderr[-2000:]}")
         return json.loads(output.read_text())
     finally:
         process.kill()
@@ -154,18 +141,6 @@ def seen(step):
     html = browser.canonical_html(("<!DOCTYPE html>" + step["html"]).encode(), stored) if step["html"] else ""
     return {"failure": step["failure"], "expected": step["expected"], "url": step["url"], "title": step["title"], "errors": step["errors"],
             "dialogs": step["dialogs"], "html": html, "signed_in": bool(session and session.get("user_id"))}
-
-
-def compare(a, b):
-    problems = []
-    for key in ("failure", "expected", "url", "title", "errors", "dialogs", "signed_in"):
-        if a[key] != b[key]:
-            problems.append(f"{key}: Reference {json.dumps(a[key])[:400]}, Port {json.dumps(b[key])[:400]}")
-    if a["html"] != b["html"]:
-        la, lb = a["html"].splitlines(), b["html"].splitlines()
-        n = next((i for i, (x, y) in enumerate(zip(la, lb)) if x != y), min(len(la), len(lb)))
-        problems.append(f"DOM differs at line {n + 1}: Reference {la[n:n + 3]!r}, Port {lb[n:n + 3]!r}"[:900])
-    return problems
 
 
 ADA = [
@@ -260,8 +235,8 @@ SCENARIOS = {
 }
 
 
-def prepare(sides):
-    """The TLS proxies of these sides, and the cookie reader."""
+def prepare():
+    """The TLS proxy and the cookie reader."""
     if not CHROME.exists():
         raise SystemExit(f"real-browser: no Chromium headless shell at {CHROME}")
     WORK.mkdir(parents=True, exist_ok=True)
@@ -269,61 +244,16 @@ def prepare(sides):
     cert, key = certificate()
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.load_cert_chain(cert, key)
-    for side in sides:
-        proxy(*PROXIES[side], context)
+    proxy(TLS_PORT, browser.ADDRESS[1], context)
     browser.COOKIES = browser.Cookies()
 
 
-def play(side, actions):
+def play(actions):
     """What the browser shows after each action, normalized and masked."""
     sent = [{k: v for k, v in a.items() if k != "masks"} for a in actions]
-    steps = [seen(step) for step in drive(side, sent)]
+    steps = [seen(step) for step in drive(sent)]
     # Per-action masks, each with its reason (parity/browser_flows.py).
     for action, step in zip(actions, steps):
         for pattern, replacement, _reason in action.get("masks", []):
             step["html"] = re.sub(pattern, replacement, step["html"])
     return steps
-
-
-def main(argv):
-    prepare(PROXIES)
-    wanted = argv[1:] or list(SCENARIOS)
-    results, checks, failed = [], 0, 0
-    for name in wanted:
-        actions = SCENARIOS[name]
-        runs, states = {}, {}
-        for side in ("reference", "candidate"):
-            browser.reset(side)
-            runs[side] = play(side, actions)
-            states[side] = snap.snapshot(snap.SIDES[side], mutation=True)
-        for i, (action, a, b) in enumerate(zip(actions, runs["reference"], runs["candidate"])):
-            problems = compare(a, b)
-            if a["failure"]:
-                problems.append(f"the action failed on the Reference too: {a['failure']}")
-            if "expect" in action and a["expected"] is not True:
-                problems.append(f"the expectation does not hold on the Reference: {action['expect']} ({a['expected']})")
-            checks += 1
-            failed += bool(problems)
-            results.append({"scenario": name, "step": i + 1, "action": action, "passed": not problems, "problems": problems,
-                            "errors": a["errors"]})
-            if problems:
-                print(f"FAIL {name} step {i + 1} {json.dumps(action)[:120]}")
-                for p in problems:
-                    print(f"    {p}")
-        problems = browser.state_diff(states["reference"], states["candidate"])
-        checks += 1
-        failed += bool(problems)
-        results.append({"scenario": name, "step": "state", "passed": not problems, "problems": problems})
-        if problems:
-            print(f"FAIL {name}: the Production States differ")
-            for p in problems:
-                print(f"    {p}")
-    browser.reset("reference")
-    browser.reset("candidate")
-    (PROJECT / "parity/results/real-browser.json").write_text(json.dumps({"checks": results}, indent=1, ensure_ascii=False) + "\n")
-    print(f"Real-browser Parity: {checks - failed} of {checks} checks pass ({len(wanted)} scenarios)")
-    return 1 if failed else 0
-
-
-if __name__ == "__main__":
-    sys.exit(main(sys.argv))

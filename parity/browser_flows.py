@@ -3,7 +3,7 @@
 A step is {"method", "path", "form", "headers", "cookie"}; "form" and
 "headers" may be functions of the browser (its last page and cookie jar),
 "cookie" seals a fixture session (test secret) before the request. Only
-synthetic seed users appear here (parity/build-seed).
+synthetic seed users appear here (recordings/seed).
 """
 from email.utils import formatdate
 from html import unescape

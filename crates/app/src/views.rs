@@ -1,4 +1,4 @@
-//! The Askama views (templates/, mirroring reference/web/app/views).
+//! The Askama views (templates/, mirroring those of the Rails app it replaced).
 
 use askama::Template;
 

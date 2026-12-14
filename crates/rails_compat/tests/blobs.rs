@@ -4,7 +4,7 @@
 use rails_compat::message::{ActiveStorageVerifier, blob_path};
 use serde_json::Value;
 
-const SECRET: &str = include_str!("../../../reference-tools/test-secret-key-base");
+const SECRET: &str = include_str!("../../../parity/test-secret-key-base");
 
 #[test]
 fn blob_links_match_the_reference() {

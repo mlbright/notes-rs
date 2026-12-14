@@ -1,65 +1,15 @@
 #!/usr/bin/env bash
-# Restores one side's fixture state from a tier, so each side starts from the
-# same Production State:
+# Puts the app parity/port runs back on the synthetic seed (recordings/seed).
+# It may be running: the database is restored through SQLite's backup API,
+# which is safe under open connections.
 #
-#   reference  reference/web/storage (stop the Reference server first)
-#   candidate  parity/.seed/candidate
-#
-# PARITY_TIER=seed (default) uses the synthetic seed in parity/.seed/base;
-# PARITY_TIER=recorded uses the copy of it committed in recordings/seed, for
-# parity/replay;
-# PARITY_TIER=local uses the local snapshot in parity/.snapshot;
-# PARITY_TIER=rollback uses the Port-written state parity/rollback keeps;
-# PARITY_TIER=switch, the state parity/switch-rehearsal hands across.
-#
-# Usage: parity/reset reference|candidate
+# Usage: parity/reset
 set -euo pipefail
 
 project="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-case "${PARITY_TIER:-seed}" in
-  seed) source_dir="${project}/parity/.seed/base" ;;
-  recorded) source_dir="${project}/recordings/seed" ;;
-  local) source_dir="${project}/parity/.snapshot" ;;
-  rollback) source_dir="${project}/parity/.rollback/state" ;;
-  switch) source_dir="${project}/parity/.switch/state" ;;
-  *)
-    echo "error: PARITY_TIER must be seed, recorded, local, rollback or switch" >&2
-    exit 2
-    ;;
-esac
-case "${1:-}" in
-  reference) target="${project}/reference/web/storage" ;;
-  candidate) target="${project}/parity/.seed/candidate" ;;
-  *)
-    echo "usage: parity/reset reference|candidate" >&2
-    exit 2
-    ;;
-esac
+seed="${project}/recordings/seed"
+storage="${project}/parity/.run/storage"
 
-# Real notes may only be served on loopback: refuse to put the local tier
-# under a Reference that something serves beyond loopback (Thruster binds
-# every interface).
-if [[ "${PARITY_TIER:-seed}" == local && "${1:-}" == reference ]] &&
-  ss -ltnH 'sport = :7071' | awk '{print $4}' | grep -qv '^127\.0\.0\.1:'; then
-  echo "error: :7071 listens beyond loopback; serve the Reference with reference-tools/serve --direct" >&2
-  exit 1
-fi
-
-[[ -f "${source_dir}/production.sqlite3" ]] || {
-  echo "error: no fixture in ${source_dir}" >&2
-  exit 1
-}
-mkdir -p "${target}"
-rm -f "${project}/parity/.seed/mutations-${1}.json" "${project}/parity/.snapshot/mutations-${1}.json"
-if [[ -f "${target}/production.sqlite3" ]]; then
-  # The side may be serving: restore the primary database through SQLite's
-  # backup API, which is safe under open connections, and sync the blob
-  # files around the databases. The cache and queue databases stay.
-  sqlite3 "${target}/production.sqlite3" ".restore '${source_dir}/production.sqlite3'"
-  rsync -a --delete --exclude '*.sqlite3*' --exclude .keep --exclude TAKEN "${source_dir}/" "${target}/"
-else
-  rsync -a --delete --exclude .keep --exclude TAKEN "${source_dir}/" "${target}/"
-fi
-# Either side may hold the local tier's real notes: owner only (after rsync,
-# which copies the source directory's mode).
-chmod 700 "${target}"
+mkdir -p "${storage}"
+sqlite3 "${storage}/production.sqlite3" ".restore '${seed}/production.sqlite3'"
+rsync -a --delete --exclude '*.sqlite3*' "${seed}/" "${storage}/"

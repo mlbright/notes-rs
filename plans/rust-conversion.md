@@ -1,5 +1,8 @@
 # Conversion plan
 
+> **Finished 2026-12-13; kept as history.** Rails is retired (ADR 0005 in notes). The paths and
+> commands below exist at the tag `rails-parity-final`.
+
 Reference: `8516e656a56b3b06d224c7420ac44b409d87d50d` (notes `main`), Rails root
 `reference/web`. Runtime (vectors/runtime.json): Ruby 4.0.7, Rails 8.1.3.1, SQLite.
 Source inventory: inventory.json. Contracts: contracts.json.
@@ -533,6 +536,20 @@ First two stages of retiring the Rails app; both rollback-safe (no persisted dat
 - Correction to "re-embed everything after such a move" above: on ARM, keeping the stored x86
   vectors stayed closer to Rails' rankings than re-embedding (28 of 28 first Passages against
   27, 25 identical orders against 14), so production kept them.
+
+### Point of No Return (2026-12-13)
+
+The operator approved retiring Rails. Before it:
+
+- the state was copied to a labelled folder beside the Backup Mirror
+  (`rails-final-2026-12-13`), restored from there, and loaded through Active Record by
+  `reference-tools/load-all.rb`: 2470 notes, 514 versions, 6277 Passages and 46 attachments,
+  no problem, every checksum right;
+- the last versions were tagged: `rails-final` in notes, `rails-parity-final` here;
+- `notes user add|password` took over what only the Rails console could do.
+
+Then `rails_rollback = false`, and the Reference, the toolkit and the live comparison were
+removed. `parity/replay` remains.
 
 ## Work order
 

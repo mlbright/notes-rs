@@ -4,7 +4,7 @@
 //! or the query are looked at, so requests the router or the query parser
 //! rejects still count, and once over the limit even those are answered
 //! 429. Found when the local tier's run left the two sides' counts apart.
-//! Runs on a private copy of the synthetic seed (parity/build-seed).
+//! Runs on a private copy of the synthetic seed (recordings/seed).
 
 use std::path::PathBuf;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -27,7 +27,7 @@ fn state() -> State {
         onnxruntime: PathBuf::from("/nonexistent"),
         public: PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../public"),
         app_host: Some("notes.test".into()),
-        secret_key_base: include_str!("../../../reference-tools/test-secret-key-base").trim().into(),
+        secret_key_base: include_str!("../../../parity/test-secret-key-base").trim().into(),
         bind: "127.0.0.1".into(),
         port: 0,
     })

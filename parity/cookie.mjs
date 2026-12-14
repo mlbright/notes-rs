@@ -8,7 +8,7 @@ import { createCipheriv, createDecipheriv, pbkdf2Sync, randomBytes } from "node:
 import { readFileSync } from "node:fs"
 import { createInterface } from "node:readline"
 
-const secret = readFileSync(new URL("../reference-tools/test-secret-key-base", import.meta.url), "utf8").trim()
+const secret = readFileSync(new URL("./test-secret-key-base", import.meta.url), "utf8").trim()
 const key = pbkdf2Sync(secret, "authenticated encrypted cookie", 1000, 32, "sha256")
 const purpose = "cookie._web_session"
 

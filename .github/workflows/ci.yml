@@ -1,10 +1,9 @@
-name: Gates
+name: Checks
 on: [push, pull_request]
 jobs:
-  # Everything the Port needs, without Rails: no Ruby, no reference/. Format,
-  # lint and tests, public/ against its sources, and the Port against the
-  # answers the Rails app gave (parity/replay).
-  without-rails:
+  # Format, lint and tests, public/ against its sources, and the app against
+  # its recorded answers (parity/replay).
+  checks:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -38,135 +37,11 @@ jobs:
           node-version: 24
       - name: Headless Chromium
         run: npx -y playwright@1.63.0 install --with-deps chromium-headless-shell
-      - name: Replay Rails' answers
+      - name: Replay the recorded answers
         run: parity/replay
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: replay-logs
-          path: parity/.seed/logs/
-          if-no-files-found: ignore
-
-  # Until the Point of No Return (decision 15), also against the live Rails app:
-  # Every gate the Switch rests on, on the synthetic fixtures (parity/gates):
-  # format, lint and tests, the rollback rehearsal, HTTP and mutation parity,
-  # Browser Parity over HTTP and in a real browser, and the switch rehearsal.
-  # The pinned Reference runs here as the fixture runtime, so the seed and the
-  # Rails side of every comparison are built fresh from reference/.
-  gates:
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    env:
-      # Gems live outside reference/: verify refuses a Reference checkout with
-      # untracked files.
-      BUNDLE_PATH: ${{ github.workspace }}/../bundle
-      BUNDLE_FROZEN: "true"
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          submodules: recursive
-
-      # libvips and ffprobe analyze attachments on both sides; sqlite3 and
-      # rsync move fixture state.
-      - name: System packages
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends sqlite3 rsync libvips-tools ffmpeg
-
-      - name: The Reference's Ruby version
-        id: ruby
-        run: echo "version=$(sed -n 's/^ruby = "\(.*\)"$/\1/p' reference/web/mise.toml)" >> "$GITHUB_OUTPUT"
-      - uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: ${{ steps.ruby.outputs.version }}
-          # Takes Bundler's version from the Reference's Gemfile.lock.
-          working-directory: reference/web
-      - name: Point the fixture runtime at that Ruby
-        run: echo "REFERENCE_RUBY_DIR=$(dirname "$(dirname "$(command -v ruby)")")" >> "$GITHUB_ENV"
-      - uses: actions/cache@v4
-        with:
-          path: ${{ env.BUNDLE_PATH }}
-          key: gems-${{ runner.os }}-${{ steps.ruby.outputs.version }}-${{ hashFiles('reference/web/Gemfile.lock') }}
-      - name: Reference gems
-        working-directory: reference/web
-        run: bundle install --jobs 4
-
-      - uses: actions/cache@v4
-        with:
-          path: reference/web/vendor/models
-          key: model-${{ hashFiles('reference/web/app/models/retrieval/embedder.rb') }}
-      - name: Synthetic seed (model, databases, assets)
-        run: parity/build-seed
-      - name: The Port's model and ONNX Runtime
-        run: bin/fetch-runtime
-
-      - run: rustup toolchain install 1.100.0 --profile minimal --component rustfmt --component clippy
-      - uses: Swatinem/rust-cache@v2
-
-      # parity/real-browser drives this Chromium build over the DevTools
-      # protocol with Node's built-in WebSocket.
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - name: Headless Chromium
-        run: npx -y playwright@1.63.0 install --with-deps chromium-headless-shell
-
-      - name: Start the fixture servers
-        run: |
-          mkdir -p parity/.seed/logs
-          nohup reference-tools/serve >parity/.seed/logs/reference.log 2>&1 &
-          # build-seed leaves the Reference on the seed; the candidate's copy
-          # is made by reset.
-          parity/reset candidate
-          parity/port start
-          for _ in $(seq 1 120); do
-            curl -fs -o /dev/null http://127.0.0.1:7071/up && exit 0
-            sleep 1
-          done
-          echo "error: the Reference did not start" >&2
-          cat parity/.seed/logs/reference.log >&2
-          exit 1
-
-      # verify runs these again but hides their output (Reference boot logs
-      # can hold secrets); here they run first, where failures are readable.
-      - name: Format
-        run: cargo fmt --all -- --check
-      - name: Lint
-        run: cargo clippy --workspace --all-targets -- -D warnings
-      # The int8 model's vectors depend on the CPU: ONNX Runtime picks its
-      # kernels by instruction set, so the committed vectors (captured on the
-      # production host) are recaptured from the Reference on this runner,
-      # and decision 7 (cosine >= 0.9999) compares the two implementations on
-      # one machine. The log shows how far Rails' own vectors moved.
-      - name: Reference embeddings on this CPU
-        run: |
-          bin/rails-to-rust oracle embeddings --script reference-tools/probes/embeddings.rb \
-            --output vectors/embeddings.json --force >/dev/null
-          python3 - <<'PY'
-          import json, math, struct, subprocess
-          def vectors(text):
-              cases = json.loads(text)["data"]
-              return [struct.unpack(f"<{len(h) // 8}f", bytes.fromhex(h))
-                      for h in (c["expected"]["vector"] for c in cases if isinstance(c["expected"], dict))]
-          def cosine(a, b):
-              return sum(x * y for x, y in zip(a, b)) / math.sqrt(sum(x * x for x in a) * sum(y * y for y in b))
-          committed = vectors(subprocess.check_output(["git", "show", "HEAD:vectors/embeddings.json"]))
-          here = vectors(open("vectors/embeddings.json").read())
-          print(f"Rails here vs Rails on the production host: lowest cosine {min(map(cosine, committed, here)):.9f}")
-          PY
-      - name: Tests
-        run: cargo test --workspace --no-fail-fast
-
-      - name: Gates
-        run: parity/gates
-      - name: Verify log
-        if: failure()
-        run: cat parity/.seed/logs/verify.log || true
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: gate-logs
-          path: |
-            parity/.seed/logs/
-            parity/results/
+          name: app-log
+          path: parity/.run/port.log
           if-no-files-found: ignore

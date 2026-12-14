@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
-"""Runs the Port against recordings/: what the Rails app answered to the same
-requests from the same synthetic seed. Needs no Ruby and no Rails.
+"""Runs the app against recordings/: what it must answer to a fixed set of
+requests, from the synthetic seed. The answers were recorded from the Rails app
+this one replaced; changes made on purpose since were recorded with --accept.
 
   api       every case of parity/cases.json (status, headers, bytes)
   edits     parity/mutations.py, then the rows and files it leaves
   pages     the flows of parity/browser_flows.py: sign-in, sessions, forms,
             pages, downloads, caching, and what each writing flow stores
-  browser   the scenarios of parity/real-browser, in headless Chromium
+  browser   the scenarios of parity/real_browser.py, in headless Chromium
 
 Each starts from recordings/seed (synthetic: every user is @example.com).
 Stored state is recorded as its difference from that seed.
 
-The clock: pages say how long ago a note changed, so the Port and this script
+The clock: pages say how long ago a note changed, so the app and this script
 run at the time the recording was made (parity/clock.c), in its time zone.
 
 The CPU: ONNX Runtime picks its kernels by instruction set, so another CPU
@@ -23,17 +24,13 @@ summary says how many answers needed that.
 
 Usage: parity/replay [--accept] [SUITE ...]
 
-  --accept      record the Port's answers where they differ, for a change that
+  --accept      record the app's answers where they differ, for a change that
                 is meant to change them: review the diff of recordings/ before
-                committing it
-  --from-rails  record everything from the Rails app in reference/, served by
-                `TZ=UTC reference-tools/serve` (how recordings/ was first made)
+                committing it. Needs the CPU model of the recording.
 """
 
 import base64
 import hashlib
-import importlib.machinery
-import importlib.util
 import json
 import math
 import os
@@ -45,15 +42,22 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from urllib.error import HTTPError
+from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+import browser as http
+import mutations
+import real_browser
+import snapshot as snap
+from browser_flows import FLOWS
 
 PROJECT = Path(__file__).resolve().parent.parent
 RECORDINGS = PROJECT / "recordings"
-CLOCK = PROJECT / "parity/.seed/clock.so"
+CLOCK = PROJECT / "parity/.run/clock.so"
 SEED = RECORDINGS / "seed"
 NEAR = 0.98  # cosine; the lowest seen was 0.9979 on x86-64 and 0.9826 on ARM
 BCRYPT = re.compile(r"^(\$2a\$\d\d\$)[./A-Za-z0-9]{53}$")
 
-sys.path[:0] = [str(PROJECT / "parity"), str(PROJECT / "tools/rails-to-rust/lib")]
 
 
 def cpu():
@@ -63,14 +67,13 @@ def cpu():
     return hashlib.sha256(f"{platform.machine()} {model.group(1) if model else ''}".encode()).hexdigest()[:12]
 
 
-# --- What a side answers -------------------------------------------------
+# --- What the app answers ------------------------------------------------
 
-def stored(side):
-    """What the side's Production State holds that the seed does not, and the
-    reverse: whole rows by table, and files."""
-    import snapshot as snap
-    before, after = snap.snapshot(SEED, mutation=True), snap.snapshot(snap.SIDES[side], mutation=True)
-    db = sqlite3.connect(f"file:{snap.SIDES[side] / 'production.sqlite3'}?mode=ro", uri=True)
+def stored():
+    """What the app has stored that the seed does not hold, and the reverse:
+    whole rows by table, and files."""
+    before, after = snap.snapshot(SEED), snap.snapshot(snap.STORAGE)
+    db = sqlite3.connect(f"file:{snap.STORAGE / 'production.sqlite3'}?mode=ro", uri=True)
     vectors = {hashlib.sha256(v).hexdigest(): base64.b64encode(v).decode()
                for (v,) in db.execute("SELECT embedding FROM passages WHERE embedding IS NOT NULL")}
     db.close()
@@ -112,66 +115,66 @@ def text_of(body):
         return {"base64": base64.b64encode(body).decode()}
 
 
-def api(side):
-    from rails_to_rust.parity import cases_from, mutating, request
-    import browser
-    base = "http://{}:{}".format(*browser.SIDES[side])
-    for case in cases_from(PROJECT / "parity/cases.json"):
-        if mutating(case):
-            browser.reset(side)
-        answer = request(base, case, 15)
-        yield case["id"], {"status": answer["status"], "headers": {k: v for k, v in answer["headers"].items() if v is not None},
-                           "body": text_of(answer["body"])}
-    browser.reset(side)
+class NoRedirects(HTTPRedirectHandler):
+    def redirect_request(self, *_):
+        return None
 
 
-def edits(side):
-    import browser
-    browser.reset(side)
-    subprocess.run([str(PROJECT / "parity/mutations.py"), side], check=True, cwd=PROJECT)
-    log = json.loads((PROJECT / f"parity/.seed/mutations-{side}.json").read_text())
-    state = stored(side)
-    for number, step in enumerate(log, 1):
+def api():
+    for case in json.loads((PROJECT / "parity/cases.json").read_text())["cases"]:
+        method, body = case.get("method", "GET"), case.get("body")
+        if method not in ("GET", "HEAD", "OPTIONS"):
+            http.reset()
+        request = Request("http://{}:{}".format(*http.ADDRESS) + case["path"], method=method, headers=case.get("headers", {}),
+                          data=None if body is None else body.encode())
+        try:
+            response = build_opener(NoRedirects).open(request, timeout=15)
+        except HTTPError as error:
+            response = error  # the answers to bad requests count too
+        with response:
+            values = {name: response.headers.get_all(name) for name in case["compare_headers"]}
+            yield case["id"], {"status": response.status, "headers": {k: v for k, v in values.items() if v is not None},
+                               "body": text_of(response.read())}
+    http.reset()
+
+
+def edits():
+    http.reset()
+    for number, step in enumerate(mutations.run(), 1):
         yield f"{number:03d} {step['step']}", step
-    yield "stored", state
-    browser.reset(side)
+    yield "stored", stored()
+    http.reset()
 
 
-def pages(side):
-    import browser
-    from browser_flows import FLOWS
-    browser.COOKIES = browser.Cookies()
-    browser.reset(side)
+def pages():
+    http.COOKIES = http.Cookies()
+    http.reset()
     for name, flow in FLOWS.items():
-        # Thruster's cache outlives a flow: a nonce keeps its URLs new.
+        # The response cache outlives a flow: a nonce keeps its URLs new.
         nonce = base64.b32encode(os.urandom(5)).decode().lower() if flow.get("cache") else ""
         if flow.get("mutating"):
-            browser.reset(side)
-        for number, (step, seen) in enumerate(zip(flow["steps"], browser.run(flow, [side], nonce)), 1):
+            http.reset()
+        for number, (step, seen) in enumerate(zip(flow["steps"], http.run(flow, nonce)), 1):
             path = step["path"] if isinstance(step["path"], str) else step.get("label", "(computed)")
             if nonce:
                 seen = json.loads(json.dumps(seen).replace(nonce, "{nonce}"))
             yield f"{name}/{number:02d} {step.get('method', 'GET')} {path}", seen
         if flow.get("mutating"):
-            yield f"{name}/stored", stored(side)
-            browser.reset(side)
+            yield f"{name}/stored", stored()
+            http.reset()
 
 
-def browser(side):
-    loader = importlib.machinery.SourceFileLoader("real_browser", str(PROJECT / "parity/real-browser"))
-    real = importlib.util.module_from_spec(importlib.util.spec_from_loader("real_browser", loader))
-    loader.exec_module(real)
-    import browser as http
-    real.prepare([side])
-    for name, actions in real.SCENARIOS.items():
-        http.reset(side)
-        for number, (action, seen) in enumerate(zip(actions, real.play(side, actions)), 1):
+def browser():
+    real_browser.prepare()
+    for name, actions in real_browser.SCENARIOS.items():
+        http.reset()
+        for number, (action, seen) in enumerate(zip(actions, real_browser.play(actions)), 1):
             if seen["failure"] or ("expect" in action and seen["expected"] is not True):
                 seen["unmet"] = True
             kind = next(k for k in action if k not in ("expect", "masks"))
             yield f"{name}/{number:02d} {kind}", seen
-        yield f"{name}/stored", stored(side)
-    http.reset(side)
+        yield f"{name}/stored", stored()
+    http.reset()
 
 
 SUITES = {"api": api, "edits": edits, "pages": pages, "browser": browser}
@@ -227,7 +230,7 @@ def cosine(a, b):
 
 
 def differences(a, b, near, path=""):
-    """Where the recording (a) and the Port (b) differ. With `near`, an
+    """Where the recording (a) and the app (b) differ. With `near`, an
     embedding may be close instead of equal."""
     if a == b:
         return []
@@ -293,40 +296,23 @@ def at_recorded_time(meta):
 
 def main(argv):
     flags, names = {a for a in argv if a.startswith("-")}, [a for a in argv if not a.startswith("-")]
-    if flags - {"--accept", "--from-rails"} or len(flags) > 1 or set(names) - set(SUITES):
+    if flags - {"--accept"} or set(names) - set(SUITES):
         raise SystemExit(__doc__)
     os.chdir(PROJECT)
-    os.environ["PARITY_TIER"] = "recorded"
-    meta_file = RECORDINGS / "meta.json"
-    if "--from-rails" in flags:
-        os.environ["TZ"] = "UTC"
-        time.tzset()
-        from rails_to_rust.common import project
-        meta = {"rails_revision": project(PROJECT)[1]["project"]["reference_sha"], "recorded_at": int(time.time()), "time_zone": "UTC", "cpu": cpu()}
-        for suite in SUITES:
-            answers = {name: lines(json.loads(json.dumps(value))) for name, value in SUITES[suite]("reference")}
-            unmet = [name for name, value in answers.items() if value.get("unmet")]
-            if unmet:
-                raise SystemExit(f"Rails did not do what the scenario expects: {unmet}")
-            save(suite, answers)
-            print(f"{suite}: {len(answers)} answers recorded from Rails", flush=True)
-        meta_file.write_text(json.dumps(meta, indent=1) + "\n")
-        return 0
-
-    meta = json.loads(meta_file.read_text())
+    meta = json.loads((RECORDINGS / "meta.json").read_text())
     if "PARITY_CLOCK_OFFSET" not in os.environ:
         at_recorded_time(meta)
     same_cpu = cpu() == meta["cpu"]
     if "--accept" in flags and not same_cpu:
         raise SystemExit("--accept needs the CPU model the recordings were made on: embeddings depend on it")
     subprocess.run(["parity/port", "stop"], check=True)
-    subprocess.run(["parity/reset", "candidate"], check=True)
+    http.reset()
     subprocess.run(["parity/port", "start"], check=True)
     failed = 0
     try:
         for suite in names or SUITES:
             recorded = load(suite)
-            now = {name: lines(json.loads(json.dumps(value))) for name, value in SUITES[suite]("candidate")}
+            now = {name: lines(json.loads(json.dumps(value))) for name, value in SUITES[suite]()}
             accepted = changed = tolerated = 0
             for name in dict.fromkeys([*recorded, *now]):
                 problems, near = compare(recorded.get(name), now.get(name), same_cpu)
@@ -336,7 +322,11 @@ def main(argv):
                     print(f"{'CHANGED' if '--accept' in flags else 'FAIL'} {suite}: {name}")
                     for problem in problems[:6]:
                         print(f"    {problem}")
-            if "--accept" in flags:
+            unmet = [name for name, value in now.items() if value.get("unmet")]
+            for name in unmet:
+                print(f"FAIL {suite}: {name}: the page is not as the scenario expects")
+            failed += len(unmet)
+            if "--accept" in flags and not unmet:
                 accepted = changed
                 save(suite, now)
             else:

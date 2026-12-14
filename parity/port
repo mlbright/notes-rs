@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Starts or stops the Port as the parity candidate: target/debug/notes on
-# 127.0.0.1:7070 (target/release/notes with PORT_PROFILE=release, for the
-# benchmark), serving parity/.seed/candidate with public/, and the model and ONNX
-# Runtime bin/fetch-runtime installs. Logs go to parity/.seed/logs/port.log.
+# Starts or stops the app for tests and development: target/debug/notes on
+# 127.0.0.1:7070 (target/release/notes with PORT_PROFILE=release), serving
+# parity/.run/storage (parity/reset puts the synthetic seed there; sign in as
+# ada@example.com, fixture-ada-password) with public/, and the model and ONNX
+# Runtime bin/fetch-runtime installs. Logs go to parity/.run/port.log.
 #
 # Usage: [PORT_PROFILE=release] parity/port start|stop|restart|task purge|sweep
 set -euo pipefail
@@ -36,37 +37,35 @@ stop() {
   return 1
 }
 
-# The candidate's environment: its fixture state, the repository's own public
-# files, model and ONNX Runtime, and the fixture's test-only secret.
-candidate() {
-  NOTES_STORAGE="${project}/parity/.seed/candidate" \
+# The app's environment, with the fixture's test-only secret.
+app() {
+  NOTES_STORAGE="${project}/parity/.run/storage" \
     NOTES_MODELS="${project}/vendor/models" \
     NOTES_PUBLIC="${project}/public" \
     ORT_DYLIB_PATH="${project}/vendor/onnxruntime/libonnxruntime.so" \
     APP_HOST=notes.test PORT=7070 \
-    SECRET_KEY_BASE="$(cat "${project}/reference-tools/test-secret-key-base")" \
+    SECRET_KEY_BASE="$(cat "${project}/parity/test-secret-key-base")" \
     "$@"
 }
 
 start() {
   "${build[@]}"
-  mkdir -p "${project}/parity/.seed/logs"
+  [[ -f "${project}/parity/.run/storage/production.sqlite3" ]] || "${project}/parity/reset"
   cd "${project}"
-  candidate nohup "${exe}" >"${project}/parity/.seed/logs/port.log" 2>&1 &
+  app nohup "${exe}" >"${project}/parity/.run/port.log" 2>&1 &
   for _ in $(seq 1 40); do
     curl -fs -o /dev/null http://127.0.0.1:7070/up && return 0
     sleep 0.25
   done
-  echo "error: the Port did not start; see parity/.seed/logs/port.log" >&2
+  echo "error: the Port did not start; see parity/.run/port.log" >&2
   return 1
 }
 
-# Runs one recurring job (purge or sweep) against the candidate's state, as
-# `bin/rails runner 'Job.perform_now'` does on the Reference.
+# Runs one recurring job (purge or sweep) on the same storage.
 task() {
   "${build[@]}"
   cd "${project}"
-  candidate "${exe}" task "$1"
+  app "${exe}" task "$1"
 }
 
 case "${1:-}" in

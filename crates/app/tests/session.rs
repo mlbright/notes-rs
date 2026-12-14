@@ -8,7 +8,7 @@ use rails_compat::message::CookieCipher;
 use rails_compat::time::parse_iso8601;
 use serde_json::{Value, json};
 
-const SECRET: &str = include_str!("../../../reference-tools/test-secret-key-base");
+const SECRET: &str = include_str!("../../../parity/test-secret-key-base");
 
 fn cases(kind: &str) -> Vec<Value> {
     let envelope: Value = serde_json::from_str(include_str!("../../../vectors/session.json")).unwrap();
