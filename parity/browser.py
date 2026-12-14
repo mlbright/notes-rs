@@ -37,11 +37,13 @@ import os
 import re
 import subprocess
 import sys
+from email.utils import formatdate
 from pathlib import Path
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import unquote, urlencode, urlsplit
 
 PROJECT = Path(__file__).resolve().parent.parent
 SIDES = {"reference": ("127.0.0.1", 7071), "candidate": ("127.0.0.1", 7070)}
+PUBLIC = {"reference": "reference/web/public", "candidate": "public"}
 HOST = "notes.test"
 MODERN = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
 OLD = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36"
@@ -280,7 +282,18 @@ def disk_token(m):
     return "/rails/active_storage/disk/<" + json.dumps(shown, sort_keys=True) + (" signed>" if valid else " BAD SIGNATURE>")
 
 
-def record(browser, labels, result):
+def file_time(side, path, value):
+    """Last-Modified of a file from public/: each side serves a copy of its
+    own, so it is checked against that copy's time and shown as such."""
+    root = (PROJECT / PUBLIC[side]).resolve()
+    name = unquote(urlsplit(path).path).lstrip("/")
+    files = [f for f in ((root / name).resolve(), (root / f"{name}.html").resolve()) if f.is_relative_to(root) and f.is_file()]
+    if not files:
+        return value
+    return "<the file's time>" if value == formatdate(int(files[0].stat().st_mtime), usegmt=True) else f"{value} (not the file's time)"
+
+
+def record(browser, labels, result, side, path):
     cookie = None
     for k, v in result["headers"]:
         if k == "set-cookie":
@@ -305,7 +318,7 @@ def record(browser, labels, result):
     # response (the proxy's 416) its first flush timer either fires before
     # the copy ends (chunked) or not. Seen both ways on CI with the same code.
     skip = SKIP_HEADERS | ({"transfer-encoding"} if gzipped or not result["body"] else set())
-    headers = sorted((k, DISK_TOKEN.sub(disk_token, v) if k == "location" else v) for k, v in result["headers"] if k not in skip)
+    headers = sorted((k, DISK_TOKEN.sub(disk_token, v) if k == "location" else file_time(side, path, v) if k == "last-modified" else v) for k, v in result["headers"] if k not in skip)
     ctype = dict(result["headers"]).get("content-type", "")
     body = canonical_html(result["body"], stored) if "html" in ctype and result["body"] else result["body"].decode("utf-8", "replace")
     if ctype.startswith("application/zip"):
@@ -391,7 +404,7 @@ def run(flow, sides, nonce=""):
         loc = dict(result["headers"]).get("location")
         if loc:
             browser.last_location = loc
-        out.append(record(browser, labels, result))
+        out.append(record(browser, labels, result, side, path))
         # Per-step masks, each with its reason in the flow.
         for pattern, replacement, _reason in step.get("masks", []):
             out[-1]["body"] = re.sub(pattern, replacement, out[-1]["body"])
