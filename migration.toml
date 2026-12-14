@@ -5,6 +5,10 @@ name = "notes"
 reference_sha = "8516e656a56b3b06d224c7420ac44b409d87d50d"
 # Rails app root inside reference/: "." when the app is the checkout root, e.g. "web" in a monorepo.
 app_dir = "web"
+# The Point of No Return (decision 15), 2026-12-13: Rails will not serve this
+# state again. The last state it could read is kept as the labelled backup
+# rails-final-2026-12-13, loaded and checked through Active Record.
+rails_rollback = false
 
 [oracle]
 # Runs inside the pinned Rails runtime, with isolated fixture databases and test secrets.
