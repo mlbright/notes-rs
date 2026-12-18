@@ -3,13 +3,15 @@
 {
   "config": {
     "default": true,
-    // Wrap prose at 80 columns; tables and code can't be wrapped.
-    "MD013": { "tables": false, "code_blocks": false }
+    // Wrap prose at 100 columns (the docs that came from notes wrap at 80);
+    // tables and code can't be wrapped.
+    "MD013": { "line_length": 100, "tables": false, "code_blocks": false }
   },
   "globs": ["**/*.md"],
   "ignores": [
     "**/node_modules/**",
-    // Third-party agent skills, kept as upstream wrote them.
-    ".github/skills/**"
+    "target/**",
+    // The record of the conversion from Rails, kept as it was written.
+    "plans/**"
   ]
 }
