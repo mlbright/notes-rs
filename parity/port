@@ -14,7 +14,9 @@ profile="${PORT_PROFILE:-debug}"
 case "${profile}" in
   debug) build=(env -u LD_PRELOAD cargo build -q -p notes --manifest-path "${project}/Cargo.toml") ;;
   release) build=(env -u LD_PRELOAD cargo build -q --release -p notes --manifest-path "${project}/Cargo.toml") ;;
-  *) echo "error: PORT_PROFILE is debug or release" >&2; exit 2 ;;
+  *)
+    echo "error: PORT_PROFILE is debug or release" >&2; exit 2
+    ;;
 esac
 exe="${project}/target/${profile}/notes"
 
