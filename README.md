@@ -102,6 +102,26 @@ a note is embedded it matches by wording only. See
 API requests are rate-limited to **3000 requests per 5 minutes** per IP address and per API
 token. Past the limit the answer is HTTP 429 with `{"error":"Rate limit exceeded. Retry later."}`.
 
+## Making notes from the shell
+
+`note` makes a note and prints its address. Install it with Rust on any machine; it needs nothing
+else from this repository:
+
+```sh
+cargo install --locked --git https://github.com/mlbright/notes-rs note
+note login                              # the server, your email and password, once per machine
+note buy milk                           # the words are the text
+note -t Groceries -T home -p eggs       # a title, a tag you have, pinned
+pbpaste | note -t "From the clipboard"  # or standard input
+note                                    # or $VISUAL / $EDITOR
+```
+
+`note login` keeps the server, the email and the API Token, never the password, in
+`~/.config/notes/credentials`, readable only by you. The token is renewed when it has under 7 days
+left. Once it has expired, `note` asks for the password at a terminal; in a script or a pipe it
+fails and says to run `note login`. A note that cannot be made is kept in `~/.local/state/note/`
+with the command that sends it again. `note --help` has the rest.
+
 ## Differences from the Rails app
 
 - Rate-limit counters and the time of the last sweep live in memory, so they restart with the

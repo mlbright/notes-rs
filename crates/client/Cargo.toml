@@ -1,0 +1,16 @@
+[package]
+name = "notes-client"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The notes API as the command-line clients use it: credentials, signing in, requests"
+
+[lib]
+name = "notes_client"
+
+# Nothing from the app's crates: the clients build without them.
+[dependencies]
+libc.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+ureq.workspace = true

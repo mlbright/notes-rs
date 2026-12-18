@@ -26,6 +26,7 @@ pub mod pages;
 pub mod pagy;
 pub mod params;
 pub mod rack_mime;
+pub mod server;
 pub mod session;
 pub mod state;
 pub mod static_files;
