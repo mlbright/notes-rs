@@ -1,19 +1,19 @@
 name: Checks
 on: [push, pull_request]
 jobs:
-  # Format, lint and tests, public/ against its sources, and the app against
-  # its recorded answers (parity/replay).
+  # Format, lint and tests, the shell scripts, public/ against its sources, and
+  # the app against its recorded answers (parity/replay).
   checks:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       # libvips and ffprobe analyze attachments; sqlite3 and rsync move
-      # fixture state.
+      # fixture state; shellcheck lints the shell scripts.
       - name: System packages
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends sqlite3 rsync libvips-tools ffmpeg
+          sudo apt-get install -y --no-install-recommends sqlite3 rsync libvips-tools ffmpeg shellcheck
       - run: rustup toolchain install 1.100.0 --profile minimal --component rustfmt --component clippy
       - uses: Swatinem/rust-cache@v2
       - uses: actions/cache@v4
@@ -26,6 +26,13 @@ jobs:
         run: bin/build-assets --check
       - name: Format
         run: cargo fmt --all -- --check
+      # shfmt is pinned by its release digest.
+      - name: Shell scripts
+        run: |
+          curl -fsSL -o "${RUNNER_TEMP}/shfmt" https://github.com/mvdan/sh/releases/download/v3.15.0/shfmt_v3.15.0_linux_amd64
+          echo "f2492d84c0608cccadabf7b1f94f0b669352f17c5d19ecac5f1418b6835f5e41  ${RUNNER_TEMP}/shfmt" | sha256sum -c -
+          sudo install -m 755 "${RUNNER_TEMP}/shfmt" /usr/local/bin/shfmt
+          make lint
       - name: Lint
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: Tests

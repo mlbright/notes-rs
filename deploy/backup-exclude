@@ -1,0 +1,24 @@
+# Ephemeral Files: excluded from the Backup Mirror (see CONTEXT.md).
+#
+# Read by backup-s3.sh. One pattern per line, relative to the repo root.
+#   - A pattern containing "/" matches a path from the repo root.
+#   - A pattern without "/" matches a file name anywhere.
+#   - "*" matches anything, including "/".
+#   - "!pattern" re-includes paths excluded by an earlier line.
+#
+# This is deliberately not .gitignore: gitignored does not mean ephemeral
+# (secrets, storage/ and the installed program in port/ are gitignored and must
+# be backed up). The live database is never synced directly; backup-s3.sh
+# uploads a Database Snapshot in its place.
+
+# Build output, downloaded runtimes and test runs, should a checkout that is
+# also used for development ever be backed up. The production machine builds
+# nothing (deploy/ship-port.sh), so it has none of these.
+target/*
+vendor/*
+parity/.run/*
+*.pyc
+
+# SQLite sidecars: meaningless without the live database they belong to.
+*.sqlite3-wal
+*.sqlite3-shm

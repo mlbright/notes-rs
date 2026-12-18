@@ -1,0 +1,17 @@
+// markdownlint config (https://github.com/DavidAnson/markdownlint-cli2).
+// Run: markdownlint-cli2
+{
+  "config": {
+    "default": true,
+    // Wrap prose at 100 columns (the docs that came from notes wrap at 80);
+    // tables and code can't be wrapped.
+    "MD013": { "line_length": 100, "tables": false, "code_blocks": false }
+  },
+  "globs": ["**/*.md"],
+  "ignores": [
+    "**/node_modules/**",
+    "target/**",
+    // The record of the conversion from Rails, kept as it was written.
+    "plans/**"
+  ]
+}
