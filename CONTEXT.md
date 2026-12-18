@@ -3,6 +3,15 @@
 Glossary of terms used when discussing the Notes system and its operation. Keep
 this free of implementation detail; it defines _words_, not designs.
 
+## Access
+
+- **API Token** — The credential a program presents to act for a user through
+  the API, obtained with the user's email and password. A user has at most one,
+  shared by every program acting for them: signing in again while it is valid
+  returns the same token with its lifetime renewed, and a new one is issued
+  only once it has expired. Changing the user's password revokes it.
+  Avoid: API key, access token.
+
 ## Deployment & operations
 
 - **Production State** — Everything that must survive a machine move for
