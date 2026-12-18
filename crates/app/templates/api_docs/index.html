@@ -53,7 +53,7 @@
           <div class="flex-1 min-w-0">
             <p class="text-sm font-medium text-gray-900">Create a note</p>
             <p class="font-mono text-xs text-gray-500 truncate">/api/v1/notes</p>
-              <p class="text-xs text-gray-400 mt-1">Body: { &quot;note&quot;: { &quot;title&quot;: &quot;...&quot;, &quot;body&quot;: &quot;...&quot; } }</p>
+              <p class="text-xs text-gray-400 mt-1">Body: { &quot;title&quot;: &quot;...&quot;, &quot;body&quot;: &quot;...&quot; }</p>
           </div>
         </div>
         <div class="p-4 flex items-start gap-4">
@@ -72,7 +72,7 @@
           <div class="flex-1 min-w-0">
             <p class="text-sm font-medium text-gray-900">Update a note</p>
             <p class="font-mono text-xs text-gray-500 truncate">/api/v1/notes/:id</p>
-              <p class="text-xs text-gray-400 mt-1">Body: { &quot;note&quot;: { &quot;title&quot;: &quot;...&quot;, &quot;body&quot;: &quot;...&quot; } }</p>
+              <p class="text-xs text-gray-400 mt-1">Body: { &quot;title&quot;: &quot;...&quot;, &quot;body&quot;: &quot;...&quot; }</p>
           </div>
         </div>
         <div class="p-4 flex items-start gap-4">
@@ -136,7 +136,7 @@
           <div class="flex-1 min-w-0">
             <p class="text-sm font-medium text-gray-900">Merge notes</p>
             <p class="font-mono text-xs text-gray-500 truncate">/api/v1/notes/:id/merge</p>
-              <p class="text-xs text-gray-400 mt-1">Body: { &quot;source_id&quot;: 123 }</p>
+              <p class="text-xs text-gray-400 mt-1">Body: { &quot;merge_with_id&quot;: 123 }</p>
           </div>
         </div>
         <div class="p-4 flex items-start gap-4">
@@ -239,7 +239,7 @@
           <div class="flex-1 min-w-0">
             <p class="text-sm font-medium text-gray-900">Create a tag</p>
             <p class="font-mono text-xs text-gray-500">/api/v1/tags</p>
-              <p class="text-xs text-gray-400 mt-1">Body: { &quot;tag&quot;: { &quot;name&quot;: &quot;...&quot;, &quot;color&quot;: &quot;#hex&quot; } }</p>
+              <p class="text-xs text-gray-400 mt-1">Body: { &quot;name&quot;: &quot;...&quot;, &quot;color&quot;: &quot;#hex&quot; }</p>
           </div>
         </div>
         <div class="p-4 flex items-start gap-4">
@@ -379,7 +379,7 @@
       Rate Limiting
     </h2>
     <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
-      <p class="text-sm text-gray-600">API requests are rate-limited to <strong>300 requests per 5 minutes</strong> per IP address and per API token.</p>
+      <p class="text-sm text-gray-600">API requests are rate-limited to <strong>3000 requests per 5 minutes</strong> per IP address and per API token.</p>
       <p class="text-sm text-gray-600 mt-2">Exceeding the limit returns <code class="text-xs bg-gray-100 px-1.5 py-0.5 rounded">429 Too Many Requests</code>.</p>
     </div>
   </section>
@@ -392,7 +392,7 @@
     <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
       <p class="text-sm text-gray-600 mb-3">All errors return a JSON body with an <code class="text-xs bg-gray-100 px-1.5 py-0.5 rounded">error</code> or <code class="text-xs bg-gray-100 px-1.5 py-0.5 rounded">errors</code> key.</p>
       <div class="bg-gray-50 rounded-xl p-4 font-mono text-xs text-gray-700 space-y-1">
-        <p>{ "error": "Not found" }&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="text-gray-400"># 404</span></p>
+        <p>{ "error": "Note not found" }&nbsp;<span class="text-gray-400"># 404</span></p>
         <p>{ "error": "Unauthorized" }&nbsp;&nbsp;<span class="text-gray-400"># 401</span></p>
         <p>{ "errors": ["Title..."] }&nbsp;&nbsp;<span class="text-gray-400"># 422</span></p>
       </div>
