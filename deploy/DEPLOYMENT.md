@@ -67,33 +67,16 @@ Changes to the scripts, templates and docs reach production with `git pull`
 there; the source that comes with them is not used there. After changing a unit
 template, also run `make install-service` or `make install-backup`.
 
-### Converting a checkout of notes (once)
+### Converted from a checkout of notes
 
-Until December 2026 the Production Checkout was a checkout of the
+Until 2026-12-18 the Production Checkout was a checkout of the
 [notes](https://github.com/mlbright/notes) repository, which held these scripts
-before this repository was forked from it (ADR 0006). The conversion happens in
-place: the Production State is untracked in both repositories, and
-`git reset --hard` never touches untracked files, so nothing moves and the app
-keeps running. On the production machine:
-
-```bash
-sudo systemctl stop notes-backup.timer
-sudo systemctl start notes-backup.service    # a last backup of the old checkout
-cd ~/notes
-git status --short                           # edits listed here are discarded below
-git remote set-url origin https://github.com/mlbright/notes-rs.git
-git fetch origin
-# Must print nothing: no tracked file may land on the Production State.
-git ls-tree -r --name-only origin/main | grep -E '^(storage|port|web)/|^\.env$|^deploy/backup\.env$'
-git reset --hard origin/main
-rm -rf mcp/                                  # the old MCP server's build output
-git status --short                           # clean
-sudo systemctl start notes-backup.service notes-backup.timer
-```
-
-The unit templates are unchanged by the fork, so the units need no reinstall.
-The Backup Mirror keeps its prefix; the first run replaces the old checkout's
-files, and bucket versioning keeps them for the usual window.
+before this repository was forked from it (ADR 0006). It was converted in place,
+with the backup timer paused and a backup taken before and after: its remote was
+pointed at this repository, and `git reset --hard` moved it to `main`. The
+Production State is untracked in both repositories and `git reset --hard` leaves
+untracked files alone, so nothing moved and the app kept running. The unit
+templates were unchanged by the fork, and the Backup Mirror kept its prefix.
 
 ## Operating
 
