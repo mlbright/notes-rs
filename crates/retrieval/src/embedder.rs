@@ -1,6 +1,7 @@
 //! `Retrieval::Embedder` (app/models/retrieval/embedder.rb): embeddings from
 //! the pinned bge-small-en-v1.5 int8 model, run with the same ONNX Runtime
-//! library and tokenizer version as the Reference (decision 7).
+//! library as the Reference and a tokenizer that gives its token IDs
+//! (decision 7, vectors/embeddings.json).
 //!
 //! The Reference runs informers' "embedding" pipeline with CLS pooling: the
 //! tokenizer truncates to the model's maximum length, the model's first
@@ -14,7 +15,7 @@ use ort::environment::Environment;
 use ort::session::Session;
 use ort::value::Tensor;
 use rails_compat::ruby::float_sum;
-use tokenizers::{PaddingParams, Tokenizer, TruncationParams};
+use tokenizers::{EncodeOptions, Encoding, Tokenizer, TruncationParams};
 
 pub const MODEL: &str = "Xenova/bge-small-en-v1.5";
 pub const REVISION: &str = "ea104dacec62c0de699686887e3f920caeb4f3e3";
@@ -77,6 +78,7 @@ fn environment(library: &Path) -> Result<Arc<Environment>, Unavailable> {
 pub struct Embedder {
     kind: Kind,
     tokenizer: Tokenizer,
+    options: EncodeOptions,
     session: Mutex<Session>,
     input_names: Vec<String>,
     _environment: Arc<Environment>,
@@ -88,16 +90,16 @@ impl Embedder {
     pub fn load(models: &Path, library: &Path, kind: Kind) -> Result<Embedder, Unavailable> {
         let dir = model_dir(models);
         let environment = environment(library)?;
-        let mut tokenizer = Tokenizer::from_file(dir.join("tokenizer.json")).map_err(unavailable)?;
-        tokenizer.with_truncation(Some(TruncationParams { max_length: MAX_TOKENS, ..TruncationParams::default() })).map_err(unavailable)?;
-        tokenizer.with_padding(Some(PaddingParams::default()));
+        let tokenizer = tokenizers::from_file(dir.join("tokenizer.json")).map_err(unavailable)?;
+        // One text at a time, so no padding.
+        let options = EncodeOptions::default().with_truncation(TruncationParams::new(MAX_TOKENS)).without_padding();
         let mut builder = Session::builder(&environment).map_err(unavailable)?;
         if kind == Kind::Document {
             builder = builder.with_intra_threads(2).map_err(unavailable)?;
         }
         let session = builder.commit_from_file(dir.join("onnx/model_quantized.onnx")).map_err(unavailable)?;
         let input_names = session.inputs().iter().map(|input| input.name().to_string()).collect();
-        Ok(Embedder { kind, tokenizer, session: Mutex::new(session), input_names, _environment: environment })
+        Ok(Embedder { kind, tokenizer, options, session: Mutex::new(session), input_names, _environment: environment })
     }
 
     /// The text the model sees: queries get the bge instruction prefix.
@@ -111,17 +113,22 @@ impl Embedder {
     /// Token IDs for `text` as the model receives them (after the prefix and
     /// truncation).
     pub fn token_ids(&self, text: &str) -> Result<Vec<u32>, Unavailable> {
-        let encoding = self.tokenizer.encode(self.model_text(text), true).map_err(unavailable)?;
-        Ok(encoding.get_ids().to_vec())
+        Ok(self.encode(text)?.ids().to_vec())
+    }
+
+    fn encode(&self, text: &str) -> Result<Encoding, Unavailable> {
+        let mut encodings = self.tokenizer.encode(self.model_text(text), &self.options).wait().map_err(unavailable)?;
+        encodings.pop().ok_or_else(|| Unavailable("no encoding".into()))
     }
 
     /// The normalized embedding, rounded to float32 as it is stored.
     pub fn embed(&self, text: &str) -> Result<Vec<f32>, Unavailable> {
-        let encoding = self.tokenizer.encode(self.model_text(text), true).map_err(unavailable)?;
-        let n = encoding.get_ids().len();
-        let ids: Vec<i64> = encoding.get_ids().iter().map(|&i| i64::from(i)).collect();
-        let mask: Vec<i64> = encoding.get_attention_mask().iter().map(|&i| i64::from(i)).collect();
-        let types: Vec<i64> = encoding.get_type_ids().iter().map(|&i| i64::from(i)).collect();
+        let encoding = self.encode(text)?;
+        let n = encoding.len();
+        let ids: Vec<i64> = encoding.ids().iter().map(|&i| i64::from(i)).collect();
+        // Absent when every token is attended to, and when every type ID is 0.
+        let mask: Vec<i64> = encoding.attention_mask().map_or(vec![1; n], |m| m.iter().map(|&i| i64::from(i)).collect());
+        let types: Vec<i64> = encoding.type_ids().map_or(vec![0; n], |t| t.iter().map(|&i| i64::from(i)).collect());
         let mut inputs = Vec::new();
         for name in &self.input_names {
             let data = match name.as_str() {

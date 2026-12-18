@@ -31,13 +31,13 @@ pub const COOKIE_SALT: &str = "authenticated encrypted cookie";
 /// ActiveSupport::KeyGenerator: PBKDF2-HMAC-SHA256.
 pub fn pbkdf2_sha256(password: &[u8], salt: &[u8], iterations: u32, out: &mut [u8]) {
     for (block, chunk) in out.chunks_mut(32).enumerate() {
-        let mut mac = <Hmac<Sha256> as Mac>::new_from_slice(password).expect("HMAC takes any key length");
+        let mut mac = <Hmac<Sha256> as KeyInit>::new_from_slice(password).expect("HMAC takes any key length");
         mac.update(salt);
         mac.update(&(block as u32 + 1).to_be_bytes());
         let mut u = mac.finalize().into_bytes();
         let mut t = u;
         for _ in 1..iterations {
-            let mut mac = <Hmac<Sha256> as Mac>::new_from_slice(password).expect("HMAC takes any key length");
+            let mut mac = <Hmac<Sha256> as KeyInit>::new_from_slice(password).expect("HMAC takes any key length");
             mac.update(&u);
             u = mac.finalize().into_bytes();
             for (t, u) in t.iter_mut().zip(u.iter()) {
@@ -122,12 +122,12 @@ impl CookieCipher {
             return Ok(Err(Invalid));
         }
         // OpenSSL's `iv=` raises ArgumentError for any other length.
-        if iv.len() != 12 {
+        let Ok(iv) = <[u8; 12]>::try_from(iv) else {
             return Err(Raised);
-        }
+        };
         let mut sealed = ct;
         sealed.extend_from_slice(&tag);
-        Ok(self.cipher.decrypt(Nonce::from_slice(&iv), Payload { msg: &sealed, aad: b"" }).map_err(|_| Invalid))
+        Ok(self.cipher.decrypt(&Nonce::from(iv), Payload { msg: &sealed, aad: b"" }).map_err(|_| Invalid))
     }
 
     /// `deserialize_with_metadata` with the NullSerializer: the serialized
@@ -211,7 +211,7 @@ impl CookieCipher {
         let envelope = format!(r#"{{"_rails":{{"message":"{message}","exp":null,"pur":"cookie.{name}"}}}}"#);
         let sealed = self
             .cipher
-            .encrypt(Nonce::from_slice(&iv), Payload { msg: envelope.as_bytes(), aad: b"" })
+            .encrypt(&Nonce::from(iv), Payload { msg: envelope.as_bytes(), aad: b"" })
             .expect("AES-GCM encryption does not fail");
         let (ct, tag) = sealed.split_at(sealed.len() - 16);
         format!("{}--{}--{}", STANDARD.encode(ct), STANDARD.encode(iv), STANDARD.encode(tag))
@@ -311,7 +311,7 @@ impl ActiveStorageVerifier {
     }
 
     fn digest(&self, data: &str) -> String {
-        let mut mac = <Hmac<sha1::Sha1> as Mac>::new_from_slice(&self.key).expect("HMAC takes any key length");
+        let mut mac = <Hmac<sha1::Sha1> as KeyInit>::new_from_slice(&self.key).expect("HMAC takes any key length");
         mac.update(data.as_bytes());
         mac.finalize().into_bytes().iter().map(|b| format!("{b:02x}")).collect()
     }

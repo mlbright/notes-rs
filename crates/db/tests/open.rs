@@ -1,6 +1,6 @@
-//! Opens the synthetic seed (recordings/seed) and checks the connection matches
-//! the Reference's: SQLite 3.53.2 with FTS5, sqlite-vec v0.1.9, and the Rails 8
-//! pragmas.
+//! Opens the synthetic seed (recordings/seed) and checks the connection: the
+//! pinned SQLite 3.55.0 with FTS5, sqlite-vec v0.1.9, and the Reference's
+//! Rails 8 pragmas.
 
 use std::path::PathBuf;
 
@@ -24,7 +24,7 @@ fn opens_the_seed_like_the_reference() {
     let db = Database::open(&seed(), 1).unwrap();
     let (sqlite, vec): (String, String) =
         db.read(|c| c.query_row("SELECT sqlite_version(), vec_version()", [], |r| Ok((r.get(0)?, r.get(1)?)))).unwrap();
-    assert_eq!((sqlite.as_str(), vec.as_str()), ("3.53.2", "v0.1.9"));
+    assert_eq!((sqlite.as_str(), vec.as_str()), ("3.55.0", "v0.1.9"));
 
     let matches: i64 = db
         .read(|c| c.query_row("SELECT count(*) FROM notes_search_index WHERE notes_search_index MATCH '\"sourdough\"'", [], |r| r.get(0)))

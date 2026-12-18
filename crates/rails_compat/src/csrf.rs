@@ -7,7 +7,7 @@
 
 use base64::Engine as _;
 use base64::engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD};
-use hmac::{Hmac, Mac};
+use hmac::{Hmac, KeyInit, Mac};
 use sha2::Sha256;
 
 pub const TOKEN_LENGTH: usize = 32;
@@ -44,7 +44,7 @@ pub fn generate(random: [u8; TOKEN_LENGTH]) -> String {
 }
 
 fn hmac(key: &[u8], message: &str) -> [u8; 32] {
-    let mut mac = <Hmac<Sha256> as Mac>::new_from_slice(key).expect("HMAC takes any key length");
+    let mut mac = <Hmac<Sha256> as KeyInit>::new_from_slice(key).expect("HMAC takes any key length");
     mac.update(message.as_bytes());
     mac.finalize().into_bytes().into()
 }

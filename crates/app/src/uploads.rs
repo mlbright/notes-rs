@@ -314,7 +314,7 @@ pub fn attach(state: &State, note: &NotesRow, attachables: Vec<Attachable>) -> R
                     .query_row(
                         (
                             &new.blob.key,
-                            db::rusqlite::types::ToSqlOutput::Borrowed(ValueRef::Text(&new.blob.filename)),
+                            ValueRef::Text(&new.blob.filename),
                             &new.blob.content_type,
                             &new.blob.metadata,
                             "local",
