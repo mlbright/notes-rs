@@ -88,6 +88,11 @@ curl "https://notes.example.com/api/v1/passages?q=when+does+the+car+insurance+re
   -H "Authorization: Bearer <token>"
 ```
 
+A user has one API Token, shared by every program that signs in as them: signing in again while
+it is valid returns the same token with its 30-day expiry renewed, and a new one is issued only
+once it has expired. Changing the password revokes it. See
+[ADR 0007](docs/adr/0007-programs-acting-for-a-user-share-one-api-token.md).
+
 Passages take optional filters: `tag`, `archived` (`include`, `exclude` or `only`),
 `updated_after` / `updated_before` (ISO 8601) and `limit` (default 8, max 50). Notes are cut into
 Passages when saved and embedded in the background by a local model (`bge-small-en-v1.5`); until
@@ -103,6 +108,8 @@ token. Past the limit the answer is HTTP 429 with `{"error":"Rate limit exceeded
   process.
 - A request body over 256 MiB is refused.
 - Sessions from before Rails 5.2 (AES-CBC cookies) are not read.
+- Signing in through the API returns the current API Token while it is valid, instead of
+  replacing it, and changing the password revokes it (ADR 0007).
 
 ## History
 

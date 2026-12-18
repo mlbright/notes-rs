@@ -282,12 +282,24 @@ def run():
     step("passages-merged", "GET", "/api/v1/passages?q=tax+receipts")
     step("bulk-export", "POST", "/api/v1/notes/bulk_export")
 
-    # Issuing and refreshing a token (last: it replaces Dee's token).
-    issued = step("token-issue", "POST", "/api/v1/auth/token", {"email": "dee@example.com", "password": "fixture-dee-password"}, auth=None)
+    # Issuing and refreshing a token (last: it gives Dee, who has none, a token).
+    dee = {"email": "dee@example.com", "password": "fixture-dee-password"}
+    issued = step("token-issue", "POST", "/api/v1/auth/token", dee, auth=None)
     token = json.loads(issued).get("token", "none")
     step("token-refresh", "POST", "/api/v1/auth/refresh", auth=f"Bearer {token}")
     step("token-use", "GET", "/api/v1/tags", auth=f"Bearer {token}")
-    step("token-reissue", "POST", "/api/v1/auth/token", {"email": "dee@example.com", "password": "fixture-dee-password"}, auth=None)
-    step("token-old-after-reissue", "GET", "/api/v1/tags", auth=f"Bearer {token}")
+    # Signing in again while it is valid returns the same token, renewed
+    # (ADR 0007); tokens are masked, so the log says whether it is the same.
+    reissued = step("token-reissue", "POST", "/api/v1/auth/token", dee, auth=None)
+    log.append({"step": "token-reissue-is-the-same", "status": json.loads(reissued).get("token") == token})
+    step("token-use-after-reissue", "GET", "/api/v1/tags", auth=f"Bearer {token}")
+    # Once it has expired, signing in issues a new one.
+    sql("token-expire", [("UPDATE users SET token_expires_at = ? WHERE email = ?", ("2026-01-01 00:00:00", dee["email"]))])
+    step("token-use-expired", "GET", "/api/v1/tags", auth=f"Bearer {token}")
+    renewed = step("token-issue-after-expiry", "POST", "/api/v1/auth/token", dee, auth=None)
+    fresh = json.loads(renewed).get("token", "none")
+    log.append({"step": "token-issue-after-expiry-is-new", "status": fresh != token})
+    step("token-old-after-expiry", "GET", "/api/v1/tags", auth=f"Bearer {token}")
+    step("token-new-after-expiry", "GET", "/api/v1/tags", auth=f"Bearer {fresh}")
 
     return log

@@ -284,6 +284,7 @@ FLOWS["bulk export"] = {"steps": signin_as(ADA) + [
 # for a POST (`form_data?`, which reads the method before _method
 # overrides it).
 ADA_TOKEN = {"Authorization": "Bearer fixture-token-ada-0000000000000000000000000000000000000000000000000000000001", "Accept": "application/json"}
+BO_TOKEN = {"Authorization": "Bearer fixture-token-bo-00000000000000000000000000000000000000000000000000000000002", "Accept": "application/json"}
 FLOWS["request bodies"] = {"mutating": True, "steps": [
     {"method": "PATCH", "path": "/api/v1/notes/1", "headers": ADA_TOKEN, "raw": (b"%zz=1", None)},
     {"method": "PATCH", "path": "/api/v1/notes/1", "headers": ADA_TOKEN, "raw": (b"%zz=1", "application/x-www-form-urlencoded")},
@@ -412,6 +413,8 @@ FLOWS["account settings written"] = {"mutating": True, "steps": signin_as(BO) + 
     {"method": "POST", "path": "/admin/users/4", "form": with_form("/admin/users/4", "delete")},
     {"method": "POST", "path": "/admin/users/3", "form": with_form("/admin/users/3", "delete")},
     {"path": "/admin", "masks": [SWEEP]},
+    # Bo changed their password above, which revoked their API Token (ADR 0007).
+    {"path": "/api/v1/tags", "headers": BO_TOKEN},
 ]}
 
 def location(browser):

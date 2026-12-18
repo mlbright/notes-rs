@@ -22,11 +22,15 @@ fn digest(password: &str) -> Outcome<String> {
     Ok(bcrypt::hash_with_result(password, 12)?.format_for_version(bcrypt::Version::TwoA))
 }
 
-/// Replaces the password of the account with this email.
+/// Replaces the password of the account with this email, which revokes its
+/// API Token (ADR 0007).
 pub fn set_password(db: &Database, email: &str, password: &str) -> Outcome<()> {
     let digest = digest(password)?;
     let changed = db.write(|tx| {
-        tx.execute("UPDATE users SET password_digest = ?, updated_at = ? WHERE email = ?", params![digest, Timestamp::now().to_db(), email])
+        tx.execute(
+            "UPDATE users SET password_digest = ?, api_token = NULL, token_expires_at = NULL, updated_at = ? WHERE email = ?",
+            params![digest, Timestamp::now().to_db(), email],
+        )
     })?;
     if changed == 0 {
         return Err(format!("no account has the email {email}").into());
