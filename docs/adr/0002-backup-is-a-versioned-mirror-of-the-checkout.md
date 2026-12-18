@@ -42,7 +42,7 @@ and a per-host IAM user.
 ## Consequences
 
 - Restore: fetch the restore script from the mirror, run it, then
-  `make install && make update`. `backup.env` comes back with everything else,
+  `make install`. `backup.env` comes back with everything else,
   so the restored machine resumes backups with no extra setup.
 - Each run uploads only changed files, plus about 30 MB of database snapshots,
   which always differ.
