@@ -1,6 +1,15 @@
 [workspace]
 resolver = "3"
-members = ["crates/app", "crates/db", "crates/markdown", "crates/rails_compat", "crates/retrieval", "crates/routes"]
+members = [
+    "crates/app",
+    "crates/client",
+    "crates/db",
+    "crates/markdown",
+    "crates/note",
+    "crates/rails_compat",
+    "crates/retrieval",
+    "crates/routes",
+]
 
 [workspace.package]
 edition = "2024"
@@ -30,6 +39,9 @@ rusqlite = { version = "=0.40.2", features = ["bundled"] }
 libsqlite3-sys = "=0.38.2"
 sqlite-vec = "=0.1.9"
 tokenizers = { version = "=0.23.1", default-features = false, features = ["onig"] }
+libc = "0.2"
+# The command-line clients' HTTP: rustls with its bundled roots (webpki-roots).
+ureq = { version = "3.6", default-features = false, features = ["rustls", "json"] }
 
 [profile.release]
 lto = "fat"
