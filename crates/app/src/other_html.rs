@@ -579,6 +579,11 @@ fn update_user_columns(state: &State, before: &UsersRow, after: &UsersRow) -> Re
     if before.password_digest != after.password_digest {
         sets.push(r#""password_digest" = ?"#);
         binds.push(after.password_digest.clone().map_or(Value::Null, Value::Text));
+        // Changing the password revokes the API Token (ADR 0007).
+        sets.push(r#""api_token" = ?"#);
+        binds.push(Value::Null);
+        sets.push(r#""token_expires_at" = ?"#);
+        binds.push(Value::Null);
     }
     if sets.is_empty() {
         return Ok(());

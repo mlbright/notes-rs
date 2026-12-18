@@ -1415,10 +1415,42 @@
   "status": 200,
   "body": "{\"token\":\"<issued token>\",\"expires_at\":\"nnnn-nn-nnTnn:nn:nn.nnnZ\"}"
  },
- "118 token-old-after-reissue": {
-  "step": "token-old-after-reissue",
+ "118 token-reissue-is-the-same": {
+  "step": "token-reissue-is-the-same",
+  "status": true
+ },
+ "119 token-use-after-reissue": {
+  "step": "token-use-after-reissue",
+  "status": 200,
+  "body": "[]"
+ },
+ "120 token-expire": {
+  "step": "token-expire",
+  "status": "sql"
+ },
+ "121 token-use-expired": {
+  "step": "token-use-expired",
   "status": 401,
   "body": "{\"error\":\"Unauthorized\"}"
+ },
+ "122 token-issue-after-expiry": {
+  "step": "token-issue-after-expiry",
+  "status": 200,
+  "body": "{\"token\":\"<issued token>\",\"expires_at\":\"nnnn-nn-nnTnn:nn:nn.nnnZ\"}"
+ },
+ "123 token-issue-after-expiry-is-new": {
+  "step": "token-issue-after-expiry-is-new",
+  "status": true
+ },
+ "124 token-old-after-expiry": {
+  "step": "token-old-after-expiry",
+  "status": 401,
+  "body": "{\"error\":\"Unauthorized\"}"
+ },
+ "125 token-new-after-expiry": {
+  "step": "token-new-after-expiry",
+  "status": 200,
+  "body": "[]"
  },
  "stored": {
   "rows": {

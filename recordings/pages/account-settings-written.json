@@ -3624,6 +3624,54 @@
   },
   "etag": true
  },
+ "account settings written/27 GET /api/v1/tags": {
+  "status": 401,
+  "headers": [
+   [
+    "cache-control",
+    "no-cache"
+   ],
+   [
+    "content-type",
+    "application/json; charset=utf-8"
+   ],
+   [
+    "referrer-policy",
+    "strict-origin-when-cross-origin"
+   ],
+   [
+    "strict-transport-security",
+    "max-age=63072000; includeSubDomains"
+   ],
+   [
+    "vary",
+    "Accept"
+   ],
+   [
+    "x-cache",
+    "miss"
+   ],
+   [
+    "x-content-type-options",
+    "nosniff"
+   ],
+   [
+    "x-frame-options",
+    "SAMEORIGIN"
+   ],
+   [
+    "x-permitted-cross-domain-policies",
+    "none"
+   ],
+   [
+    "x-xss-protection",
+    "0"
+   ]
+  ],
+  "cookie": null,
+  "body": "{\"error\":\"Unauthorized\"}",
+  "etag": false
+ },
  "account settings written/stored": {
   "rows": {
    "notes": {
@@ -3725,9 +3773,9 @@
       null,
       null,
       null,
-      "fixture-token-bo-00000000000000000000000000000000000000000000000000000000002",
       null,
-      "nnnn-nn-nn nn:nn:nn",
+      null,
+      null,
       "2026-01-05 09:00:00",
       "nnnn-nn-nn nn:nn:nn.nnnnnn",
       "$2a$12$<salted>"

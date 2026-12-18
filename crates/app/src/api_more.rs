@@ -432,12 +432,28 @@ pub fn auth(state: &State, ctx: &Context<'_>, action: &str) -> Result<Response, 
             let user =
                 if present { crate::accounts::authenticate_by_password(state, params.get("email"), params.get("password"))? } else { None };
             let Some(user) = user else { return Ok(error_json(ctx, 401, "Invalid credentials")) };
-            let token = new_token();
             let stamp = now();
             let expires = rails_compat::time::Timestamp { seconds: stamp.seconds + 30 * 86_400, nanos: stamp.nanos };
-            state.db.write(|tx| {
-                tx.prepare_cached(r#"UPDATE "users" SET "api_token" = ?, "token_expires_at" = ?, "updated_at" = ? WHERE "users"."id" = ?"#)?
-                    .execute((&token, expires.to_db(), stamp.to_db(), user.id))
+            // The user's API Token is shared by every program acting for them
+            // (ADR 0007): while it is valid, signing in returns it, renewed as
+            // refresh renews it; a new one is issued only once it has expired.
+            // Read and written in one transaction, so two sign-ins at once
+            // agree on the token.
+            let token = state.db.write(|tx| {
+                let current: Option<UsersRow> = tx
+                    .prepare_cached(r#"SELECT "users".* FROM "users" WHERE "users"."id" = ? LIMIT ?"#)?
+                    .query_row((user.id, 1), rows::user)
+                    .optional()?;
+                let token = current
+                    .filter(|u| u.token_expires_at.as_ref().and_then(|t| t.instant()).is_some_and(|expires| expires >= stamp))
+                    .and_then(|u| u.api_token)
+                    .filter(|t| !ruby::is_blank(t))
+                    .unwrap_or_else(new_token);
+                tx.prepare_cached(
+                    r#"UPDATE "users" SET "api_token" = ?, "token_expires_at" = ?, "updated_at" = ? WHERE "users"."id" = ?"#,
+                )?
+                .execute((&token, expires.to_db(), stamp.to_db(), user.id))?;
+                Ok::<_, db::rusqlite::Error>(token)
             })?;
             Ok(render(ctx, 200, &json!({ "token": token, "expires_at": expires.to_json_string() })))
         }

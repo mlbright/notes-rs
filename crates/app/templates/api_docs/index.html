@@ -18,7 +18,7 @@
           <p><span class="text-green-600 font-semibold">POST</span> /api/v1/auth/token</p>
           <p>{ "email": "you@example.com", "password": "your-password" }</p>
         </div>
-        <p class="text-xs text-gray-500 mt-3">Returns <code class="bg-gray-100 px-1 py-0.5 rounded">{ "token": "...", "expires_at": "..." }</code>. Tokens expire after 30 days.</p>
+        <p class="text-xs text-gray-500 mt-3">Returns <code class="bg-gray-100 px-1 py-0.5 rounded">{ "token": "...", "expires_at": "..." }</code>. Tokens expire after 30 days. You have one token, shared by every program you sign in with: while it is valid, signing in again returns it with a new 30-day expiry, and a new token is issued only once it has expired. Changing your password revokes it.</p>
       </div>
       <div class="p-5">
         <h3 class="text-sm font-semibold text-gray-800 mb-2">Refresh a token</h3>
