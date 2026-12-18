@@ -1,6 +1,5 @@
 [Unit]
 Description=Sync the Notes checkout to S3 every hour
-Requires=notes-backup.service
 
 [Timer]
 OnCalendar=hourly
