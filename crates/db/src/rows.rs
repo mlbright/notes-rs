@@ -2,7 +2,7 @@
 //! a column order that differs from schema.json cannot misplace values.
 
 use rusqlite::Row;
-use rusqlite::types::{FromSql, FromSqlResult, ToSql, ToSqlOutput, ValueRef};
+use rusqlite::types::{Assign, FromSql, FromSqlResult, ToSql, ValueRef};
 
 use crate::generated::{NoteTagsRow, NotesRow, PassagesRow, SharesRow, TagsRow, Timestamp, UsersRow};
 
@@ -13,8 +13,8 @@ impl FromSql for Timestamp {
 }
 
 impl ToSql for Timestamp {
-    fn to_sql(&self) -> rusqlite::Result<ToSqlOutput<'_>> {
-        self.0.to_sql()
+    fn to_sql(&self, a: Assign<'_>) -> rusqlite::Result<()> {
+        self.0.to_sql(a)
     }
 }
 

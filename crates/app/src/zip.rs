@@ -1,6 +1,6 @@
 //! The HTML bulk export's zip, as NotesController#generate_zip writes it
 //! with rubyzip 3.4.0's OutputStream (checked against vectors/zip.json):
-//! each entry deflated (zlib 1.3.1, level 6, raw), Zip64 extra fields with
+//! each entry deflated (zlib, level 6, raw), Zip64 extra fields with
 //! both sizes in local and central headers (rubyzip writes Zip64 by
 //! default), Unix `-rw-r--r--` attributes, the entries' time the moment
 //! each was added, as DOS local time. The central directory keeps one entry
