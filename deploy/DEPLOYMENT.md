@@ -2,9 +2,8 @@
 
 Production runs on one ARM machine, from a checkout of this repository in the
 operator's home directory (`~/notes`), behind Caddy on the same machine. The app
-itself is built on another machine from the
-[notes-rust](https://github.com/mlbright/notes-rs) repository and installed into
-that checkout.
+itself is built on another machine, from another checkout of this repository,
+and installed into that one.
 
 ## Principles
 
@@ -24,10 +23,10 @@ that checkout.
 | `APP_HOST`, `SECRET_KEY_BASE`                | `.env`             | no     |
 | Backup credentials (S3/AWS, ntfy)            | `deploy/backup.env`| no     |
 | The installed program and the files it loads | `port/`            | no     |
-| Scripts, unit templates, docs, MCP server    | everything else    | yes    |
+| Source, scripts, unit templates, docs        | everything else    | yes    |
 
 The first three are Production State and cannot be regenerated. `port/` comes
-from `make ship`; `port/REVISION` names the notes-rust commit it was built from.
+from `make ship`; `port/REVISION` names the commit it was built from.
 
 ## Architecture
 
@@ -50,8 +49,7 @@ See [caddy-snippet.md](./caddy-snippet.md) for Caddy's side.
 
 ## Deploying
 
-On the build machine, with both repositories checked out side by side and the
-version to deploy committed in `notes-rust`:
+On the build machine, in a checkout with the version to deploy committed:
 
 ```bash
 make ship HOST=myserver     # an ssh host name
@@ -63,11 +61,39 @@ public files and the embedding model to `~/notes/port/`, renders
 `notes-port.service`, and restarts it if it is running. Requests in flight
 finish first; the restart takes a second or two.
 
-To go back to an earlier version, check it out in `notes-rust` and ship again.
+To go back to an earlier version, check it out and ship again.
 
-Changes to this repository (scripts, templates, docs) reach production with
-`git pull` there. After changing a unit template, also run `make install-service`
-or `make install-backup`.
+Changes to the scripts, templates and docs reach production with `git pull`
+there; the source that comes with them is not used there. After changing a unit
+template, also run `make install-service` or `make install-backup`.
+
+### Converting a checkout of notes (once)
+
+Until December 2026 the Production Checkout was a checkout of the
+[notes](https://github.com/mlbright/notes) repository, which held these scripts
+before this repository was forked from it (ADR 0006). The conversion happens in
+place: the Production State is untracked in both repositories, and
+`git reset --hard` never touches untracked files, so nothing moves and the app
+keeps running. On the production machine:
+
+```bash
+sudo systemctl stop notes-backup.timer
+sudo systemctl start notes-backup.service    # a last backup of the old checkout
+cd ~/notes
+git status --short                           # edits listed here are discarded below
+git remote set-url origin https://github.com/mlbright/notes-rs.git
+git fetch origin
+# Must print nothing: no tracked file may land on the Production State.
+git ls-tree -r --name-only origin/main | grep -E '^(storage|port|web)/|^\.env$|^deploy/backup\.env$'
+git reset --hard origin/main
+rm -rf mcp/                                  # the old MCP server's build output
+git status --short                           # clean
+sudo systemctl start notes-backup.service notes-backup.timer
+```
+
+The unit templates are unchanged by the fork, so the units need no reinstall.
+The Backup Mirror keeps its prefix; the first run replaces the old checkout's
+files, and bucket versioning keeps them for the usual window.
 
 ## Operating
 

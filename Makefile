@@ -4,7 +4,7 @@
 # Production runs from this checkout on the production machine: the database,
 # attachments, secrets and the installed program all live inside it. The only
 # artifacts outside it are the systemd units generated from the templates in
-# deploy/. The program is built on another machine, from the notes-rust
+# deploy/. The program is built on another machine, from a checkout of this
 # repository, and installed on the production machine by `make ship`.
 #
 # Run make as the user that owns the service (your login user, not root).
@@ -17,9 +17,9 @@ SERVICE_USER := $(shell id -un)
 SYSTEMD_DIR  := /etc/systemd/system
 # Waits up to a minute for /up on :3002 (host authorization skips /up).
 WAIT_UP       = for i in $$(seq 1 60); do curl -fs -o /dev/null http://127.0.0.1:3002/up && exit 0; sleep 1; done; exit 1
-# Shell scripts (by extension or shebang), tracked or new, minus third-party
-# agent skills. Deferred (=) so other targets don't need shfmt installed.
-SHELL_SCRIPTS = $(shell git ls-files -z --cached --others --exclude-standard -- ':!.github/skills' | xargs -0 shfmt -f 2>/dev/null)
+# Shell scripts (by extension or shebang), tracked or new. Deferred (=) so
+# other targets don't need shfmt installed.
+SHELL_SCRIPTS = $(shell git ls-files -z --cached --others --exclude-standard | xargs -0 shfmt -f 2>/dev/null)
 
 .PHONY: help ship install install-deps install-service install-backup backup restart status logs password add-user lint format check-shell-tools
 
@@ -37,14 +37,14 @@ help:
 		/^[a-z-]+:.*## / { printf "  %-16s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 	@echo
 	@echo 'Examples:'
-	@echo '  make ship HOST=myserver                  deploy the notes-rust checkout there'
+	@echo '  make ship HOST=myserver                  deploy this checkout there'
 	@echo '  make password EMAIL=me@example.com       replace a forgotten password'
 	@echo '  make add-user EMAIL=a@example.com NAME="Ann" [ROLE=admin]'
 	@echo '  make install-backup AWS_PROFILE=prod     provision backups as "prod"'
 
 ##@ Build machine
 
-ship: ## Build notes-rust and install it on HOST (restarts it if running)
+ship: ## Build this checkout and install it on HOST (restarts it if running)
 	@test -n "$(HOST)" || { echo "usage: make ship HOST=NAME" >&2; exit 2; }
 	deploy/ship-port.sh "$(HOST)"
 

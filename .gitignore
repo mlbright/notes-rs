@@ -6,3 +6,15 @@ __pycache__/
 !.env.example
 /vendor/
 parity/.run/
+
+# Production State, in the Production Checkout: never committed (CONTEXT.md,
+# deploy/DEPLOYMENT.md).
+/storage/
+/deploy/backup.env
+
+# The installed program and the files it loads (deploy/ship-port.sh).
+/port/
+
+# What the Rails app left behind where it used to run, in a checkout that
+# predates the fork: its databases, notes and secrets.
+/web/
