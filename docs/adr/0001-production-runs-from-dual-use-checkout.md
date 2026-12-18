@@ -12,6 +12,9 @@ Amended 2026-12-13 by ADR 0005: production is still one self-contained checkout
 in the operator's home directory, but on a machine of its own, no longer the
 development workspace; and the app listens on loopback, with Caddy beside it.
 
+Amended 2026-12-18 by ADR 0006: the checkout is of notes-rs, which was forked
+from notes and now holds the deployment.
+
 ## Context
 
 The original deployment model rsynced the repo to `/opt/notes/web`, ran the app

@@ -6,6 +6,8 @@ Date: 2026-11-22
 
 Carried out. The Port has served production since 2026-11-24, and Rails was
 retired on 2026-12-13 (ADR 0005), so the Switch described here no longer exists.
+The separate `notes-rust` repository named here is notes-rs, which since
+2026-12-18 also holds what notes held (ADR 0006).
 
 ## Context
 

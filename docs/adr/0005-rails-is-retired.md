@@ -7,6 +7,9 @@ Date: 2026-12-13
 Accepted. Completes ADR 0004 and amends ADRs 0001, 0002 and 0003, whose
 decisions stand except where they describe Rails.
 
+Amended 2026-12-18 by ADR 0006: `notes-rust` is notes-rs, which now holds the
+deployment; the tag `rails-final` is in notes.
+
 ## Context
 
 The Rust Port has served production since 2026-11-24, and since 2026-12-13 on a
