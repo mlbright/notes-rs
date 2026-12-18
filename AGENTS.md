@@ -26,8 +26,9 @@ repository, which keeps the Rails app; nothing here depends on it (ADR 0006).
   notes is scoped that way.
 - This repository is public: commit nothing derived from real notes, and no secrets, host names
   or addresses. Tests use recordings/seed, where every user is @example.com.
-- The command-line clients (crates/client, crates/note) depend on none of the app's crates, so
-  `cargo install` builds them alone; their tests may run the app.
+- The command-line clients (crates/client, crates/note, crates/mcp) depend on none of the app's
+  crates, so `cargo install` builds them alone; their tests may run the app. recordings/mcp.json
+  holds notes-mcp's answers, first the TypeScript server's: change one only on purpose.
 - Rust dependencies belong in the root `workspace.dependencies`. No ORM: SQL is explicit, and
   all writes go through `Database::write`.
 - Simplicity is the first design principle. The web app takes after Google Keep: cards, little

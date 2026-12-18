@@ -1,0 +1,471 @@
+[
+  {
+    "name": "list_notes",
+    "description": "List notes. Optionally filter by status (pinned, archived, trash) or tag name. Supports sorting and pagination.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "filter": {
+          "description": "Filter notes by status",
+          "type": "string",
+          "enum": [
+            "pinned",
+            "archived",
+            "trash"
+          ]
+        },
+        "tag": {
+          "description": "Filter by tag name",
+          "type": "string"
+        },
+        "sort": {
+          "description": "Sort field",
+          "type": "string",
+          "enum": [
+            "created_at",
+            "title"
+          ]
+        },
+        "direction": {
+          "description": "Sort direction",
+          "type": "string",
+          "enum": [
+            "asc",
+            "desc"
+          ]
+        },
+        "page": {
+          "description": "Page number for pagination",
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "get_note",
+    "description": "Get a single note by its ID, including its tags, shared users, and full body content.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Note ID"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "create_note",
+    "description": "Create a new note with a title and/or body (markdown). Optionally pin it and assign tag IDs.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "title": {
+          "description": "Note title",
+          "type": "string"
+        },
+        "body": {
+          "description": "Note body (markdown)",
+          "type": "string"
+        },
+        "pinned": {
+          "description": "Pin the note",
+          "type": "boolean"
+        },
+        "tag_ids": {
+          "description": "Array of tag IDs to assign",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          }
+        }
+      }
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "update_note",
+    "description": "Update an existing note's title, body, pinned status, or tags.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Note ID"
+        },
+        "title": {
+          "description": "New title",
+          "type": "string"
+        },
+        "body": {
+          "description": "New body (markdown)",
+          "type": "string"
+        },
+        "pinned": {
+          "description": "Pin/unpin the note",
+          "type": "boolean"
+        },
+        "tag_ids": {
+          "description": "Replace tag IDs",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "delete_note",
+    "description": "Move a note to trash (soft delete). If already trashed, permanently deletes it.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Note ID"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "search_notes",
+    "description": "Find notes whose title or body contains every word of the query. Returns whole non-trashed notes, most recently updated first. To find what the notes say about a topic or to ground an answer, use retrieve_passages instead: it matches meaning as well as wording, ranks by relevance, and returns only the relevant excerpts.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Words every matching note must contain, in plain words (no search syntax)"
+        },
+        "page": {
+          "description": "Page number for pagination",
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "query"
+      ]
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "retrieve_passages",
+    "description": "Retrieve the passages from the user's notes most relevant to a query, matched by meaning as well as wording, best first. Use this to ground answers in the user's notes. Each passage carries its text, the headings enclosing it, and its note (id, title, tags, timestamps, archived, owned or shared, web link); cite the note and headings, and use get_note for a note's full content. Covers owned and shared notes, archived included, never trashed ones.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What to look for, in plain words"
+        },
+        "tag": {
+          "description": "Only notes with this tag name",
+          "type": "string"
+        },
+        "archived": {
+          "description": "Whether to include archived notes (default include)",
+          "type": "string",
+          "enum": [
+            "include",
+            "exclude",
+            "only"
+          ]
+        },
+        "updated_after": {
+          "description": "Only notes updated at or after this ISO 8601 date or date-time",
+          "type": "string"
+        },
+        "updated_before": {
+          "description": "Only notes updated before this ISO 8601 date or date-time",
+          "type": "string"
+        },
+        "limit": {
+          "description": "Maximum passages to return (default 8, at most 3 per note)",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        }
+      },
+      "required": [
+        "query"
+      ]
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "pin_note",
+    "description": "Toggle the pinned status of a note. Pinned notes appear at the top of the list.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Note ID"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "archive_note",
+    "description": "Archive a note. Archived notes are hidden from the main list but not deleted.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Note ID"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "unarchive_note",
+    "description": "Unarchive a note, returning it to the main notes list.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Note ID"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "restore_note",
+    "description": "Restore a note from trash back to the main notes list.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Note ID"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "list_trash",
+    "description": "List all notes currently in the trash.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "page": {
+          "description": "Page number for pagination",
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "list_tags",
+    "description": "List all tags belonging to the current user.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {}
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "create_tag",
+    "description": "Create a new tag with a name and optional hex color (e.g. #ff5733).",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Tag name"
+        },
+        "color": {
+          "description": "Hex color code (e.g. #ff5733)",
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "list_shares",
+    "description": "List all users that a note is shared with.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "note_id": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Note ID"
+        }
+      },
+      "required": [
+        "note_id"
+      ]
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "share_note",
+    "description": "Share a note with another user by email. Only the note owner can share.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "note_id": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Note ID"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+          "description": "Email of the user to share with"
+        }
+      },
+      "required": [
+        "note_id",
+        "email"
+      ]
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "revoke_share",
+    "description": "Revoke a user's access to a shared note. Only the note owner can revoke.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "note_id": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Note ID"
+        },
+        "share_id": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Share ID to revoke"
+        }
+      },
+      "required": [
+        "note_id",
+        "share_id"
+      ]
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  }
+]
