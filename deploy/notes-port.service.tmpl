@@ -1,0 +1,51 @@
+# Template for /etc/systemd/system/notes-port.service: the Notes app.
+#
+# This file is NOT installed verbatim: `make install-service` on the production
+# machine, or `deploy/ship-port.sh` from the build machine, substitutes the
+# @PLACEHOLDER@ values and writes the result to /etc/systemd/system. Never edit
+# the installed unit by hand: change this template and run either again.
+
+[Unit]
+Description=Notes
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=@SERVICE_USER@
+Group=@SERVICE_USER@
+WorkingDirectory=@APP_DIR@
+ExecStart=@APP_DIR@/port/notes
+Restart=on-failure
+RestartSec=5
+SyslogIdentifier=notes-port
+
+# Caddy runs on the same machine, so loopback is enough. If it ever moves to
+# another one, set BIND=0.0.0.0 and keep the port off the public network.
+Environment=BIND=127.0.0.1
+Environment=PORT=3002
+Environment=NOTES_STORAGE=@APP_DIR@/storage
+Environment=NOTES_PUBLIC=@APP_DIR@/port/public
+Environment=NOTES_MODELS=@APP_DIR@/port/models
+Environment=ORT_DYLIB_PATH=@APP_DIR@/port/libonnxruntime.so
+# APP_HOST and SECRET_KEY_BASE.
+EnvironmentFile=@APP_DIR@/.env
+
+# Security hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=false
+ReadWritePaths=@APP_DIR@/storage
+
+# Resource limits
+LimitNOFILE=65536
+TimeoutStartSec=30
+# SIGTERM drains requests in flight; background work restarts from the
+# database on the next start.
+TimeoutStopSec=30
+KillMode=mixed
+KillSignal=SIGTERM
+
+[Install]
+WantedBy=multi-user.target
