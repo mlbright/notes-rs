@@ -122,6 +122,21 @@ left. Once it has expired, `note` asks for the password at a terminal; in a scri
 fails and says to run `note login`. A note that cannot be made is kept in `~/.local/state/note/`
 with the command that sends it again. `note --help` has the rest.
 
+## Notes in Claude Code
+
+`notes-mcp` gives an MCP client such as Claude Code your notes as tools: list, read, search, make,
+change, pin, archive, trash and share them, list and make tags, and retrieve the passages that
+answer a question. It signs in with `note`'s credentials, so sign in with `note login` first:
+
+```sh
+cargo install --locked --git https://github.com/mlbright/notes-rs notes-mcp
+claude mcp add notes --scope user -- notes-mcp
+```
+
+It reads the credentials for every call, so a new `note login` counts without a restart, and it
+renews the token as `note` does. Its answers are those of the TypeScript server it replaces, kept
+in recordings/mcp.json, which its tests compare it with.
+
 ## Differences from the Rails app
 
 - Rate-limit counters and the time of the last sweep live in memory, so they restart with the

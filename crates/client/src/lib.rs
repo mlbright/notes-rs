@@ -1,6 +1,6 @@
-//! The notes API as the command-line clients use it (`note`, and `notes-mcp`
-//! to come): the credentials file they share, signing in, keeping the API
-//! Token renewed, and the requests.
+//! The notes API as the command-line clients use it (`note` and `notes-mcp`):
+//! the credentials file they share, signing in, keeping the API Token
+//! renewed, and the requests.
 
 pub mod credentials;
 pub mod terminal;
@@ -85,9 +85,17 @@ impl Client {
         format!("{}/notes/{id}", self.server)
     }
 
-    /// One request to the API, `path` starting at `/api/v1/`. Every request
-    /// asks for JSON, which the server's errors follow too.
+    /// One request to the API, `path` starting at `/api/v1/`: the JSON of a
+    /// success, or the error the answer describes.
     pub fn call(&self, method: &str, path: &str, token: Option<&str>, body: Option<&Value>) -> Result<Value, Error> {
+        let (status, text) = self.request(method, path, token, body)?;
+        answer(status, &text)
+    }
+
+    /// One request to the API, `path` starting at `/api/v1/` (its query
+    /// included): the status and the body as the server sent them. Every
+    /// request asks for JSON, which the server's errors follow too.
+    pub fn request(&self, method: &str, path: &str, token: Option<&str>, body: Option<&Value>) -> Result<(u16, String), Error> {
         let url = format!("{}{path}", self.server);
         let bearer = token.map(|t| format!("Bearer {t}"));
         macro_rules! prepare {
@@ -108,7 +116,9 @@ impl Client {
             ("PATCH", None) => prepare!(self.agent.patch(&url)).send_empty(),
             _ => return Err(Error::Transport(format!("{method} {path}: not a request this client makes"))),
         };
-        answer(response.map_err(|e| Error::Transport(format!("could not reach {}: {e}", self.server)))?)
+        let mut response = response.map_err(|e| Error::Transport(format!("could not reach {}: {e}", self.server)))?;
+        let text = response.body_mut().read_to_string().map_err(|e| Error::Transport(format!("could not read the answer: {e}")))?;
+        Ok((response.status().as_u16(), text))
     }
 
     /// `POST /api/v1/auth/token`: the user's API Token, renewed (ADR 0007).
@@ -151,18 +161,16 @@ fn token(value: Value) -> Result<Token, Error> {
 }
 
 /// The JSON of a success, or the error the status and body describe.
-fn answer(mut response: ureq::http::Response<ureq::Body>) -> Result<Value, Error> {
-    let status = response.status().as_u16();
-    let text = response.body_mut().read_to_string().map_err(|e| Error::Transport(format!("could not read the answer: {e}")))?;
-    let value: Option<Value> = serde_json::from_str(&text).ok();
+fn answer(status: u16, text: &str) -> Result<Value, Error> {
+    let value: Option<Value> = serde_json::from_str(text).ok();
     match status {
         200..=299 => value.ok_or_else(|| unexpected("not JSON")),
         401 => Err(Error::Unauthorized),
         422 => Err(Error::Invalid(match value.as_ref().and_then(|v| v["errors"].as_array()) {
             Some(errors) => errors.iter().map(|e| e.as_str().map_or_else(|| e.to_string(), str::to_string)).collect(),
-            None => vec![message(value.as_ref(), &text)],
+            None => vec![message(value.as_ref(), text)],
         })),
-        _ => Err(Error::Status(status, message(value.as_ref(), &text))),
+        _ => Err(Error::Status(status, message(value.as_ref(), text))),
     }
 }
 

@@ -1215,6 +1215,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "notes-mcp"
+version = "1.0.0"
+dependencies = [
+ "notes",
+ "notes-client",
+ "regex",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "num-complex"
 version = "0.4.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"

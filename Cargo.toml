@@ -5,6 +5,7 @@ members = [
     "crates/client",
     "crates/db",
     "crates/markdown",
+    "crates/mcp",
     "crates/note",
     "crates/rails_compat",
     "crates/retrieval",
